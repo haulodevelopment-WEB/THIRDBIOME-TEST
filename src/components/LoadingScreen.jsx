@@ -190,22 +190,17 @@ function LoadingScreen() {
         <p className="loading-brand-tagline">Gut Health. Redefined.</p>
       </div>
 
-      {/* Background Fluid Typing with interactive ripples and centered text */}
+      {/* Fast & Smooth Interactive Fluid Typing Background */}
       <div className="loading-fluid-bg">
         <FluidTyping
           text={["Third biome"]}
           theme="light"
-          loop={false}
-          cursor={false}
-          introWave={false}
-        />
-      </div>
-
-      {/* Background Fluid Typing with interactive ripples and centered text */}
-      <div className="loading-fluid-bg">
-        <FluidTyping
-          text={["Third biome"]}
-          theme="light"
+          speed={0.8}
+          typeSpeed={35}
+          naturalRhythm={false}
+          introPause={100}
+          resolutionScale={0.75}
+          maxFps={60}
           loop={false}
           cursor={false}
           introWave={false}

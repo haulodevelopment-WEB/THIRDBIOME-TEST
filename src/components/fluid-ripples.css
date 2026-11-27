@@ -137,6 +137,7 @@ non-waivable. No other permissions are granted by implication.
   height: 100%;
   display: block;
   opacity: 0;
+  transition: opacity 0.2s ease-out;
   pointer-events: none;
 }
 .fluid-ripples[data-fluid-ready='true'] > canvas {
