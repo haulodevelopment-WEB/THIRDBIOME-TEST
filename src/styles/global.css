@@ -2417,7 +2417,8 @@ section[id] {
   }
 
   .journey-capsule {
-    width: 12vw;
+    width: 86px;
+    height: 43px;
     top: 0;
     left: 0;
   }
@@ -2517,7 +2518,8 @@ section[id] {
   }
 
   .journey-capsule {
-    width: clamp(52px, 16vw, 76px);
+    width: clamp(56px, 16vw, 72px);
+    height: auto;
     top: 0;
     left: 0;
   }

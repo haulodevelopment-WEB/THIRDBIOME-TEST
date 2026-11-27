@@ -162,6 +162,24 @@ const PARTICLES_S03 = [
   { id: 9, scale: 0.26, delay: 1.18, lat: -2.2, speedFactor: 1.10, opacity: 0.68, tier: 'small' }, // Tiny
 ];
 
+function getCapsuleDimensions() {
+  if (typeof window === 'undefined') return { w: 108, h: 54 };
+  const w = window.innerWidth;
+  if (w <= 380) return { w: 60, h: 30 };
+  if (w <= 620) return { w: 72, h: 36 };
+  if (w <= 900) return { w: 86, h: 43 };
+  return { w: 108, h: 54 };
+}
+
+function getParticleBaseSize() {
+  if (typeof window === 'undefined') return 48;
+  const w = window.innerWidth;
+  if (w <= 380) return 24;
+  if (w <= 620) return 30;
+  if (w <= 900) return 38;
+  return 48;
+}
+
 function JourneySection() {
   const [activeStop, setActiveStop] = useState(0);
   const sectionRef = useRef(null);
@@ -265,9 +283,12 @@ function JourneySection() {
 
         // Position of capsule along esophagus entry path
         const pt = getSplinePoint(capsuleProgRef.current.prog);
-        const capW = 108;
-        const capH = 54;
+        const { w: capW, h: capH } = getCapsuleDimensions();
+        const basePartSize = getParticleBaseSize();
         const wobble = capWobbleRef.current;
+
+        if (wrap.style.width !== `${capW}px`) wrap.style.width = `${capW}px`;
+        if (wrap.style.height !== `${capH}px`) wrap.style.height = `${capH}px`;
 
         const cx = (imgLeft + pt.x * scaleX) - artLeft - capW / 2 + wobble.x;
         const cy = (imgTop + pt.y * scaleY) - artTop - capH / 2 + wobble.y;
@@ -306,8 +327,13 @@ function JourneySection() {
 
           if (st.opacity > 0.005) {
             const partPt = getS03PointAtDist(st.dist, p.lat);
-            const partW = Math.round(48 * p.scale);
+            const partW = Math.round(basePartSize * p.scale);
             const partH = partW;
+
+            if (el.style.width !== `${partW}px`) {
+              el.style.width = `${partW}px`;
+              el.style.height = `${partH}px`;
+            }
 
             const px = (imgLeft + partPt.x * scaleX) - artLeft - partW / 2 + st.spreadX * scaleX;
             const py = (imgTop + partPt.y * scaleY) - artTop - partH / 2 + st.spreadY * scaleY;
@@ -960,8 +986,8 @@ function JourneySection() {
           className="journey-capsule journey-capsule-anim"
           style={{
             position: 'absolute',
-            width: '108px',
-            height: '54px',
+            width: typeof window !== 'undefined' && window.innerWidth <= 620 ? (window.innerWidth <= 380 ? '60px' : '72px') : (typeof window !== 'undefined' && window.innerWidth <= 900 ? '86px' : '108px'),
+            height: typeof window !== 'undefined' && window.innerWidth <= 620 ? (window.innerWidth <= 380 ? '30px' : '36px') : (typeof window !== 'undefined' && window.innerWidth <= 900 ? '43px' : '54px'),
             willChange: 'transform, opacity',
             visibility: 'visible',
           }}
@@ -1017,26 +1043,30 @@ function JourneySection() {
         </div>
 
         {/* 10 Glowing Green Particles */}
-        {PARTICLES_S03.map((p, i) => (
-          <div
-            key={p.id}
-            ref={(el) => (particleRefs.current[i] = el)}
-            className="stomach-particle"
-            style={{
-              position: 'absolute',
-              width: `${Math.round(48 * p.scale)}px`,
-              height: `${Math.round(48 * p.scale)}px`,
-              opacity: 0,
-              visibility: 'hidden',
-              pointerEvents: 'none',
-              willChange: 'transform, opacity',
-              boxShadow: 'none',
-              filter: 'saturate(0.72) brightness(1.08) contrast(0.90)',
-            }}
-          >
-            <img src={beadCapsule} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
-          </div>
-        ))}
+        {PARTICLES_S03.map((p, i) => {
+          const baseSize = typeof window !== 'undefined' && window.innerWidth <= 620 ? (window.innerWidth <= 380 ? 24 : 30) : (typeof window !== 'undefined' && window.innerWidth <= 900 ? 38 : 48);
+          const partSize = Math.round(baseSize * p.scale);
+          return (
+            <div
+              key={p.id}
+              ref={(el) => (particleRefs.current[i] = el)}
+              className="stomach-particle"
+              style={{
+                position: 'absolute',
+                width: `${partSize}px`,
+                height: `${partSize}px`,
+                opacity: 0,
+                visibility: 'hidden',
+                pointerEvents: 'none',
+                willChange: 'transform, opacity',
+                boxShadow: 'none',
+                filter: 'saturate(0.72) brightness(1.08) contrast(0.90)',
+              }}
+            >
+              <img src={beadCapsule} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} />
+            </div>
+          );
+        })}
 
         <div className="journey-mascot">
           <Suspense fallback={null}>
