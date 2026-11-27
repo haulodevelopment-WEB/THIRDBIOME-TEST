@@ -104,18 +104,26 @@ function Hero() {
 
     buttonEl.classList.add('is-switched');
 
-    // Tactile toggle switch timeline
+    // Tactile toggle switch timeline: that ball moves to right side with smooth animation
     const tl = gsap.timeline({
       onComplete: () => {
-        // ONCE COMPLETE SWITCH BUTTON SWITCH ANIMATION, AFTER REDIRECT!
-        const el = document.querySelector(targetSelector);
-        if (el) {
-          el.scrollIntoView({ behavior: 'smooth' });
-        } else {
-          window.location.hash = targetSelector;
+        // Once switch animation completes, smoothly redirect to the target section
+        const targetQuery = targetSelector === '#shop' ? '#approach, section.approach-section' : targetSelector;
+        const targetEl = document.querySelector(targetQuery);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth' });
         }
 
-        // Reset state after redirection initiates
+        try {
+          const dummyAnchor = document.createElement('a');
+          dummyAnchor.href = targetSelector;
+          dummyAnchor.style.display = 'none';
+          document.body.appendChild(dummyAnchor);
+          dummyAnchor.click();
+          dummyAnchor.remove();
+        } catch {}
+
+        // Reset state smoothly after user has observed switch activation and scroll starts
         setTimeout(() => {
           if (buttonEl) {
             buttonEl.classList.remove('is-switched');
@@ -125,7 +133,7 @@ function Hero() {
               scale: 1,
               scaleX: 1,
               scaleY: 1,
-              duration: 0.35,
+              duration: 0.38,
               ease: 'power2.out',
               clearProps: 'transform,filter',
               onComplete: () => {
@@ -135,75 +143,61 @@ function Hero() {
           } else {
             isSwitchingRef.current = false;
           }
-        }, 650);
+        }, 850);
       },
     });
 
-    // 1. Button Track Tactile Press & Snap
-    tl.to(buttonEl, {
-      scale: 0.955,
-      y: 1,
-      duration: 0.12,
+    // 1. Subtle Button Track Tactile Press
+    tl.to(
+      buttonEl,
+      {
+        scale: 0.985,
+        duration: 0.12,
+        ease: 'power1.out',
+      },
+      0
+    ).to(buttonEl, {
+      scale: 1,
+      duration: 0.28,
       ease: 'power2.out',
-    })
-      .to(buttonEl, {
-        scale: 1.02,
-        y: -1,
-        duration: 0.20,
-        ease: 'back.out(2)',
-      })
-      .to(buttonEl, {
-        scale: 1,
-        y: 0,
-        duration: 0.14,
-        ease: 'power2.out',
-      });
+    });
 
-    // 2. Bubble Orb Switch Toggle Motion (squash, slide to engaged position, spring lock)
+    // 2. Bubble Orb Switch Toggle Motion: smoothly slides to right side hugging the capsule curve
     if (orb) {
       tl.to(
         orb,
         {
-          x: 10,
-          scaleX: 0.86,
-          scaleY: 1.15,
-          duration: 0.12,
-          ease: 'power2.in',
+          x: 20,
+          scaleX: 1.08,
+          scaleY: 0.94,
+          duration: 0.24,
+          ease: 'power2.inOut',
         },
         0
       )
         .to(orb, {
-          x: 16,
-          scaleX: 1.14,
-          scaleY: 0.92,
-          duration: 0.16,
-          ease: 'power2.out',
-        })
-        .to(orb, {
-          x: 10,
+          x: 25,
           scaleX: 1,
           scaleY: 1,
-          duration: 0.18,
-          ease: 'elastic.out(1.4, 0.45)',
+          duration: 0.22,
+          ease: 'back.out(1.2)',
         });
     }
 
-    // 3. Label Text subtle tactile response
+    // 3. Label text gentle tactile response
     if (label) {
       tl.to(
         label,
         {
-          x: -3,
-          scale: 0.97,
-          duration: 0.12,
+          x: -2,
+          duration: 0.20,
           ease: 'power2.out',
         },
         0
       ).to(label, {
         x: 0,
-        scale: 1,
-        duration: 0.20,
-        ease: 'back.out(1.8)',
+        duration: 0.24,
+        ease: 'power2.out',
       });
     }
   }, []);

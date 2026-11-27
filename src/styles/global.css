@@ -541,10 +541,12 @@ section[id] {
   filter: drop-shadow(0 16px 36px rgba(115, 88, 148, 0.35)) brightness(1.10) !important;
 }
 
-.hero-soap-bubble-btn.is-switched .button-orb.soap-bubble-orb {
+.hero-soap-bubble-btn.is-switched .button-orb.soap-bubble-orb,
+.hero-soap-bubble-btn.is-switched:hover .button-orb.soap-bubble-orb {
+  transition: none !important;
   border-color: #ffffff !important;
   box-shadow:
-    0 0 20px rgba(255, 255, 255, 0.95),
+    0 0 24px rgba(255, 255, 255, 0.95),
     0 4px 18px rgba(25, 55, 15, 0.35),
     inset 0 2px 3px rgba(255, 255, 255, 1),
     inset 0 -2px 4px rgba(255, 255, 255, 0.5) !important;
