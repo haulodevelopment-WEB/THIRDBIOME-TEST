@@ -225,7 +225,13 @@ function ColonSection() {
         };
       };
 
-      const baseCapSize = (firstCap && firstCap.offsetWidth) ? firstCap.offsetWidth : 56;
+      const getBaseCapSize = () => {
+        if (firstCap && firstCap.offsetWidth) return firstCap.offsetWidth;
+        if (typeof window !== 'undefined' && window.innerWidth <= 620) {
+          return window.innerWidth <= 380 ? 16 : 18;
+        }
+        return 56;
+      };
 
       const updateCapsule = (prog) => {
         if (!cachedLayout) updateLayout();
@@ -269,8 +275,9 @@ function ColonSection() {
           const ny = Math.cos(rad) * lat;
 
           const floatOffset = floatOffsetsRef.current[i] || { x: 0, y: 0 };
-          const x = imgLeft + (pt.x + nx) * scaleX - artLeft - baseCapSize / 2 + floatOffset.x;
-          const y = imgTop + (pt.y + ny) * scaleY - artTop - baseCapSize / 2 + floatOffset.y;
+          const capSize = getBaseCapSize();
+          const x = imgLeft + (pt.x + nx) * scaleX - artLeft - capSize / 2 + floatOffset.x;
+          const y = imgTop + (pt.y + ny) * scaleY - artTop - capSize / 2 + floatOffset.y;
 
           let alpha = targetOpacity;
 

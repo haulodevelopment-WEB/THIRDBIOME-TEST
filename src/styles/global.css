@@ -4484,7 +4484,7 @@ section[id] {
   }
 
   .transit-capsule {
-    width: clamp(24px, 7.5vw, 36px);
+    width: clamp(18px, 5.2vw, 24px);
     aspect-ratio: 1 / 1;
     top: 0;
     left: 0;
@@ -4609,7 +4609,7 @@ section[id] {
   .colon-capsule {
     top: 0;
     left: 0;
-    width: 7.2vw;
+    width: clamp(16px, 4.6vw, 20px);
     aspect-ratio: 1 / 1;
   }
 
@@ -5413,6 +5413,14 @@ section[id] {
 
   .colon-system-art {
     top: 55px;
+  }
+
+  .colon-capsule {
+    width: clamp(14px, 4.2vw, 17px);
+  }
+
+  .transit-capsule {
+    width: clamp(15px, 4.8vw, 20px);
   }
 
   .journey-mascot,
