@@ -31,6 +31,76 @@ const PHASE_DURATIONS = {
   [PHASES.PROUD_THUMBS_UP]: 1.60,
 };
 
+// Exact resting quaternions for clean, forward-facing natural posture (matches Hero & Journey mascot)
+const REST_ARM_L_QUAT = new THREE.Quaternion(0.8693197, 0.2560808, 0.4054994, -0.1194494);
+const REST_ARM_R_QUAT = new THREE.Quaternion(0.8693197, -0.2560808, -0.4054994, -0.1194494);
+const REST_FOREARM_L_QUAT = new THREE.Quaternion(-0.021485, 0.0071108, 0.017792, 0.9995728);
+const REST_FOREARM_R_QUAT = new THREE.Quaternion(-0.021485, -0.0071108, -0.017792, 0.9995728);
+
+// Front-facing natural arm poses (both arms and hands always clearly in FRONT of torso)
+const FRONT_ARM_L_BASE = REST_ARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.35, -0.10, -0.20, 'XYZ'))
+);
+const FRONT_FOREARM_L_BASE = REST_FOREARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, 0.0, -0.15, 'XYZ'))
+);
+const FRONT_ARM_R_BASE = REST_ARM_R_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.35, 0.10, 0.20, 'XYZ'))
+);
+const FRONT_FOREARM_R_BASE = REST_FOREARM_R_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, 0.0, 0.15, 'XYZ'))
+);
+
+// Action poses - all oriented cleanly to the FRONT SIDE
+const POINT_ARM_L = REST_ARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.85, -0.30, -0.50, 'XYZ'))
+);
+const POINT_FOREARM_L = REST_FOREARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.50, -0.10, -0.20, 'XYZ'))
+);
+
+const INSPECT_ARM_L = REST_ARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.10, -0.25, -0.45, 'XYZ'))
+);
+const INSPECT_FOREARM_L = REST_FOREARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.15, -0.10, -0.25, 'XYZ'))
+);
+
+const ENERGY_ARM_L = REST_ARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.90, -0.20, -0.40, 'XYZ'))
+);
+const ENERGY_FOREARM_L = REST_FOREARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.65, -0.10, -0.20, 'XYZ'))
+);
+
+const THUMBS_ARM_L = REST_ARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.70, -0.15, -0.25, 'XYZ'))
+);
+const THUMBS_FOREARM_L = REST_FOREARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-1.35, -0.10, -0.20, 'XYZ'))
+);
+
+const JUMP_ARM_L = REST_ARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.80, -0.20, -0.50, 'XYZ'))
+);
+const JUMP_FOREARM_L = REST_FOREARM_L_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, -0.10, -0.20, 'XYZ'))
+);
+
+const JUMP_ARM_R = REST_ARM_R_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.80, 0.20, 0.50, 'XYZ'))
+);
+const JUMP_FOREARM_R = REST_FOREARM_R_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.45, 0.10, 0.20, 'XYZ'))
+);
+
+const HIP_ARM_R = REST_ARM_R_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.40, 0.15, 0.25, 'XYZ'))
+);
+const HIP_FOREARM_R = REST_FOREARM_R_QUAT.clone().multiply(
+  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55, 0.05, 0.15, 'XYZ'))
+);
+
 /**
  * Creates clean mirrored walk clip from Hero_Intro:
  * - Alternating leg steps with natural arm swing
@@ -569,6 +639,7 @@ function ColonMascot3D({ targetPosRef }) {
             if (phaseTimer >= dur) {
               currentPhase = PHASES.WALKING_JUMP;
               phaseTimer = 0;
+              if (walkAction) walkAction.stop();
             }
             break;
           }
@@ -876,99 +947,92 @@ function ColonMascot3D({ targetPosRef }) {
         headBone.quaternion.copy(baseQuats[headBone.name]).slerp(qTempA, 0.88);
       }
 
-      // 4. Arms & Hands Kinematics:
-      // Action 02 (Point at cells): Arm raises forward & rightward pointing at circular loupe
-      // Action 03 (Microscopic inspection): Hand brought near eyes like holding a loupe / magnifier
-      // Action 04 (Energy discovery): Excited hand gesture towards the flowing particles
-      // Action 05 (Proud thumbs-up): Elbow bent at ribs, forearm flexed vertically up in authentic thumbs-up
-      if (upperArmLBone && baseQuats[upperArmLBone.name]) {
-        if (jumpAirLift > 0) {
-          // Happy jump arm lift
-          eTemp.set(-1.85, 0.38, -0.45);
-          qTempA.setFromEuler(eTemp);
-          upperArmLBone.quaternion.copy(baseQuats[upperArmLBone.name]).slerp(qTempA, jumpAirLift);
+      // 4. Arms & Hands Kinematics (Both arms and hands always held and gesturing clearly on the FRONT SIDE)
+      const idleBreath = Math.sin(clock.getElapsedTime() * 2.2) * 0.035;
+
+      if (upperArmLBone) {
+        if (currentPhase === PHASES.WALK_IN) {
+          // Walking step arm swing (natural front-back pendulum)
+          const walkSwing = Math.sin(clock.getElapsedTime() * 8.0) * 0.35;
+          qTempA.copy(FRONT_ARM_L_BASE);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(walkSwing, 0, 0, 'XYZ')));
+          upperArmLBone.quaternion.copy(qTempA);
+        } else if (jumpAirLift > 0) {
+          upperArmLBone.quaternion.copy(FRONT_ARM_L_BASE).slerp(JUMP_ARM_L, jumpAirLift);
         } else if (inspectBlend > 0) {
-          // Action 03: Brings hand near eyes
-          eTemp.set(-2.25, 0.42, -0.65);
-          qTempA.setFromEuler(eTemp);
-          upperArmLBone.quaternion.copy(baseQuats[upperArmLBone.name]).slerp(qTempA, inspectBlend);
+          upperArmLBone.quaternion.copy(FRONT_ARM_L_BASE).slerp(INSPECT_ARM_L, inspectBlend);
         } else if (pointCellsBlend > 0) {
-          // Action 02: Raises arm pointing towards the magnified cell illustration
-          eTemp.set(-1.50, 0.38, -0.65);
-          qTempA.setFromEuler(eTemp);
-          upperArmLBone.quaternion.copy(baseQuats[upperArmLBone.name]).slerp(qTempA, pointCellsBlend);
+          upperArmLBone.quaternion.copy(FRONT_ARM_L_BASE).slerp(POINT_ARM_L, pointCellsBlend);
         } else if (energyBlend > 0) {
-          // Action 04: Excited gesture towards particles
           const energyPulse = Math.sin(clock.getElapsedTime() * 6.0) * 0.06;
-          eTemp.set(-1.60 + energyPulse, 0.35, -0.50);
-          qTempA.setFromEuler(eTemp);
-          upperArmLBone.quaternion.copy(baseQuats[upperArmLBone.name]).slerp(qTempA, energyBlend);
+          qTempA.copy(ENERGY_ARM_L);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(energyPulse, 0, 0, 'XYZ')));
+          upperArmLBone.quaternion.copy(FRONT_ARM_L_BASE).slerp(qTempA, energyBlend);
         } else if (thumbsUpBlend > 0) {
-          // Action 05: Proud thumbs-up (upper arm comfortably by ribs)
-          eTemp.set(-1.80, 0.35, -0.30);
-          qTempA.setFromEuler(eTemp);
-          upperArmLBone.quaternion.copy(baseQuats[upperArmLBone.name]).slerp(qTempA, thumbsUpBlend);
+          upperArmLBone.quaternion.copy(FRONT_ARM_L_BASE).slerp(THUMBS_ARM_L, thumbsUpBlend);
+        } else {
+          // Standing & Idle: Natural forward-facing rest pose (never falls backward)
+          qTempA.copy(FRONT_ARM_L_BASE);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(idleBreath, 0, 0, 'XYZ')));
+          upperArmLBone.quaternion.slerp(qTempA, 0.18);
         }
       }
 
-      if (forearmLBone && baseQuats[forearmLBone.name]) {
-        if (jumpAirLift > 0) {
-          eTemp.set(0.65, 0.15, -0.20);
-          qTempA.setFromEuler(eTemp);
-          forearmLBone.quaternion.copy(baseQuats[forearmLBone.name]).slerp(qTempA, jumpAirLift);
+      if (forearmLBone) {
+        if (currentPhase === PHASES.WALK_IN) {
+          upperArmLBone && forearmLBone.quaternion.copy(FRONT_FOREARM_L_BASE);
+        } else if (jumpAirLift > 0) {
+          forearmLBone.quaternion.copy(FRONT_FOREARM_L_BASE).slerp(JUMP_FOREARM_L, jumpAirLift);
         } else if (inspectBlend > 0) {
-          // Action 03: Hand positioned right near the eye/cheek level to inspect microscopic details
-          eTemp.set(0.95, 0.28, -0.38);
-          qTempA.setFromEuler(eTemp);
-          forearmLBone.quaternion.copy(baseQuats[forearmLBone.name]).slerp(qTempA, inspectBlend);
+          forearmLBone.quaternion.copy(FRONT_FOREARM_L_BASE).slerp(INSPECT_FOREARM_L, inspectBlend);
         } else if (pointCellsBlend > 0) {
-          // Action 02: Forearm extended pointing at cells
-          eTemp.set(0.25, 0.08, -0.12);
-          qTempA.setFromEuler(eTemp);
-          forearmLBone.quaternion.copy(baseQuats[forearmLBone.name]).slerp(qTempA, pointCellsBlend);
+          forearmLBone.quaternion.copy(FRONT_FOREARM_L_BASE).slerp(POINT_FOREARM_L, pointCellsBlend);
         } else if (energyBlend > 0) {
-          // Action 04: Excited waving hand gesture towards flowing energy
-          const gesturePulse = Math.sin(clock.getElapsedTime() * 7.5) * 0.12;
-          eTemp.set(0.40 + gesturePulse, 0.12, -0.15);
-          qTempA.setFromEuler(eTemp);
-          forearmLBone.quaternion.copy(baseQuats[forearmLBone.name]).slerp(qTempA, energyBlend);
+          const gesturePulse = Math.sin(clock.getElapsedTime() * 7.5) * 0.10;
+          qTempA.copy(ENERGY_FOREARM_L);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(gesturePulse, 0, 0, 'XYZ')));
+          forearmLBone.quaternion.copy(FRONT_FOREARM_L_BASE).slerp(qTempA, energyBlend);
         } else if (thumbsUpBlend > 0) {
-          // Action 05: Forearm bent 90 degrees pointing up in thumbs-up
-          eTemp.set(1.22, 0.20, -0.20);
-          qTempA.setFromEuler(eTemp);
-          forearmLBone.quaternion.copy(baseQuats[forearmLBone.name]).slerp(qTempA, thumbsUpBlend);
+          forearmLBone.quaternion.copy(FRONT_FOREARM_L_BASE).slerp(THUMBS_FOREARM_L, thumbsUpBlend);
+        } else {
+          qTempA.copy(FRONT_FOREARM_L_BASE);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(idleBreath * 0.8, 0, 0, 'XYZ')));
+          forearmLBone.quaternion.slerp(qTempA, 0.18);
         }
       }
 
-      // Opposite arm (UpperArm.R & Forearm.R) natural counter-balance
-      if (upperArmRBone && baseQuats[upperArmRBone.name]) {
-        if (jumpAirLift > 0) {
-          // Symmetric happy jump arm lift
-          eTemp.set(-1.85, -0.38, 0.45);
-          qTempA.setFromEuler(eTemp);
-          upperArmRBone.quaternion.copy(baseQuats[upperArmRBone.name]).slerp(qTempA, jumpAirLift);
-        } else if (bounceBlend > 0) {
-          // Joyful celebratory arm swing during bounce
-          eTemp.set(-2.45, -0.35, 0.65);
-          qTempA.setFromEuler(eTemp);
-          upperArmRBone.quaternion.copy(baseQuats[upperArmRBone.name]).slerp(qTempA, bounceBlend);
-        } else if (thumbsUpBlend > 0) {
-          // Hand resting comfortably on hip/side
-          eTemp.set(-2.05, -0.22, 0.35);
-          qTempA.setFromEuler(eTemp);
-          upperArmRBone.quaternion.copy(baseQuats[upperArmRBone.name]).slerp(qTempA, thumbsUpBlend);
+      // Opposite arm (UpperArm.R & Forearm.R) natural counter-balance on the FRONT SIDE
+      if (upperArmRBone) {
+        if (currentPhase === PHASES.WALK_IN) {
+          const walkSwingR = -Math.sin(clock.getElapsedTime() * 8.0) * 0.35;
+          qTempA.copy(FRONT_ARM_R_BASE);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(walkSwingR, 0, 0, 'XYZ')));
+          upperArmRBone.quaternion.copy(qTempA);
+        } else if (jumpAirLift > 0) {
+          upperArmRBone.quaternion.copy(FRONT_ARM_R_BASE).slerp(JUMP_ARM_R, jumpAirLift);
+        } else if (bounceBlend > 0 || thumbsUpBlend > 0) {
+          const blend = Math.max(bounceBlend, thumbsUpBlend);
+          upperArmRBone.quaternion.copy(FRONT_ARM_R_BASE).slerp(HIP_ARM_R, blend);
+        } else {
+          // Standing & Idle: Natural forward-facing rest pose (never falls backward)
+          qTempA.copy(FRONT_ARM_R_BASE);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(idleBreath, 0, 0, 'XYZ')));
+          upperArmRBone.quaternion.slerp(qTempA, 0.18);
         }
       }
 
-      if (forearmRBone && baseQuats[forearmRBone.name]) {
-        if (jumpAirLift > 0) {
-          eTemp.set(0.65, -0.15, 0.20);
-          qTempA.setFromEuler(eTemp);
-          forearmRBone.quaternion.copy(baseQuats[forearmRBone.name]).slerp(qTempA, jumpAirLift);
-        } else if (bounceBlend > 0) {
-          eTemp.set(0.45, -0.10, 0.15);
-          qTempA.setFromEuler(eTemp);
-          forearmRBone.quaternion.copy(baseQuats[forearmRBone.name]).slerp(qTempA, bounceBlend);
+      if (forearmRBone) {
+        if (currentPhase === PHASES.WALK_IN) {
+          upperArmRBone && forearmRBone.quaternion.copy(FRONT_FOREARM_R_BASE);
+        } else if (jumpAirLift > 0) {
+          forearmRBone.quaternion.copy(FRONT_FOREARM_R_BASE).slerp(JUMP_FOREARM_R, jumpAirLift);
+        } else if (bounceBlend > 0 || thumbsUpBlend > 0) {
+          const blend = Math.max(bounceBlend, thumbsUpBlend);
+          forearmRBone.quaternion.copy(FRONT_FOREARM_R_BASE).slerp(HIP_FOREARM_R, blend);
+        } else {
+          qTempA.copy(FRONT_FOREARM_R_BASE);
+          qTempA.multiply(new THREE.Quaternion().setFromEuler(new THREE.Euler(idleBreath * 0.8, 0, 0, 'XYZ')));
+          forearmRBone.quaternion.slerp(qTempA, 0.18);
         }
       }
 
