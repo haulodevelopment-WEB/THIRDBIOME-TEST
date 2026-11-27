@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
+import { AnimationTimer } from '../utils/animationTimer.js';
 
 // Exact resting quaternions from Hero_Idle for clean, normal standing posture
 const REST_ARM_L_QUAT = new THREE.Quaternion(0.8693197, 0.2560808, 0.4054994, -0.1194494);
@@ -530,7 +531,7 @@ function JourneyMascot3D({ targetPosRef }) {
     // 9. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
     let isVisible = false;
     let isRunning = false;
-    const clock = new THREE.Clock();
+    const clock = new AnimationTimer();
 
     const startLoop = () => {
       if (isRunning || isDisposed) return;

@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
+import { AnimationTimer } from '../utils/animationTimer.js';
 
 // High-contrast silicone toy textures
 const VEST_TEXTURE_PATH = '/mascot-model/vest_recolored_v3.jpg';
@@ -645,7 +646,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
     // 9. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
     let isVisible = false;
     let isRunning = false;
-    const clock = new THREE.Clock();
+    const clock = new AnimationTimer();
 
     const startLoop = () => {
       if (isRunning || isDisposed) return;

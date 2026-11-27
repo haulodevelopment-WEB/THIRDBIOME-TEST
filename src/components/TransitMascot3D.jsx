@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadTransitMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
+import { AnimationTimer } from '../utils/animationTimer.js';
 
 // Action sequence states matching user specification:
 // SITTING CROSS-LEGGED -> WATCH GREEN PARTICLES -> UNCROSS LEGS -> STAND UP -> POINT TOWARDS PARTICLES -> CURIOUS EXPLORATION -> HAPPY LITTLE JUMP -> FINAL STANDING POSE
@@ -374,7 +375,7 @@ function TransitMascot3D({ targetPosRef }) {
     // 8. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
     let isVisible = false;
     let isRunning = false;
-    const clock = new THREE.Clock();
+    const clock = new AnimationTimer();
 
     const startLoop = () => {
       if (isRunning || isDisposed) return;
