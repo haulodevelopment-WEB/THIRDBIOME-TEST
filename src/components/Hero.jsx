@@ -162,23 +162,27 @@ function Hero() {
       ease: 'power2.out',
     });
 
-    // 2. Bubble Orb Switch Toggle Motion: smoothly slides to left side
-    if (orb) {
-      const isSmallMobile = window.innerWidth <= 360;
-      const isMobile = window.innerWidth <= 480;
-      const isTablet = window.innerWidth <= 768;
-      const targetDistance = isSmallMobile ? 10 : isMobile ? 12 : isTablet ? 15 : 25;
-      const targetX = -targetDistance;
-      const midX = Math.round(targetX * 0.8);
+    // 2. Bubble Orb Switch Toggle Motion: moves fully across from right to left
+    if (orb && buttonEl) {
+      const buttonRect = buttonEl.getBoundingClientRect();
+      const orbRect = orb.getBoundingClientRect();
+
+      // Symmetrical padding: distance from button's right edge to orb's right edge
+      const rightPadding = Math.max(buttonRect.right - orbRect.right, 8);
+      // Target position places orb with equal padding on the left curve of the capsule
+      const targetLeft = buttonRect.left + rightPadding;
+      const targetTravel = Math.max(orbRect.left - targetLeft, 40);
+      const targetX = -targetTravel; // full travel distance to the left
+      const midX = Math.round(targetX * 0.55);
 
       tl.to(
         orb,
         {
           x: midX,
-          scaleX: 1.08,
-          scaleY: 0.94,
-          duration: 0.24,
-          ease: 'power2.inOut',
+          scaleX: 1.15,
+          scaleY: 0.88,
+          duration: 0.26,
+          ease: 'power2.in',
         },
         0
       )
@@ -186,26 +190,27 @@ function Hero() {
           x: targetX,
           scaleX: 1,
           scaleY: 1,
-          duration: 0.22,
-          ease: 'back.out(1.2)',
+          duration: 0.28,
+          ease: 'back.out(1.15)',
         });
-    }
 
-    // 3. Label text gentle tactile response
-    if (label) {
-      tl.to(
-        label,
-        {
-          x: 1,
-          duration: 0.20,
-          ease: 'power2.out',
-        },
-        0
-      ).to(label, {
-        x: 0,
-        duration: 0.24,
-        ease: 'power2.out',
-      });
+      // 3. Label text switches places, smoothly shifting right to make room
+      if (label) {
+        const labelTargetX = Math.round(orbRect.width + 10);
+        tl.to(
+          label,
+          {
+            x: Math.round(labelTargetX * 0.5),
+            duration: 0.22,
+            ease: 'power2.in',
+          },
+          0
+        ).to(label, {
+          x: labelTargetX,
+          duration: 0.28,
+          ease: 'back.out(1.15)',
+        });
+      }
     }
   }, []);
 
