@@ -529,6 +529,27 @@ section[id] {
   filter: drop-shadow(0 14px 28px rgba(115, 88, 148, 0.24)) brightness(1.04);
 }
 
+.hero-soap-bubble-btn.is-switched {
+  pointer-events: none;
+}
+
+.hero-soap-bubble-primary.is-switched {
+  filter: drop-shadow(0 16px 36px rgba(70, 115, 40, 0.65)) brightness(1.15) !important;
+}
+
+.hero-soap-bubble-secondary.is-switched {
+  filter: drop-shadow(0 16px 36px rgba(115, 88, 148, 0.35)) brightness(1.10) !important;
+}
+
+.hero-soap-bubble-btn.is-switched .button-orb.soap-bubble-orb {
+  border-color: #ffffff !important;
+  box-shadow:
+    0 0 20px rgba(255, 255, 255, 0.95),
+    0 4px 18px rgba(25, 55, 15, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 1),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.5) !important;
+}
+
 .hero-soap-bubble-primary .button-orb {
   background: transparent !important;
 }

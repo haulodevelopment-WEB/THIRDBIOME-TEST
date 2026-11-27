@@ -90,6 +90,124 @@ function Hero() {
     }
   }, []);
 
+  const isSwitchingRef = useRef(false);
+
+  // Tactile switch animation on button click: completes switch animation BEFORE redirect
+  const handleSwitchButtonClick = React.useCallback(async (event, targetSelector) => {
+    if (isSwitchingRef.current) return;
+    isSwitchingRef.current = true;
+
+    const buttonEl = event.currentTarget;
+    const orb = buttonEl?.querySelector('.button-orb');
+    const label = buttonEl?.querySelector('span:first-child');
+    const { gsap } = await import('gsap');
+
+    buttonEl.classList.add('is-switched');
+
+    // Tactile toggle switch timeline
+    const tl = gsap.timeline({
+      onComplete: () => {
+        // ONCE COMPLETE SWITCH BUTTON SWITCH ANIMATION, AFTER REDIRECT!
+        const el = document.querySelector(targetSelector);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth' });
+        } else {
+          window.location.hash = targetSelector;
+        }
+
+        // Reset state after redirection initiates
+        setTimeout(() => {
+          if (buttonEl) {
+            buttonEl.classList.remove('is-switched');
+            gsap.to([buttonEl, orb, label], {
+              x: 0,
+              y: 0,
+              scale: 1,
+              scaleX: 1,
+              scaleY: 1,
+              duration: 0.35,
+              ease: 'power2.out',
+              clearProps: 'transform,filter',
+              onComplete: () => {
+                isSwitchingRef.current = false;
+              },
+            });
+          } else {
+            isSwitchingRef.current = false;
+          }
+        }, 650);
+      },
+    });
+
+    // 1. Button Track Tactile Press & Snap
+    tl.to(buttonEl, {
+      scale: 0.955,
+      y: 1,
+      duration: 0.12,
+      ease: 'power2.out',
+    })
+      .to(buttonEl, {
+        scale: 1.02,
+        y: -1,
+        duration: 0.20,
+        ease: 'back.out(2)',
+      })
+      .to(buttonEl, {
+        scale: 1,
+        y: 0,
+        duration: 0.14,
+        ease: 'power2.out',
+      });
+
+    // 2. Bubble Orb Switch Toggle Motion (squash, slide to engaged position, spring lock)
+    if (orb) {
+      tl.to(
+        orb,
+        {
+          x: 10,
+          scaleX: 0.86,
+          scaleY: 1.15,
+          duration: 0.12,
+          ease: 'power2.in',
+        },
+        0
+      )
+        .to(orb, {
+          x: 16,
+          scaleX: 1.14,
+          scaleY: 0.92,
+          duration: 0.16,
+          ease: 'power2.out',
+        })
+        .to(orb, {
+          x: 10,
+          scaleX: 1,
+          scaleY: 1,
+          duration: 0.18,
+          ease: 'elastic.out(1.4, 0.45)',
+        });
+    }
+
+    // 3. Label Text subtle tactile response
+    if (label) {
+      tl.to(
+        label,
+        {
+          x: -3,
+          scale: 0.97,
+          duration: 0.12,
+          ease: 'power2.out',
+        },
+        0
+      ).to(label, {
+        x: 0,
+        scale: 1,
+        duration: 0.20,
+        ease: 'back.out(1.8)',
+      });
+    }
+  }, []);
+
   useEffect(() => {
     let ctx;
 
@@ -340,11 +458,7 @@ function Hero() {
               className="button hero-soap-bubble-btn hero-soap-bubble-primary hero-btn-1"
               tint="#70A050"
               opacity={0.92}
-              onClick={() => {
-                const el = document.querySelector('#product');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                else window.location.hash = '#product';
-              }}
+              onClick={(e) => handleSwitchButtonClick(e, '#product')}
               aria-label="Meet Butyrate"
             >
               <span>Meet Butyrate</span>
@@ -365,11 +479,7 @@ function Hero() {
               className="button hero-soap-bubble-btn hero-soap-bubble-secondary hero-btn-2"
               tint="rgba(255, 255, 255, 0.85)"
               opacity={0.38}
-              onClick={() => {
-                const el = document.querySelector('#shop');
-                if (el) el.scrollIntoView({ behavior: 'smooth' });
-                else window.location.hash = '#shop';
-              }}
+              onClick={(e) => handleSwitchButtonClick(e, '#shop')}
               aria-label="Shop Biome Balance"
             >
               <span>Shop Biome Balance</span>
