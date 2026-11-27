@@ -2449,8 +2449,8 @@ section[id] {
 
 @media (max-width: 620px) {
   .journey-section {
-    min-height: clamp(660px, 92svh, 780px);
-    padding: clamp(74px, 10vh, 90px) 20px 24px;
+    min-height: clamp(680px, 94svh, 800px);
+    padding: clamp(66px, 9vh, 82px) 20px 24px;
     overflow: clip;
     display: flex;
     flex-direction: column;
@@ -2491,9 +2491,9 @@ section[id] {
 
   .journey-art {
     position: absolute;
-    inset: auto 0 16px 0;
+    inset: auto 0 0 0;
     width: 100%;
-    height: clamp(330px, 46vh, 400px);
+    height: clamp(290px, 42vh, 360px);
     pointer-events: none;
   }
 
@@ -2501,10 +2501,10 @@ section[id] {
     position: absolute;
     z-index: 1;
     width: min(88vw, 350px);
-    height: clamp(330px, 46vh, 400px);
+    height: clamp(290px, 42vh, 360px);
     right: 0;
     top: auto;
-    bottom: 16px;
+    bottom: 0;
     display: flex;
     justify-content: flex-end;
     clip-path: none;
@@ -5225,6 +5225,16 @@ section[id] {
   .colon-copy .journey-progress {
     width: 100%;
     padding: 12px 14px;
+  }
+
+  .journey-art {
+    inset: auto 0 -4px 0;
+    height: clamp(280px, 41vh, 345px);
+  }
+
+  .shared-digestive-art {
+    bottom: -4px;
+    height: clamp(280px, 41vh, 345px);
   }
 
   .journey-progress-heading,
