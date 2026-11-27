@@ -137,45 +137,7 @@ function LoadingScreen() {
       aria-valuemin="0"
       aria-valuemax="100"
     >
-      {/* Top Controls: Skip Button */}
-      <div
-        style={{
-          position: 'absolute',
-          top: 'clamp(14px, 2.8vh, 28px)',
-          right: 'clamp(16px, 4vw, 32px)',
-          zIndex: 20,
-        }}
-      >
-        <button
-          type="button"
-          onClick={handleFinish}
-          style={{
-            background: 'rgba(255, 255, 255, 0.45)',
-            backdropFilter: 'blur(12px)',
-            WebkitBackdropFilter: 'blur(12px)',
-            border: '1px solid rgba(255, 255, 255, 0.65)',
-            borderRadius: '24px',
-            padding: '8px 18px',
-            fontFamily: 'inherit',
-            fontSize: '13px',
-            fontWeight: 600,
-            color: '#2d184a',
-            cursor: 'pointer',
-            transition: 'all 0.25s ease',
-            boxShadow: '0 4px 14px rgba(0,0,0,0.06)',
-          }}
-          onMouseEnter={(e) => {
-            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.75)';
-            e.currentTarget.style.transform = 'translateY(-1px)';
-          }}
-          onMouseLeave={(e) => {
-            e.currentTarget.style.background = 'rgba(255, 255, 255, 0.45)';
-            e.currentTarget.style.transform = 'translateY(0)';
-          }}
-        >
-          Skip Intro →
-        </button>
-      </div>
+
 
       <div className="loading-brand-header">
         <div className="loading-brand-row">
