@@ -3116,7 +3116,7 @@ section[id] {
 
 .colon-system-art {
   position: absolute;
-  top: calc(50% + clamp(28px, 3.8vh, 55px));
+  top: calc(50% + clamp(68px, 8.8vh, 110px));
   transform: translateY(-50%);
   right: 0;
   width: min(72vw, 1260px);
@@ -4499,7 +4499,7 @@ section[id] {
   .colon-system-art {
     width: 76vw;
     right: -2%;
-    top: 10%;
+    top: 13.5%;
   }
 
   .colon-capsule {
