@@ -107,7 +107,7 @@ const COLON_SPLINE_POINTS = [
   { x: 715.0, y: 980.0, r: 90.2 },    // Point 84: Bottom exit
 ];
 const COLON_W = 1568;
-const COLON_H = 1003;
+const COLON_H = 1120;
 
 // The red 'X' stop place right before the circular zoom loupe ("third image"):
 // At p = 0.4430, the lead bead (id 8) is positioned directly at Point 56 (x ≈ 767, y ≈ 528),

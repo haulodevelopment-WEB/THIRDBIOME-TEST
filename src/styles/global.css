@@ -3121,7 +3121,7 @@ section[id] {
   right: 0;
   width: min(72vw, 1260px);
   max-height: clamp(480px, 96vh, 980px);
-  aspect-ratio: 1568 / 1003;
+  aspect-ratio: 1568 / 1120;
   height: auto;
   object-fit: contain;
 }
@@ -4797,7 +4797,7 @@ section[id] {
     width: min(92vw, 360px);
     height: auto !important;
     max-height: 100% !important;
-    aspect-ratio: 1568 / 1003;
+    aspect-ratio: 1568 / 1120;
     object-fit: contain;
     right: 1vw;
     top: clamp(68px, 9.5vh, 88px);
