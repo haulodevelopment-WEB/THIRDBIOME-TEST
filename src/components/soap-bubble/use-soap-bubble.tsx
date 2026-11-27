@@ -368,7 +368,7 @@ export function useSoapBubble({
     engine.current?.setLightTheme(light);
   }, [scheme, host]);
   useLayoutEffect(() => engine.current?.update(latest.current), [key]);
-  const backdropElement = backdrop && 'current' in backdrop ? backdrop.current : (backdrop ?? null);
+  const backdropElement = (backdrop && 'current' in backdrop ? backdrop.current : (backdrop ?? null)) as HTMLElement | null;
   useEffect(() => {
     engine.current?.setBackdrop(backdropElement);
   });
