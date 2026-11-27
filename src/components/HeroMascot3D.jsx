@@ -354,7 +354,9 @@ function HeroMascot3D({ onCapsuleTouch }) {
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
       // Balanced viewDistance keeps full character grounded and visible without clipping head or shoes
-      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.92;
+      const isMobile = w <= 480;
+      const framingFactor = isMobile ? 0.88 : 0.92;
+      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * framingFactor;
 
       const lookTarget = modelCenter.clone().add(new THREE.Vector3(0, 0.04, 0));
 

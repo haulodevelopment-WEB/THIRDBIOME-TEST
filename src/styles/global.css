@@ -1799,7 +1799,7 @@ section[id] {
   }
 
   .mascot-art {
-    width: clamp(140px, 40vw, 175px);
+    width: clamp(165px, 46vw, 210px);
     left: clamp(8%, 14vw, 20%);
     bottom: clamp(0px, 1vh, 8px);
   }
@@ -5139,7 +5139,7 @@ section[id] {
   }
 
   .mascot-art {
-    width: clamp(145px, 42vw, 185px);
+    width: clamp(165px, 48vw, 215px);
     left: clamp(8%, 14vw, 20%);
     bottom: 0;
   }
@@ -5278,7 +5278,7 @@ section[id] {
   }
 
   .mascot-art {
-    width: clamp(130px, 40vw, 155px);
+    width: clamp(155px, 46vw, 190px);
     left: 6%;
     bottom: 0;
   }
