@@ -2545,13 +2545,13 @@ section[id] {
     left: calc(2% + clamp(120px, 34vw, 150px) * 0.54);
     transform: translateX(-50%);
     bottom: calc(4px + clamp(120px, 34vw, 150px) * 0.84 + 18px);
-    width: max-content;
+    width: fit-content;
     min-width: 0;
-    max-width: 118px;
-    padding: 4px 8px;
-    font-size: 10px;
-    line-height: 1.25;
-    border-radius: 13px;
+    max-width: 106px;
+    padding: 3px 7px;
+    font-size: 9px;
+    line-height: 1.22;
+    border-radius: 11px;
   }
 }
 
@@ -4512,24 +4512,24 @@ section[id] {
     right: auto;
     transform: translateX(-50%);
     bottom: calc(4px + clamp(120px, 34vw, 150px) * 0.76 + 4px);
-    width: max-content;
+    width: fit-content;
     min-width: 0;
-    max-width: 118px;
-    padding: 4px 8px;
-    font-size: 10px;
-    line-height: 1.25;
-    border-radius: 13px;
+    max-width: 106px;
+    padding: 3px 7px;
+    font-size: 9px;
+    line-height: 1.22;
+    border-radius: 11px;
   }
 
   .transit-speech::after {
     left: 50%;
     right: auto;
     top: auto;
-    bottom: -6px;
-    margin-left: -5px;
+    bottom: -5px;
+    margin-left: -4px;
     margin-top: 0;
-    width: 9px;
-    height: 9px;
+    width: 8px;
+    height: 8px;
     border-top: 0;
     border-left: 0;
     border-right: 1px solid #e6e9d8;
@@ -4635,13 +4635,13 @@ section[id] {
     right: auto;
     transform: translateX(-50%);
     bottom: calc(4px + clamp(115px, 32vw, 140px) * 0.76 + 4px);
-    width: max-content;
+    width: fit-content;
     min-width: 0;
-    max-width: 118px;
-    padding: 4px 8px;
-    font-size: 10px;
-    line-height: 1.25;
-    border-radius: 13px;
+    max-width: 106px;
+    padding: 3px 7px;
+    font-size: 9px;
+    line-height: 1.22;
+    border-radius: 11px;
     text-align: center;
   }
 
@@ -4649,9 +4649,11 @@ section[id] {
     left: 50%;
     right: auto;
     top: auto;
-    bottom: -7px;
-    margin-left: -6px;
+    bottom: -5px;
+    margin-left: -4px;
     margin-top: 0;
+    width: 8px;
+    height: 8px;
     border-top: 0;
     border-left: 0;
     border-right: 1px solid #e6d9ec;
@@ -5432,10 +5434,10 @@ section[id] {
   .journey-speech,
   .transit-speech,
   .colon-speech {
-    font-size: 9.5px;
-    padding: 4px 7px;
+    font-size: 8.5px;
+    padding: 3px 6px;
     min-width: 0;
-    max-width: 110px;
+    max-width: 98px;
   }
 
   .science-panel {
