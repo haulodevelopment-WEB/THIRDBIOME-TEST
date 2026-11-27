@@ -38,9 +38,10 @@ export default function App() {
       // Subtle entrance animation for text and content when a section becomes active
       const animateSectionEntrance = (sectionEl) => {
         if (!sectionEl || sectionEl.dataset.hasEntered) return;
+        if (sectionEl.classList.contains('hero')) return; // Hero manages its own entrance sequence
         sectionEl.dataset.hasEntered = 'true';
         const copyElements = sectionEl.querySelectorAll(
-          'h1, h2, .section-description, .journey-description, .hero-copy p, .hero-actions, .journey-progress, .feature-grid, .comparison-table, .approach-table, .science-grid, .study-card'
+          'h2, .section-description, .journey-description, .journey-progress, .feature-grid, .comparison-table, .approach-table, .science-grid, .study-card'
         );
         if (copyElements.length > 0) {
           gsap.fromTo(

@@ -490,6 +490,8 @@ section[id] {
   align-items: center;
   gap: 16px;
   margin-top: 36px;
+  opacity: 1 !important;
+  visibility: visible !important;
 }
 
 /* Hero Soap Bubble Buttons */
@@ -507,6 +509,8 @@ section[id] {
   white-space: nowrap !important;
   box-sizing: border-box !important;
   cursor: pointer;
+  opacity: 1 !important;
+  visibility: visible !important;
   transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), filter 0.25s ease;
 }
 
@@ -519,6 +523,7 @@ section[id] {
 }
 
 .hero-soap-bubble-primary {
+  background: linear-gradient(135deg, #74a852 0%, #689947 100%) !important;
   color: #ffffff !important;
   text-shadow: 0 1px 3px rgba(25, 45, 10, 0.45);
   filter: drop-shadow(0 10px 22px rgba(70, 115, 40, 0.35));
@@ -529,6 +534,10 @@ section[id] {
 }
 
 .hero-soap-bubble-secondary {
+  background: rgba(255, 255, 255, 0.65) !important;
+  backdrop-filter: blur(14px) !important;
+  -webkit-backdrop-filter: blur(14px) !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
   color: #1a1e2d !important;
   filter: drop-shadow(0 10px 22px rgba(115, 88, 148, 0.16));
 }

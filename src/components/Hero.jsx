@@ -242,6 +242,14 @@ function Hero() {
         // Hero Left-Side Text Entrance Animation (slow, smooth, and premium)
         const textTl = gsap.timeline({
           delay: 0.18,
+          onComplete: () => {
+            gsap.set([line1, line2, line3, subtitle, desc, btn1, btn2], {
+              opacity: 1,
+              y: 0,
+              scale: 1,
+              clearProps: 'opacity,transform',
+            });
+          },
         });
 
         // 1. "YOUR GUT" – Fade in and slide upward
