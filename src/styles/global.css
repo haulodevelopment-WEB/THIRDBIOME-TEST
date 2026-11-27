@@ -2833,10 +2833,10 @@ section[id] {
 .colon-mascot-shadow {
   position: absolute;
   z-index: 1;
-  left: 50%;
+  left: 35%;
   transform: translateX(-50%);
-  bottom: clamp(10px, 1.4vh, 14px);
-  width: 70%;
+  bottom: 24%;
+  width: 54%;
   height: 10px;
   border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(50, 30, 60, 0.28) 0%, rgba(80, 50, 95, 0.14) 40%, rgba(120, 80, 140, 0.03) 65%, transparent 80%);
@@ -4186,10 +4186,10 @@ section[id] {
   }
 
   .colon-mascot-shadow {
-    left: 50%;
+    left: 35%;
     transform: translateX(-50%);
-    bottom: -4px;
-    width: 74%;
+    bottom: 24%;
+    width: 54%;
     height: 13px;
   }
 
@@ -4482,10 +4482,10 @@ section[id] {
   }
 
   .colon-mascot-shadow {
-    left: 50%;
+    left: 35%;
     transform: translateX(-50%);
-    bottom: -4px;
-    width: 74%;
+    bottom: 24%;
+    width: 54%;
     height: 12px;
   }
 
