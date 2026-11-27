@@ -104,7 +104,7 @@ function Hero() {
 
     buttonEl.classList.add('is-switched');
 
-    // Tactile toggle switch timeline: that ball moves to right side with smooth animation
+    // Tactile toggle switch timeline: that ball moves to left side with smooth animation
     const tl = gsap.timeline({
       onComplete: () => {
         // Once switch animation completes, smoothly redirect to the target section
@@ -162,12 +162,13 @@ function Hero() {
       ease: 'power2.out',
     });
 
-    // 2. Bubble Orb Switch Toggle Motion: smoothly slides to right side hugging the capsule curve
+    // 2. Bubble Orb Switch Toggle Motion: smoothly slides to left side
     if (orb) {
       const isSmallMobile = window.innerWidth <= 360;
       const isMobile = window.innerWidth <= 480;
       const isTablet = window.innerWidth <= 768;
-      const targetX = isSmallMobile ? 10 : isMobile ? 12 : isTablet ? 15 : 25;
+      const targetDistance = isSmallMobile ? 10 : isMobile ? 12 : isTablet ? 15 : 25;
+      const targetX = -targetDistance;
       const midX = Math.round(targetX * 0.8);
 
       tl.to(
@@ -195,7 +196,7 @@ function Hero() {
       tl.to(
         label,
         {
-          x: -2,
+          x: 1,
           duration: 0.20,
           ease: 'power2.out',
         },
