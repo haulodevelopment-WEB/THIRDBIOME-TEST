@@ -164,10 +164,16 @@ function Hero() {
 
     // 2. Bubble Orb Switch Toggle Motion: smoothly slides to right side hugging the capsule curve
     if (orb) {
+      const isSmallMobile = window.innerWidth <= 360;
+      const isMobile = window.innerWidth <= 480;
+      const isTablet = window.innerWidth <= 768;
+      const targetX = isSmallMobile ? 10 : isMobile ? 12 : isTablet ? 15 : 25;
+      const midX = Math.round(targetX * 0.8);
+
       tl.to(
         orb,
         {
-          x: 20,
+          x: midX,
           scaleX: 1.08,
           scaleY: 0.94,
           duration: 0.24,
@@ -176,7 +182,7 @@ function Hero() {
         0
       )
         .to(orb, {
-          x: 25,
+          x: targetX,
           scaleX: 1,
           scaleY: 1,
           duration: 0.22,

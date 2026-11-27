@@ -563,9 +563,14 @@ section[id] {
 /* 3D Optical Glass Orb - Real WebGL Soap Bubble UI */
 .button-orb.soap-bubble-orb {
   position: relative;
-  width: 52px;
-  height: 52px;
-  flex-shrink: 0;
+  width: var(--orb-size, 52px) !important;
+  height: var(--orb-size, 52px) !important;
+  min-width: var(--orb-size, 52px) !important;
+  min-height: var(--orb-size, 52px) !important;
+  max-width: var(--orb-size, 52px) !important;
+  max-height: var(--orb-size, 52px) !important;
+  aspect-ratio: 1 / 1 !important;
+  flex-shrink: 0 !important;
   border-radius: 50% !important;
   background: transparent !important;
   border: 1px solid rgba(255, 255, 255, 0.82) !important;
@@ -597,34 +602,81 @@ section[id] {
 
 @media (max-width: 1024px) {
   .hero-soap-bubble-btn {
-    --btn-h: 50px;
+    --btn-h: 52px;
+    --orb-size: 36px;
     padding: 0 8px 0 20px !important;
     font-size: 14.5px !important;
   }
   .hero-soap-bubble-btn .soap-bubble-button-content {
     gap: 12px;
   }
+  .button-orb.soap-bubble-orb {
+    width: 36px !important;
+    height: 36px !important;
+    min-width: 36px !important;
+    min-height: 36px !important;
+    max-width: 36px !important;
+    max-height: 36px !important;
+  }
 }
 
 @media (max-width: 768px) {
   .hero-soap-bubble-btn {
-    --btn-h: 50px;
-    padding: 0 5px 0 20px !important;
-    font-size: 15px !important;
+    --btn-h: 46px;
+    --orb-size: 32px;
+    padding: 0 7px 0 16px !important;
+    font-size: 13.5px !important;
   }
   .hero-soap-bubble-btn .soap-bubble-button-content {
-    gap: 16px;
+    gap: 10px;
+  }
+  .button-orb.soap-bubble-orb {
+    width: 32px !important;
+    height: 32px !important;
+    min-width: 32px !important;
+    min-height: 32px !important;
+    max-width: 32px !important;
+    max-height: 32px !important;
   }
 }
 
 @media (max-width: 480px) {
   .hero-soap-bubble-btn {
-    --btn-h: 42px;
+    --btn-h: 40px;
+    --orb-size: 26px;
     padding: 0 6px 0 12px !important;
-    font-size: 12px !important;
+    font-size: 11.5px !important;
   }
   .hero-soap-bubble-btn .soap-bubble-button-content {
     gap: 8px;
+  }
+  .button-orb.soap-bubble-orb {
+    width: 26px !important;
+    height: 26px !important;
+    min-width: 26px !important;
+    min-height: 26px !important;
+    max-width: 26px !important;
+    max-height: 26px !important;
+  }
+}
+
+@media (max-width: 360px) {
+  .hero-soap-bubble-btn {
+    --btn-h: 36px;
+    --orb-size: 22px;
+    padding: 0 5px 0 10px !important;
+    font-size: 10.5px !important;
+  }
+  .hero-soap-bubble-btn .soap-bubble-button-content {
+    gap: 6px;
+  }
+  .button-orb.soap-bubble-orb {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    min-height: 22px !important;
+    max-width: 22px !important;
+    max-height: 22px !important;
   }
 }
 
