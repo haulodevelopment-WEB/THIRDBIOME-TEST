@@ -2057,17 +2057,18 @@ section[id] {
     position: relative;
     top: 0;
     width: 100%;
-    height: clamp(90px, 15vh, 125px);
-    margin: clamp(2px, 0.5vh, 6px) auto;
+    height: clamp(170px, 25vh, 230px);
+    margin: clamp(2px, 0.5vh, 8px) auto;
     display: flex;
     align-items: center;
     justify-content: center;
+    flex: 1 1 auto;
   }
 
   .section-molecule {
-    width: auto;
-    max-width: min(85vw, 300px);
-    max-height: clamp(85px, 14vh, 120px);
+    width: min(88vw, 360px);
+    max-width: min(92vw, 400px);
+    max-height: clamp(160px, 24vh, 220px);
     position: relative;
     left: auto;
     right: auto;
@@ -2078,11 +2079,11 @@ section[id] {
   }
 
   .section-capsule {
-    width: clamp(54px, 14vw, 70px);
+    width: clamp(65px, 16vw, 85px);
     position: absolute;
     left: auto;
-    right: clamp(14px, 7vw, 36px);
-    bottom: clamp(4px, 1vh, 12px);
+    right: clamp(12px, 4.5vw, 28px);
+    bottom: clamp(6px, 1.2vh, 16px);
     top: auto;
   }
 
