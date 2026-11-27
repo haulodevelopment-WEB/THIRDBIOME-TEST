@@ -1,7 +1,7 @@
-import React from 'react';
-import bacteria from '../assets/images/probiotic-bacteria.png';
-import gtbCapsule from '../assets/images/gtb-glass-capsule.png';
-import mascot from '../assets/images/mascot-left-facing.png';
+import React, { useEffect, useRef, memo } from 'react';
+import bacteria from '../assets/images/probiotic-bacteria.webp';
+import gtbCapsule from '../assets/images/gtb-glass-capsule.webp';
+import mascot from '../assets/images/mascot.webp';
 
 const comparisons = [
   { question: "What’s inside?", icon: <><rect x="5" y="10" width="14" height="8" rx="4" transform="rotate(-40 12 14)" /><path d="m10 16 5-5" /></>, probiotics: 'Selected live microorganisms, with the specific strains depending on the product.', gtb: 'A formulation containing glycerol tributyrate (GTB™), a precursor that can provide butyrate.' },
@@ -9,27 +9,128 @@ const comparisons = [
   { question: 'What’s the focus?', icon: <><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="4.5" /><circle cx="12" cy="12" r="1" /></>, probiotics: 'Different strains and formulations are studied for different health outcomes.', gtb: 'A butyrate-focused formulation with proprietary delivery design.' },
 ];
 
-function RowIcon({ children }) {
+const RowIcon = memo(function RowIcon({ children }) {
   return <svg className="approach-row-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>;
-}
+});
 
-export default function ApproachSection() {
+function ApproachSection() {
+  const sectionRef = useRef(null);
+  const kickerRef = useRef(null);
+
+  useEffect(() => {
+    let ctx;
+
+    async function initAnim() {
+      const { gsap } = await import('gsap');
+      const { ScrollTrigger } = await import('gsap/ScrollTrigger.js');
+      gsap.registerPlugin(ScrollTrigger);
+
+      const section = sectionRef.current;
+      const kicker = kickerRef.current;
+      if (!section || !kicker) return;
+
+      const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (prefersReducedMotion) {
+        kicker.style.opacity = '1';
+        kicker.style.transform = 'none';
+        return;
+      }
+
+      ctx = gsap.context(() => {
+        // "06 / A DIFFERENT APPROACH" text glides in smoothly from the left side every time user reaches section
+        const kickerAnim = gsap.fromTo(
+          kicker,
+          { x: -55, opacity: 0 },
+          {
+            x: 0,
+            opacity: 1,
+            duration: 1.45,
+            delay: 0.18,
+            ease: 'power3.out',
+            paused: true,
+          }
+        );
+
+        // Manage continuous in-view animation: pause when section leaves viewport, resume when visible
+        // Also re-trigger the kicker text glide on every arrival
+        ScrollTrigger.create({
+          trigger: section,
+          start: 'top 80%',
+          end: 'bottom 15%',
+          onEnter: () => {
+            section.classList.add('is-in-view');
+            kickerAnim.restart(true);
+          },
+          onEnterBack: () => {
+            section.classList.add('is-in-view');
+            kickerAnim.restart(true);
+          },
+          onLeave: () => {
+            section.classList.remove('is-in-view');
+            gsap.set(kicker, { x: -55, opacity: 0 });
+          },
+          onLeaveBack: () => {
+            section.classList.remove('is-in-view');
+            gsap.set(kicker, { x: -55, opacity: 0 });
+          },
+        });
+
+        // Initial in-view check on page load
+        if (ScrollTrigger.isInViewport(section)) {
+          section.classList.add('is-in-view');
+          kickerAnim.play();
+        }
+      }, section);
+    }
+
+    initAnim();
+
+    return () => {
+      if (ctx) ctx.revert();
+    };
+  }, []);
+
   return (
-    <section className="approach-section" id="approach" aria-labelledby="approach-title">
+    <section ref={sectionRef} className="approach-section" id="approach" aria-labelledby="approach-title">
       <div className="approach-top">
         <div className="approach-copy">
-          <p className="section-kicker">06 / A DIFFERENT APPROACH</p>
+          <p ref={kickerRef} className="section-kicker">06 / A DIFFERENT APPROACH</p>
           <h2 id="approach-title">Not all gut<br />support works<br />the same way.</h2>
           <p>Probiotics introduce beneficial live microorganisms. Third Biome takes a different approach, with a formulation designed around tributyrate—a source of butyrate.</p>
         </div>
         <div className="approach-options">
           <article className="approach-option">
-            <div className="approach-visual probiotics-visual"><img src={bacteria} alt="" /></div>
-            <h3>Probiotics</h3><p>Selected live microorganisms.</p>
+            <div className="approach-visual probiotics-visual">
+              <div className="approach-floater probiotics-floater">
+                <div className="approach-glow probiotics-glow" aria-hidden="true" />
+                <span className="probiotics-particle p-particle-1" aria-hidden="true" />
+                <span className="probiotics-particle p-particle-2" aria-hidden="true" />
+                <span className="probiotics-particle p-particle-3" aria-hidden="true" />
+                <span className="probiotics-particle p-particle-4" aria-hidden="true" />
+                <span className="probiotics-particle p-particle-5" aria-hidden="true" />
+                <img src={bacteria} alt="Probiotics microorganisms" className="approach-img probiotics-img" />
+              </div>
+            </div>
+            <h3>Probiotics</h3>
+            <p>Selected live microorganisms.</p>
           </article>
           <article className="approach-option">
-            <div className="approach-visual gtb-visual"><img src={gtbCapsule} alt="" /></div>
-            <h3>Third Biome GTB™</h3><p>Glycerol tributyrate formulation.</p>
+            <div className="approach-visual gtb-visual">
+              <div className="approach-floater gtb-floater">
+                <div className="approach-glow gtb-glow" aria-hidden="true" />
+                <img src={gtbCapsule} alt="Third Biome GTB capsule" className="approach-img gtb-img" />
+                <div
+                  className="gtb-membrane-sweep"
+                  style={{
+                    WebkitMaskImage: `url("${gtbCapsule}")`,
+                    maskImage: `url("${gtbCapsule}")`,
+                  }}
+                  aria-hidden="true"
+                />
+              </div>
+            </div>
+            <h3>Third Biome GTB™</h3>
+            <p>Glycerol tributyrate formulation.</p>
           </article>
         </div>
       </div>
@@ -44,7 +145,10 @@ export default function ApproachSection() {
         <span><strong>Want to see the research?</strong><small>Explore the evidence behind Biome Balance.</small></span>
         <span className="research-arrow" aria-hidden="true">↗</span>
       </a>
+      <span className="mascot-ground-shadow approach-mascot-shadow" aria-hidden="true" />
       <img className="approach-mascot" src={mascot} alt="" aria-hidden="true" />
     </section>
   );
 }
+
+export default memo(ApproachSection);

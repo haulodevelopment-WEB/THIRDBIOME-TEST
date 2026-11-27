@@ -3,7 +3,26 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "scripts": { "dev": "vite", "build": "vite build", "preview": "vite preview" },
-  "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
-  "devDependencies": { "@vitejs/plugin-react": "^4.3.4", "vite": "^6.0.5" }
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "gsap": "^3.15.1",
+    "html-to-image": "^1.11.13",
+    "lenis": "^1.3.27",
+    "liquid-glass": "^1.0.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "three": "^0.187.0"
+  },
+  "devDependencies": {
+    "@gltf-transform/cli": "^4.5.1",
+    "@vitejs/plugin-react": "^4.3.4",
+    "meshoptimizer": "^1.3.0",
+    "rollup-plugin-visualizer": "^7.1.3",
+    "vite": "^6.0.5",
+    "vite-plugin-compression": "^0.5.1"
+  }
 }
