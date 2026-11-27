@@ -329,7 +329,7 @@ function ColonMascot3D({ targetPosRef }) {
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
       // Framing ensures the entire character, full sneakers, soles, and ground clearance are 100% visible with zero clipping
       const isMobile = w <= 620;
-      const framingFactor = isMobile ? 1.22 : 1.25;
+      const framingFactor = isMobile ? 1.18 : 1.20;
       const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * framingFactor;
 
       const lookTarget = modelCenter.clone().add(new THREE.Vector3(0, -0.05, 0));
