@@ -4404,8 +4404,8 @@ section[id] {
 
 @media (max-width: 620px) {
   .transit-section {
-    min-height: clamp(660px, 92svh, 780px);
-    padding: clamp(74px, 10vh, 90px) 20px 24px;
+    min-height: clamp(680px, 94svh, 800px);
+    padding: clamp(66px, 9vh, 82px) 20px 24px;
     overflow: clip;
     display: flex;
     flex-direction: column;
@@ -4445,9 +4445,9 @@ section[id] {
 
   .transit-art {
     position: absolute;
-    inset: auto 0 16px 0;
+    inset: auto 0 0 0;
     width: 100%;
-    height: clamp(330px, 46vh, 400px);
+    height: clamp(290px, 42vh, 360px);
     pointer-events: none;
   }
 
@@ -4460,7 +4460,7 @@ section[id] {
     aspect-ratio: 1536 / 1024;
     object-fit: contain;
     right: 1vw;
-    top: 10px;
+    top: 22px;
     transform: none;
   }
 
@@ -4531,8 +4531,8 @@ section[id] {
   }
 
   .colon-section {
-    min-height: clamp(660px, 92svh, 780px);
-    padding: clamp(74px, 10vh, 90px) 20px 24px;
+    min-height: clamp(680px, 94svh, 800px);
+    padding: clamp(66px, 9vh, 82px) 20px 24px;
     overflow: clip;
     display: flex;
     flex-direction: column;
@@ -4577,9 +4577,9 @@ section[id] {
 
   .colon-art {
     position: absolute;
-    inset: auto 0 16px 0;
+    inset: auto 0 0 0;
     width: 100%;
-    height: clamp(330px, 46vh, 400px);
+    height: clamp(290px, 42vh, 360px);
     pointer-events: none;
   }
 
@@ -4592,7 +4592,7 @@ section[id] {
     aspect-ratio: 1568 / 1003;
     object-fit: contain;
     right: 1vw;
-    top: 10px;
+    top: 22px;
     max-width: none;
   }
 
@@ -5227,7 +5227,9 @@ section[id] {
     padding: 12px 14px;
   }
 
-  .journey-art {
+  .journey-art,
+  .transit-art,
+  .colon-art {
     inset: auto 0 -4px 0;
     height: clamp(280px, 41vh, 345px);
   }
