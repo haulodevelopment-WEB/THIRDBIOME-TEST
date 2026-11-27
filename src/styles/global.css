@@ -4690,32 +4690,35 @@ section[id] {
   }
 
   .approach-options {
-    gap: 6px;
-    margin: 22px -5px 0;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(10px, 2.5vw, 16px);
+    margin: 20px 0 0;
   }
 
   .approach-visual {
-    height: 150px;
+    height: clamp(120px, 26vw, 150px);
   }
 
   .approach-visual img {
-    max-height: 150px;
+    max-height: clamp(120px, 26vw, 150px);
   }
 
   .gtb-membrane-sweep {
-    max-height: 150px;
+    max-height: clamp(120px, 26vw, 150px);
     max-width: 100%;
     overflow: hidden;
   }
 
   .approach-option h3 {
-    margin-top: 4px;
-    padding: 7px 12px;
-    font-size: 14px;
+    margin-top: 6px;
+    padding: 6px 10px;
+    font-size: 13px;
+    white-space: nowrap;
   }
 
   .approach-option p {
-    font-size: 12px;
+    font-size: 11.5px;
   }
 
   .approach-table {
@@ -5291,8 +5294,37 @@ section[id] {
   }
 
   .approach-options {
-    grid-template-columns: 1fr;
-    gap: 16px;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(8px, 2.5vw, 14px);
+    margin: 18px 0 0;
+  }
+
+  .approach-visual {
+    height: clamp(105px, 26vw, 135px);
+  }
+
+  .approach-visual img {
+    max-height: clamp(105px, 26vw, 135px);
+    width: auto;
+    object-fit: contain;
+  }
+
+  .gtb-membrane-sweep {
+    max-height: clamp(105px, 26vw, 135px);
+  }
+
+  .approach-option h3 {
+    font-size: clamp(11.5px, 3.2vw, 13px);
+    padding: 5px 9px;
+    margin-top: 6px;
+    white-space: nowrap;
+  }
+
+  .approach-option p {
+    font-size: clamp(10.5px, 2.8vw, 11.5px);
+    line-height: 1.35;
+    margin-top: 4px;
+    max-width: 140px;
   }
 
   .research-link {
@@ -5442,6 +5474,25 @@ section[id] {
 
   .science-panel {
     padding: 10px 12px;
+  }
+
+  .approach-visual {
+    height: 95px;
+  }
+
+  .approach-visual img,
+  .gtb-membrane-sweep {
+    max-height: 95px;
+  }
+
+  .approach-option h3 {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+
+  .approach-option p {
+    font-size: 10px;
+    max-width: 125px;
   }
 }
 
