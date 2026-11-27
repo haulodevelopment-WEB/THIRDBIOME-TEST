@@ -327,15 +327,15 @@ function ColonMascot3D({ targetPosRef }) {
 
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-      // Framing matches Transit mascot so full sneakers and the bottom mirror reflection are clearly visible
-      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.91;
+      // Framing ensures the entire character, full sneakers, soles, and ground clearance are 100% visible with zero clipping
+      const isMobile = w <= 620;
+      const framingFactor = isMobile ? 1.22 : 1.25;
+      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * framingFactor;
 
-      const H_half = viewDistance * Math.tan(vfov / 2);
-      const yOffset = Math.max(0, H_half - modelSize.y * 0.5 - 0.15);
-      const lookTarget = modelCenter.clone().add(new THREE.Vector3(0, yOffset, 0));
+      const lookTarget = modelCenter.clone().add(new THREE.Vector3(0, -0.05, 0));
 
       camera.position.copy(lookTarget).add(
-        new THREE.Vector3(0, 0.04, 1).normalize().multiplyScalar(viewDistance)
+        new THREE.Vector3(0, 0.02, 1).normalize().multiplyScalar(viewDistance)
       );
       camera.near = Math.max(modelRadius / 100, 0.001);
       camera.far = viewDistance + modelRadius * 30;
