@@ -2837,7 +2837,7 @@ section[id] {
   width: auto;
   height: 100svh;
   max-height: 100svh;
-  aspect-ratio: 1536 / 1024;
+  aspect-ratio: 1536 / 1152;
   object-fit: contain;
   pointer-events: none;
   will-change: transform;
@@ -4659,7 +4659,7 @@ section[id] {
     width: min(92vw, 360px);
     height: auto !important;
     max-height: 100% !important;
-    aspect-ratio: 1536 / 1024;
+    aspect-ratio: 1536 / 1152;
     object-fit: contain;
     right: 1vw;
     top: 22px;

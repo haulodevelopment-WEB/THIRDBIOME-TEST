@@ -107,7 +107,7 @@ const TRANSIT_PATH = [
 ];
 
 const IT_W = 1536;
-const IT_H = 1024;
+const IT_H = 1152;
 
 // Calculate segment lengths and total curve distance
 const SEGMENT_LENS = [];
@@ -335,8 +335,8 @@ function TransitSection() {
           const topY = boundaryY - 4;
 
           // Section 04 tube at row 0 (x1=609, x2=743, width=134)
-          const tScaleX = tRect.width / 1536;
-          const tScaleY = tRect.height / 1024;
+          const tScaleX = tRect.width / IT_W;
+          const tScaleY = tRect.height / IT_H;
           const botX1 = tRect.left + 609 * tScaleX - aRect.left;
           const botX2 = tRect.left + 743 * tScaleX - aRect.left;
           // Overlap into Section 04 by 4px
