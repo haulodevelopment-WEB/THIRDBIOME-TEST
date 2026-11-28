@@ -2834,7 +2834,7 @@ section[id] {
   position: absolute;
   z-index: 1;
   top: 0;
-  right: calc(clamp(120px, 11vw, 215px) - 37.11svh);
+  right: calc(clamp(185px, 15vw, 290px) - 37.11svh);
   width: auto;
   height: 100svh;
   max-height: 100svh;
@@ -4396,7 +4396,7 @@ section[id] {
     width: auto;
     height: 100svh;
     max-height: 100svh;
-    right: calc(clamp(40px, 5vw, 80px) - 37.11svh);
+    right: calc(clamp(85px, 8vw, 135px) - 37.11svh);
     top: 0;
     transform: none;
   }
