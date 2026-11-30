@@ -108,8 +108,8 @@ import {
 import { FluidRipples, type FluidRipplesHandle, type FluidRipplesProps } from './fluid-ripples';
 import './fluid-typing.css';
 
-export type FluidTypingMode = 'auto' | 'manual' | 'static';
-export type FluidTypingProps = Omit<FluidRipplesProps, 'typing'> & {
+type FluidTypingMode = 'auto' | 'manual' | 'static';
+type FluidTypingProps = Omit<FluidRipplesProps, 'typing'> & {
   /** An array creates consecutive lines in the same text. */
   text?: string | string[];
   typeSpeed?: number;
@@ -136,12 +136,12 @@ export type FluidTypingProps = Omit<FluidRipplesProps, 'typing'> & {
   /** Type with a person's uneven rhythm and size every wave by the speed of its keystroke. */
   naturalRhythm?: boolean;
 };
-export type FluidTypingHandle = FluidRipplesHandle;
+type FluidTypingHandle = FluidRipplesHandle;
 type TypingPhase = 'intro' | 'typing' | 'holding' | 'deleting' | 'done';
 type Wave = { strength: number; size: number };
 
 /** The user's recovered cyan/pale-pink setup, including its sharper water refraction. */
-export const fluidTypingPresets = {
+const fluidTypingPresets = {
   'rose-lagoon': {
     palette: 'rose-lagoon',
     // Light colors on any page theme; theme="auto" follows the page instead.
@@ -163,7 +163,7 @@ export const fluidTypingPresets = {
   },
 } as const satisfies Record<string, FluidTypingProps>;
 
-export const fluidTypingDefaults = {
+const fluidTypingDefaults = {
   ...fluidTypingPresets['rose-lagoon'],
   text: ['Text over a fluid background.', 'Animated with React Drops.'],
   typeSpeed: 110,

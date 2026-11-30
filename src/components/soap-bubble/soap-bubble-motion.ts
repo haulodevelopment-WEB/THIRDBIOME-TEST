@@ -96,7 +96,7 @@ non-waivable. No other permissions are granted by implication.
 */
 
 /** Interaction timings measured from the 60 Hz native control reference. */
-export type SoapBubbleSpring = { value: number; velocity: number };
+type SoapBubbleSpring = { value: number; velocity: number };
 
 type ContactBox = { x: number; y: number; width: number; height: number; radius: number };
 

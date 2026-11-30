@@ -266,10 +266,10 @@ const uniformNames = [
   'uLayerTo',
 ] as const;
 
-export type SoapBubbleUniform = (typeof uniformNames)[number];
+type SoapBubbleUniform = (typeof uniformNames)[number];
 
 type Location = WebGLUniformLocation | null;
-export type SoapBubbleUniforms = {
+type SoapBubbleUniforms = {
   f1: (location: Location, x: number) => void;
   f2: (location: Location, x: number, y: number) => void;
   f4: (location: Location, x: number, y: number, z: number, w: number) => void;
@@ -338,7 +338,7 @@ function uniformSetters(gl: WebGL2RenderingContext): SoapBubbleUniforms {
 
 export type SoapBubbleRect = { x: number; y: number; width: number; height: number };
 
-export type SoapBubbleContext = {
+type SoapBubbleContext = {
   gl: WebGL2RenderingContext;
   canvas: HTMLCanvasElement | OffscreenCanvas;
   u: Record<SoapBubbleUniform, WebGLUniformLocation | null>;
@@ -450,7 +450,7 @@ export function releaseSoapBubbleOwnContext(canvas: HTMLCanvasElement) {
 }
 
 /** Same Bubble UI optics and resources, with an optional custom outline shader. */
-export function createSoapBubbleContext(
+function createSoapBubbleContext(
   fragmentSource = soapBubbleFragment,
   {
     paced = false,

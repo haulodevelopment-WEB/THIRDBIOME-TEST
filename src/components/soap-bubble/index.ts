@@ -132,3 +132,4 @@ export {
   type SoapBubbleRenderer,
   type SoapBubbleTuning,
 } from './soap-bubble-renderer';
+export { Example } from './example';

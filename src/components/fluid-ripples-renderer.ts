@@ -128,7 +128,7 @@ export type FluidRipplesTuning = {
   maxPixels: number;
 };
 
-export const fluidRipplesPalettes = {
+const fluidRipplesPalettes = {
   light: ['#e6eef0', '#bddcf4', '#d7d9f1', '#ffffff'],
   dark: ['#000000', '#168eea', '#8055f0', '#000000'],
 } as const;
@@ -191,13 +191,13 @@ export const fluidRipplesPresets = {
   },
 } as const;
 
-export type FluidRipplesPalette = 'auto' | keyof typeof fluidRipplesPresets;
+type FluidRipplesPalette = 'auto' | keyof typeof fluidRipplesPresets;
 
 export function resolveFluidRipplesPalette(palette: FluidRipplesPalette, theme: 'light' | 'dark') {
   return palette === 'auto' ? fluidRipplesPalettes[theme] : fluidRipplesPresets[palette][theme];
 }
 
-export const fluidRipplesDefaults: FluidRipplesTuning = {
+const fluidRipplesDefaults: FluidRipplesTuning = {
   theme: 'auto',
   palette: 'auto',
   backgroundColor: '',

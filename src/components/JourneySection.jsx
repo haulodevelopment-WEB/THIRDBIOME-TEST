@@ -1,8 +1,7 @@
-import React, { useState, useEffect, useRef, Suspense, lazy, useCallback, memo } from 'react';
+import { useState, useEffect, useRef, Suspense, lazy, useCallback, memo } from 'react';
 import digestiveJourney from '../assets/images/digestive-journey.webp';
 import capsule from '../assets/images/green-capsule-remove-shadow.webp';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
-import mascot from '../assets/images/mascot-man.webp';
 
 const JourneyMascot3D = lazy(() => import('./JourneyMascot3D.jsx'));
 
@@ -202,9 +201,6 @@ function JourneySection() {
   const kickerRef = useRef(null);
   const gsapCtxRef = useRef(null);
 
-  const isAnimatingRef = useRef(false);
-  const touchStartYRef = useRef(0);
-
   // Animation lifecycle & state machine refs
   const journeyPhaseRef = useRef('unstarted'); // 'unstarted' | 'entering' | 'resting' | 'traveling_remaining' | 'completed'
   const entryTimelineRef = useRef(null);
@@ -224,7 +220,7 @@ function JourneySection() {
   const particleStatesRef = useRef(
     PARTICLES_S03.map(() => ({ dist: 0, opacity: 0, scale: 0, rot: 0, spreadX: 0, spreadY: 0 }))
   );
-  const capsuleScreenPosRef = useRef({ x: 0, y: 0, active: true, phase: 'entering', progress: 0, triggerJump: 0 });
+  const capsuleScreenPosRef = useRef({ x: 0, y: 0, active: true, phase: 'entering', progress: 0 });
   const lastLeadPtRef = useRef({ x: 0, y: 0 });
 
   useEffect(() => {
@@ -352,8 +348,6 @@ function JourneySection() {
         let targetY = 0;
         let hasActiveTarget = false;
         let activePartCount = 0;
-        let sumPartX = 0;
-        let sumPartY = 0;
         let maxDist = -1;
         let leadX = 0;
         let leadY = 0;
@@ -365,8 +359,6 @@ function JourneySection() {
             const partPt = getS03PointAtDist(st.dist, PARTICLES_S03[i].lat);
             const px = imgLeft + partPt.x * scaleX + st.spreadX * scaleX;
             const py = imgTop + partPt.y * scaleY + st.spreadY * scaleY;
-            sumPartX += px;
-            sumPartY += py;
             activePartCount++;
             if (st.dist > maxDist) {
               maxDist = st.dist;
@@ -611,7 +603,6 @@ function JourneySection() {
         tl.add(() => {
           journeyPhaseRef.current = 'opening';
           capsuleScreenPosRef.current.phase = 'opening';
-          capsuleScreenPosRef.current.triggerJump = Date.now();
         }, 0.15);
 
         // At t = 0.70s: Green balls swirl and travel along pylorus outlet tube
@@ -771,7 +762,6 @@ function JourneySection() {
 
         journeyPhaseRef.current = 'entering';
         capsuleScreenPosRef.current.phase = 'entering';
-        capsuleScreenPosRef.current.triggerJump = 0;
         queueRemainingTravelOnEntryRef.current = false;
         pendingNextCallbackRef.current = null;
 

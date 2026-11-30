@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
 import molecule from '../assets/images/7th-Section-Molecule.webp';
 import mascot from '../assets/images/mascot-left-man.webp';
 

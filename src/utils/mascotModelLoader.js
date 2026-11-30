@@ -4,39 +4,20 @@ import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 const MODEL_PATHS = [
   '/mascot-model/mascot-journey-page.glb',
-  'dist/mascot-model/mascot-journey-page.glb',
-  './mascot-model/mascot-journey-page.glb',
-  '/THIRDBIOME-demo/mascot-model/mascot-journey-page.glb',
-  '/mascot-model/mascot.glb',
-  'dist/mascot-model/mascot.glb',
 ];
 
 const TRANSIT_MODEL_PATHS = [
   '/mascot-model/mascot-transit-page.glb',
-  'dist/mascot-model/mascot-transit-page.glb',
-  './mascot-model/mascot-transit-page.glb',
-  '/THIRDBIOME-demo/mascot-model/mascot-transit-page.glb',
 ];
 
 const COLON_MODEL_PATHS = [
   '/mascot-model/mascot-colon-page.glb',
-  'dist/mascot-model/mascot-colon-page.glb',
-  './mascot-model/mascot-colon-page.glb',
-  '/THIRDBIOME-demo/mascot-model/mascot-colon-page.glb',
-];
-
-const BEAST_MODEL_PATHS = [
-  '/mascot-model/mascot-beast.glb',
-  'dist/mascot-model/mascot-beast.glb',
-  './mascot-model/mascot-beast.glb',
-  '/THIRDBIOME-demo/mascot-model/mascot-beast.glb',
 ];
 
 let loaderInstance = null;
 let cachedGltfPromise = null;
 let cachedTransitGltfPromise = null;
 let cachedColonGltfPromise = null;
-let cachedBeastGltfPromise = null;
 
 // Estimated model file sizes (in bytes) for accurate proportional download tracking
 const MODEL_SIZES = {
@@ -300,41 +281,6 @@ export async function loadTransitMascotModel() {
   }
 
   const baseGltf = await cachedTransitGltfPromise;
-
-  const clonedScene = SkeletonUtils.clone(baseGltf.scene);
-  const clonedAnimations = baseGltf.animations.map((clip) => clip.clone());
-
-  return {
-    scene: clonedScene,
-    animations: clonedAnimations,
-  };
-}
-
-/**
- * Loads the new Beast mascot GLB model (/mascot-model/mascot-beast.glb)
- * for the interactive character evolution sequence.
- */
-export async function loadBeastMascotModel() {
-  if (!cachedBeastGltfPromise) {
-    cachedBeastGltfPromise = (async () => {
-      const loader = getLoader();
-      let lastError = null;
-
-      for (const path of BEAST_MODEL_PATHS) {
-        try {
-          const gltf = await new Promise((resolve, reject) => {
-            loader.load(path, resolve, undefined, reject);
-          });
-          return gltf;
-        } catch (err) {
-          lastError = err;
-        }
-      }
-      throw lastError || new Error('Failed to load beast mascot GLB from all candidate paths');
-    })();
-  }
-
-  const baseGltf = await cachedBeastGltfPromise;
 
   const clonedScene = SkeletonUtils.clone(baseGltf.scene);
   const clonedAnimations = baseGltf.animations.map((clip) => clip.clone());

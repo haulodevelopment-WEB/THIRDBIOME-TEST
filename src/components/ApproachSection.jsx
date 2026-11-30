@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, memo } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import bacteria from '../assets/images/probiotic-bacteria.webp';
 import gtbCapsule from '../assets/images/gtb-glass-capsule.webp';
 import mascot from '../assets/images/mascot.webp';
@@ -16,6 +16,7 @@ const RowIcon = memo(function RowIcon({ children }) {
 function ApproachSection() {
   const sectionRef = useRef(null);
   const kickerRef = useRef(null);
+  const mobileStepRef = useRef('top'); // 'top' | 'bottom'
 
   useEffect(() => {
     let ctx;
@@ -28,6 +29,61 @@ function ApproachSection() {
       const section = sectionRef.current;
       const kicker = kickerRef.current;
       if (!section || !kicker) return;
+
+      // Expose scroll interceptor for mobile view (2-step scroll sequence)
+      // Step 1: User views top part (Heading, Probiotics & GTB visuals, What's inside?)
+      // Step 2 (next scroll): Smoothly reveals bottom content (How does it work?, What's the focus?, Research link)
+      // Step 3 (subsequent scroll): Proceeds to Section 07
+      section._handleNextAction = (onComplete) => {
+        const isMobile = window.innerWidth <= 900;
+        if (isMobile && mobileStepRef.current === 'top') {
+          mobileStepRef.current = 'bottom';
+          const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+          const secTop = section.getBoundingClientRect().top + currentScrollY;
+          const secHeight = section.offsetHeight;
+          const vh = window.innerHeight;
+          const targetY = Math.max(secTop, secTop + secHeight - vh);
+
+          gsap.to(window, {
+            scrollTo: { y: targetY, autoKill: false },
+            duration: 0.85,
+            ease: 'power2.out',
+            overwrite: 'auto',
+            onComplete: () => {
+              ScrollTrigger.refresh();
+            },
+          });
+          return true; // Intercepted: reveal bottom content
+        }
+        mobileStepRef.current = 'top';
+        return false; // Proceed to next section
+      };
+
+      section._handlePrevAction = (onComplete) => {
+        const isMobile = window.innerWidth <= 900;
+        if (isMobile && mobileStepRef.current === 'bottom') {
+          mobileStepRef.current = 'top';
+          const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+          const secTop = section.getBoundingClientRect().top + currentScrollY;
+
+          gsap.to(window, {
+            scrollTo: { y: secTop, autoKill: false },
+            duration: 0.85,
+            ease: 'power2.out',
+            overwrite: 'auto',
+            onComplete: () => {
+              ScrollTrigger.refresh();
+            },
+          });
+          return true; // Intercepted: return to top content
+        }
+        mobileStepRef.current = 'top';
+        return false; // Proceed to previous section
+      };
+
+      section._setScrollStep = (step) => {
+        mobileStepRef.current = step;
+      };
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReducedMotion) {
@@ -87,6 +143,12 @@ function ApproachSection() {
 
     return () => {
       if (ctx) ctx.revert();
+      const el = sectionRef.current;
+      if (el) {
+        el._handleNextAction = null;
+        el._handlePrevAction = null;
+        el._setScrollStep = null;
+      }
     };
   }, []);
 

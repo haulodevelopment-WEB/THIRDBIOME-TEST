@@ -11,7 +11,7 @@ let svgDefs = null;
 
 // Chromium can apply SVG filters via backdrop-filter; Safari and Firefox
 // get the frosted fallback instead.
-export const isLiquidGlassSupported = (() => {
+const isLiquidGlassSupported = (() => {
   if (typeof window === "undefined" || typeof navigator === "undefined") return false;
   const ua = navigator.userAgent;
   const isSafari = /Safari/.test(ua) && !/Chrome|Chromium|Edg/.test(ua);

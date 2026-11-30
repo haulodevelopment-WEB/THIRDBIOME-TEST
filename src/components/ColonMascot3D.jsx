@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, memo } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadColonMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
@@ -11,9 +11,7 @@ const SHOE_TEXTURE_PATH = '/mascot-model/shoe_recolored_v3.jpg';
 // CONFIDENT WALK → ENERGETIC WALKING JUMP → CUSHIONED LANDING → CELL DISCOVERY → POINT AT CELLS → MICROSCOPIC INSPECTION → ENERGY DISCOVERY → PROUD THUMBS-UP → FINAL RELAXED IDLE
 const PHASES = {
   WALK_IN: 0,               // ACTION 01: Confident forward walking strides with natural arm swing
-  CONFIDENT_WALK: 0,        // Backward-compatible alias
   WALKING_JUMP: 1,          // ACTION 02: Dynamic walking jump leap! Both feet leave ground in mid-stride
-  TWO_JUMPS: 1,             // Backward-compatible alias
   LAND_SETTLE: 2,           // ACTION 03: Cushioned springy landing into position
   CELL_DISCOVERY: 3,        // ACTION 04: Notices magnified cells, points towards cells
   MICROSCOPIC_INSPECT: 4,   // ACTION 05: Leans in, loupe inspection gesture near eyes
@@ -179,8 +177,6 @@ function createMirroredWalkClip(introClip) {
 
 function ColonMascot3D({ targetPosRef }) {
   const containerRef = useRef(null);
-  const [modelLoaded, setModelLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -282,7 +278,6 @@ function ColonMascot3D({ targetPosRef }) {
       container.appendChild(renderer.domElement);
     } catch (err) {
       console.warn('[ColonMascot3D] WebGL not supported or failed:', err);
-      setHasError(true);
       return;
     }
 
@@ -329,11 +324,11 @@ function ColonMascot3D({ targetPosRef }) {
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
       // Framing ensures the entire character, full sneakers, soles, and ground clearance are 100% visible with zero clipping
       const isMobile = w <= 620;
-      const framingFactor = isMobile ? 1.06 : 1.08;
+      const framingFactor = isMobile ? 1.02 : 1.12;
       const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * framingFactor;
 
       const H_half = viewDistance * Math.tan(vfov / 2);
-      const yOffset = Math.max(0, H_half - modelSize.y * 0.5 - 0.08);
+      const yOffset = Math.max(0, H_half - modelSize.y * 0.5 - 0.20);
       const lookTarget = modelCenter.clone().add(new THREE.Vector3(0, yOffset, 0));
 
       camera.position.copy(lookTarget).add(
@@ -479,13 +474,11 @@ function ColonMascot3D({ targetPosRef }) {
           renderer.compile(scene, camera);
           renderer.render(scene, camera);
 
-          setModelLoaded(true);
           notifyModelRendered('colon');
 
           // If container is already in viewport upon model load, immediately start walking jump entrance
           const rect = container.getBoundingClientRect();
           if (rect.bottom > 0 && rect.top < window.innerHeight) {
-            isVisible = true;
             currentPhase = PHASES.WALK_IN;
             phaseTimer = 0;
             if (walkAction) {
@@ -497,7 +490,6 @@ function ColonMascot3D({ targetPosRef }) {
         })
         .catch((err) => {
           console.error('[ColonMascot3D] Failed to load shared mascot model:', err);
-          if (!isDisposed) setHasError(true);
           notifyModelRendered('colon');
         });
     }
@@ -537,7 +529,6 @@ function ColonMascot3D({ targetPosRef }) {
     resizeObserver.observe(container);
 
     // 8. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
-    let isVisible = false;
     let isRunning = false;
     const clock = new AnimationTimer();
 
@@ -560,8 +551,7 @@ function ColonMascot3D({ targetPosRef }) {
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-          if (isVisible) {
+          if (entry.isIntersecting) {
             // Restart sequence when scrolled into view
             currentPhase = PHASES.WALK_IN;
             phaseTimer = 0;
@@ -596,7 +586,6 @@ function ColonMascot3D({ targetPosRef }) {
       animationFrameId = requestAnimationFrame(animate);
 
       const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsedTime = clock.getElapsedTime();
 
       // Action blend amounts [0, 1]
       let walkStepBlend = 0;
@@ -859,7 +848,7 @@ function ColonMascot3D({ targetPosRef }) {
           pivotZ += -0.15 * (1.0 - walkProg);
           pivotX += -0.12 * (1.0 - walkProg);
           pivotY = modelCenter.y;
-        } else if (currentPhase === PHASES.WALKING_JUMP || currentPhase === PHASES.LAND_SETTLE || currentPhase === PHASES.TWO_JUMPS) {
+        } else if (currentPhase === PHASES.WALKING_JUMP || currentPhase === PHASES.LAND_SETTLE) {
           // Dynamic walking leap traveling forward while in mid-air
           pivotZ += -0.15 * (1.0 - forwardProgress);
           pivotX += -0.12 * (1.0 - forwardProgress);
@@ -877,7 +866,7 @@ function ColonMascot3D({ targetPosRef }) {
         let bodyTurnYaw = 0.50;
         if (currentPhase === PHASES.WALK_IN) {
           bodyTurnYaw = 0.15 + walkStepBlend * 0.10;
-        } else if (currentPhase === PHASES.WALKING_JUMP || currentPhase === PHASES.LAND_SETTLE || currentPhase === PHASES.TWO_JUMPS) {
+        } else if (currentPhase === PHASES.WALKING_JUMP || currentPhase === PHASES.LAND_SETTLE) {
           bodyTurnYaw = 0.25 + forwardProgress * 0.25;
         }
         const inspectYaw = inspectBlend * 0.08;

@@ -116,7 +116,7 @@ import {
   type SoapBubbleTuning,
 } from './soap-bubble-renderer';
 
-export type SoapBubbleBackdropProp = RefObject<HTMLElement | null> | HTMLElement | null;
+type SoapBubbleBackdropProp = RefObject<HTMLElement | null> | HTMLElement | null;
 
 export type SoapBubbleMaterialProps = Partial<SoapBubbleSettings> & {
   /**

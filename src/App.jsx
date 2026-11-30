@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import { useEffect, useRef } from 'react';
 import LoadingScreen from './components/LoadingScreen.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
@@ -59,8 +59,21 @@ export default function App() {
         }
       };
 
+      // Helper to inspect current section geometry and scroll progress
+      const getSectionScrollInfo = () => {
+        sections = getSections();
+        const currentSection = sections[currentIndexRef.current];
+        if (!currentSection) return null;
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const secTop = currentSection.getBoundingClientRect().top + currentScrollY;
+        const secHeight = currentSection.offsetHeight;
+        const secBottom = secTop + secHeight;
+        const vh = window.innerHeight;
+        return { el: currentSection, secTop, secHeight, secBottom, vh, currentScrollY };
+      };
+
       // Transition smoothly to target section
-      const goToSection = (index, customDuration) => {
+      const goToSection = (index, customDuration, alignBottom = false) => {
         sections = getSections();
         sectionsRef.current = sections;
         if (index < 0 || index >= sections.length) return;
@@ -75,7 +88,18 @@ export default function App() {
         const duration = customDuration !== undefined ? customDuration : (index >= 2 && index <= 4 ? 1.25 : 1.05);
 
         const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
-        const targetY = targetEl.getBoundingClientRect().top + currentScrollY;
+        const secTop = targetEl.getBoundingClientRect().top + currentScrollY;
+        const secHeight = targetEl.offsetHeight;
+        const vh = window.innerHeight;
+
+        let targetY = secTop;
+        if (alignBottom && secHeight > vh + 25) {
+          targetY = secTop + secHeight - vh;
+        }
+
+        if (typeof targetEl._setScrollStep === 'function') {
+          targetEl._setScrollStep(alignBottom ? 'bottom' : 'top');
+        }
 
         gsap.to(window, {
           scrollTo: {
@@ -90,7 +114,7 @@ export default function App() {
             // Debounce cooldown (150ms) to swallow trackpad inertial events
             setTimeout(() => {
               isAnimatingRef.current = false;
-            }, 150);
+            }, 120);
           },
         });
       };
@@ -113,6 +137,102 @@ export default function App() {
         }
       };
 
+      // Handle forward navigation (downwards) respecting tall section content
+      const handleForwardNavigation = (scrollDelta = null) => {
+        sections = getSections();
+        sectionsRef.current = sections;
+        const currentSection = sections[currentIndexRef.current];
+        if (currentSection && typeof currentSection._handleNextAction === 'function') {
+          const handled = currentSection._handleNextAction(() => {
+            if (currentIndexRef.current < sections.length - 1) {
+              goToSection(currentIndexRef.current + 1);
+            }
+          });
+          if (handled) {
+            isAnimatingRef.current = true;
+            setTimeout(() => {
+              isAnimatingRef.current = false;
+            }, 880);
+            return;
+          }
+        }
+
+        const info = getSectionScrollInfo();
+        if (info && info.secHeight > info.vh + 25) {
+          const scrollRemaining = info.secBottom - (info.currentScrollY + info.vh);
+          if (scrollRemaining > 25) {
+            // Unread content remains below in this section: scroll down to reveal it
+            const scrollStep = scrollDelta ? Math.max(scrollDelta, info.vh * 0.6) : info.vh * 0.7;
+            const targetY = Math.min(info.secBottom - info.vh, info.currentScrollY + scrollStep);
+            isAnimatingRef.current = true;
+            gsap.to(window, {
+              scrollTo: { y: targetY, autoKill: false },
+              duration: 0.65,
+              ease: 'power2.out',
+              overwrite: 'auto',
+              onComplete: () => {
+                ScrollTrigger.refresh();
+                setTimeout(() => {
+                  isAnimatingRef.current = false;
+                }, 120);
+              },
+            });
+            return;
+          }
+        }
+        if (currentIndexRef.current < sections.length - 1) {
+          goToSection(currentIndexRef.current + 1);
+        }
+      };
+
+      // Handle backward navigation (upwards) respecting tall section content
+      const handleBackwardNavigation = (scrollDelta = null) => {
+        sections = getSections();
+        sectionsRef.current = sections;
+        const currentSection = sections[currentIndexRef.current];
+        if (currentSection && typeof currentSection._handlePrevAction === 'function') {
+          const handled = currentSection._handlePrevAction(() => {
+            if (currentIndexRef.current > 0) {
+              goToSection(currentIndexRef.current - 1, undefined, true);
+            }
+          });
+          if (handled) {
+            isAnimatingRef.current = true;
+            setTimeout(() => {
+              isAnimatingRef.current = false;
+            }, 880);
+            return;
+          }
+        }
+
+        const info = getSectionScrollInfo();
+        if (info && info.secHeight > info.vh + 25) {
+          const scrollFromTop = info.currentScrollY - info.secTop;
+          if (scrollFromTop > 25) {
+            // Content remains above in this section: scroll up
+            const scrollStep = scrollDelta ? Math.max(scrollDelta, info.vh * 0.6) : info.vh * 0.7;
+            const targetY = Math.max(info.secTop, info.currentScrollY - scrollStep);
+            isAnimatingRef.current = true;
+            gsap.to(window, {
+              scrollTo: { y: targetY, autoKill: false },
+              duration: 0.65,
+              ease: 'power2.out',
+              overwrite: 'auto',
+              onComplete: () => {
+                ScrollTrigger.refresh();
+                setTimeout(() => {
+                  isAnimatingRef.current = false;
+                }, 120);
+              },
+            });
+            return;
+          }
+        }
+        if (currentIndexRef.current > 0) {
+          goToSection(currentIndexRef.current - 1, undefined, true);
+        }
+      };
+
       // Mouse Wheel and Trackpad Handler
       let lastWheelTime = 0;
       const handleWheel = (e) => {
@@ -123,17 +243,12 @@ export default function App() {
 
         // Threshold to ignore micro-jitters
         if (Math.abs(e.deltaY) < 16) return;
+        lastWheelTime = now;
 
         if (e.deltaY > 0) {
-          if (currentIndexRef.current < sections.length - 1) {
-            lastWheelTime = now;
-            requestNextSection();
-          }
+          handleForwardNavigation();
         } else {
-          if (currentIndexRef.current > 0) {
-            lastWheelTime = now;
-            goToSection(currentIndexRef.current - 1);
-          }
+          handleBackwardNavigation();
         }
       };
 
@@ -147,15 +262,11 @@ export default function App() {
         }
 
         if (e.code === 'ArrowDown' || e.code === 'PageDown' || (e.code === 'Space' && !e.shiftKey)) {
-          if (currentIndexRef.current < sections.length - 1) {
-            e.preventDefault();
-            requestNextSection();
-          }
+          e.preventDefault();
+          handleForwardNavigation();
         } else if (e.code === 'ArrowUp' || e.code === 'PageUp' || (e.code === 'Space' && e.shiftKey)) {
-          if (currentIndexRef.current > 0) {
-            e.preventDefault();
-            goToSection(currentIndexRef.current - 1);
-          }
+          e.preventDefault();
+          handleBackwardNavigation();
         } else if (e.code === 'Home') {
           e.preventDefault();
           goToSection(0);
@@ -178,6 +289,14 @@ export default function App() {
       const handleTouchMove = (e) => {
         if (isAnimatingRef.current) {
           e.preventDefault();
+          return;
+        }
+        if (e.touches && e.touches.length > 0) {
+          const dy = Math.abs(e.touches[0].clientY - touchStartY);
+          const dx = Math.abs(e.touches[0].clientX - touchStartX);
+          if (dy > 8 && dy > dx) {
+            e.preventDefault();
+          }
         }
       };
 
@@ -189,15 +308,11 @@ export default function App() {
         const diffX = touchStartX - e.changedTouches[0].clientX;
 
         // Vertical swipe detection
-        if (Math.abs(diffY) > 42 && Math.abs(diffY) > Math.abs(diffX) * 1.2) {
+        if (Math.abs(diffY) > 38 && Math.abs(diffY) > Math.abs(diffX) * 1.2) {
           if (diffY > 0) {
-            if (currentIndexRef.current < sections.length - 1) {
-              requestNextSection();
-            }
+            handleForwardNavigation(diffY * 2.5);
           } else {
-            if (currentIndexRef.current > 0) {
-              goToSection(currentIndexRef.current - 1);
-            }
+            handleBackwardNavigation(Math.abs(diffY) * 2.5);
           }
         }
       };

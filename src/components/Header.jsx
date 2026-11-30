@@ -1,5 +1,6 @@
-import React, { memo, useState, useEffect, useCallback } from 'react';
+import { memo, useState, useEffect, useCallback } from 'react';
 import brandLogo from '../assets/images/Brand-LOGO.webp';
+import { SoapBubbleButton, SoapBubbleMaterial } from './soap-bubble';
 
 function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
@@ -22,7 +23,7 @@ function Header() {
   }, [menuOpen, closeMenu]);
 
   return (
-    <header className={`site-header-wrapper ${menuOpen ? 'menu-open' : ''}`}>
+    <header className={`site-header-wrapper ${menuOpen ? 'menu-open' : ''}`} data-theme="light">
       <div className="site-header">
         <a className="brand" href="#home" aria-label="Third Biome home" onClick={closeMenu}>
           <img className="brand-logo" src={brandLogo} alt="" aria-hidden="true" />
@@ -30,12 +31,78 @@ function Header() {
         </a>
 
         {/* Desktop Navigation */}
-        <nav className="main-nav desktop-nav" aria-label="Main navigation">
-          <a href="#product">Product</a>
-          <a href="#how-it-works">How It Works</a>
-          <a href="#science">Science</a>
-          <a className="nav-shop" href="#shop">Shop</a>
-        </nav>
+        <SoapBubbleMaterial
+          glass={0.95}
+          iridescence={0.5}
+          filmScale={4.85}
+          oilOpacity={1}
+          oilCoverage={0.73}
+          oilEdge={18}
+          oilEdgeFade={2.33}
+          clearCenter={0.57}
+          thickness={480}
+          drainage={0.35}
+          swirl={0.5}
+          reflectivity={1.3}
+          refraction={0.15}
+          dispersion={1}
+          bevel={14}
+          windowLength={1.3}
+          windowMargin={0.85}
+          windowBend={0.75}
+          windowSize={0.75}
+          windowWidth={0.8}
+          windowGradient={0.96}
+          windowHead={0.7}
+          windowTail={0.6}
+          glintSize={1.65}
+          glintIntensity={0}
+          glintDistance={-0.45}
+          glintHeight={0.65}
+          windowIntensity={0.85}
+          windowTwin={false}
+          bottomShadeColor="#ffffff"
+          environment="soft"
+        >
+          <nav className="main-nav desktop-nav" aria-label="Main navigation">
+            <SoapBubbleButton
+              as="a"
+              href="#product"
+              className="header-nav-bubble-btn"
+              tint="rgba(255, 255, 255, 0.7)"
+              opacity={0.35}
+            >
+              Product
+            </SoapBubbleButton>
+            <SoapBubbleButton
+              as="a"
+              href="#how-it-works"
+              className="header-nav-bubble-btn"
+              tint="rgba(255, 255, 255, 0.7)"
+              opacity={0.35}
+            >
+              How It Works
+            </SoapBubbleButton>
+            <SoapBubbleButton
+              as="a"
+              href="#science"
+              className="header-nav-bubble-btn"
+              tint="rgba(255, 255, 255, 0.7)"
+              opacity={0.35}
+            >
+              Science
+            </SoapBubbleButton>
+            <SoapBubbleButton
+              as="a"
+              href="#shop"
+              className="nav-shop header-nav-shop-bubble"
+              tint="#50643d"
+              opacity={0.95}
+            >
+              Shop
+            </SoapBubbleButton>
+          </nav>
+        </SoapBubbleMaterial>
 
         {/* Mobile Header Actions */}
         <div className="mobile-header-actions">

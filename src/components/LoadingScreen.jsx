@@ -1,6 +1,5 @@
-import React, { useState, useEffect, useRef, memo, useCallback } from 'react';
+import { useState, useEffect, useRef, memo } from 'react';
 import brandLogo from '../assets/images/Brand-LOGO.webp';
-import { FluidTyping } from './fluid-typing';
 import {
   loadSharedMascotModel,
   loadTransitMascotModel,
@@ -17,7 +16,23 @@ function LoadingScreen() {
   const [isFading, setIsFading] = useState(false);
   const [isDone, setIsDone] = useState(false);
   const [isReadyToFinish, setIsReadyToFinish] = useState(false);
+  const [typedText, setTypedText] = useState('');
   const progressTrackRef = useRef(null);
+
+  // Clean, lightweight typing animation for center brand name
+  useEffect(() => {
+    const fullText = 'Third Biome';
+    let index = 0;
+    const typeInterval = setInterval(() => {
+      index++;
+      setTypedText(fullText.slice(0, index));
+      if (index >= fullText.length) {
+        clearInterval(typeInterval);
+      }
+    }, 70);
+
+    return () => clearInterval(typeInterval);
+  }, []);
 
   // Smooth lerp ticker to ensure continuous fluid progression of the progress bar
   useEffect(() => {
@@ -36,20 +51,6 @@ function LoadingScreen() {
     animId = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(animId);
   }, [targetProgress]);
-
-  const handleFinish = useCallback(() => {
-    if (typeof window !== 'undefined') {
-      window.__THIRD_BIOME_LOADED__ = true;
-    }
-    setTargetProgress(100);
-    setDisplayProgress(100);
-    setIsFading(true);
-    window.dispatchEvent(new CustomEvent('thirdbiome-loading-fading'));
-    setTimeout(() => {
-      setIsDone(true);
-      window.dispatchEvent(new CustomEvent('thirdbiome-loading-done'));
-    }, 650);
-  }, []);
 
   useEffect(() => {
     // Apply liquid glass optical refraction to the progress track
@@ -152,21 +153,12 @@ function LoadingScreen() {
         <p className="loading-brand-tagline">Gut Health. Redefined.</p>
       </div>
 
-      {/* Fast & Smooth Interactive Fluid Typing Background */}
-      <div className="loading-fluid-bg">
-        <FluidTyping
-          text={["Third biome"]}
-          theme="light"
-          speed={0.8}
-          typeSpeed={35}
-          naturalRhythm={false}
-          introPause={100}
-          resolutionScale={0.75}
-          maxFps={60}
-          loop={false}
-          cursor={false}
-          introWave={false}
-        />
+      {/* Clean Centered Brand Typography */}
+      <div className="loading-center-content">
+        <h1 className="loading-center-title">
+          {typedText}
+          <span className="loading-typing-cursor">|</span>
+        </h1>
       </div>
 
       <div className="loading-content-overlay" style={{ zIndex: 12, pointerEvents: 'none' }}>

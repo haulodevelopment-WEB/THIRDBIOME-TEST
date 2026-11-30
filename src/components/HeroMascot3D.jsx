@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, memo } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
@@ -202,8 +202,6 @@ const DURATIONS = {
 
 function HeroMascot3D({ onCapsuleTouch }) {
   const containerRef = useRef(null);
-  const [modelLoaded, setModelLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
   const onCapsuleTouchRef = useRef(onCapsuleTouch);
   onCapsuleTouchRef.current = onCapsuleTouch;
 
@@ -217,7 +215,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
     let mixer = null;
     let walkAction = null;
     let idleAction = null;
-    let currentAction = null;
     let mascotPivot = null;
     let mascotModel = null;
     let headBone = null;
@@ -226,10 +223,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
     let forearmLBone = null;
     let upperArmRBone = null;
     let forearmRBone = null;
-    let thighLBone = null;
-    let shinLBone = null;
-    let thighRBone = null;
-    let shinRBone = null;
     let morphMeshes = [];
     let envTexture = null;
     let vestTexture = null;
@@ -305,7 +298,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
       container.appendChild(renderer.domElement);
     } catch (err) {
       console.warn('[HeroMascot3D] WebGL not supported or failed:', err);
-      setHasError(true);
       return;
     }
 
@@ -385,10 +377,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
           forearmLBone = null;
           upperArmRBone = null;
           forearmRBone = null;
-          thighLBone = null;
-          shinLBone = null;
-          thighRBone = null;
-          shinRBone = null;
 
           mascotModel.traverse((object) => {
             if (object.isBone) {
@@ -399,10 +387,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
               else if (name === 'Forearm.L' || name === 'ForearmL') forearmLBone = object;
               else if (name === 'UpperArm.R' || name === 'UpperArmR') upperArmRBone = object;
               else if (name === 'Forearm.R' || name === 'ForearmR') forearmRBone = object;
-              else if (name === 'Thigh.L' || name === 'ThighL') thighLBone = object;
-              else if (name === 'Shin.L' || name === 'ShinL') shinLBone = object;
-              else if (name === 'Thigh.R' || name === 'ThighR') thighRBone = object;
-              else if (name === 'Shin.R' || name === 'ShinR') shinRBone = object;
               return;
             }
 
@@ -525,7 +509,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
                 walkAction.time = 0;
                 walkAction.paused = true;
                 walkAction.play();
-                currentAction = walkAction;
               }
               mixer.setTime(0);
               if (typeof window !== 'undefined' && window.__THIRD_BIOME_LOADED__) {
@@ -557,12 +540,10 @@ function HeroMascot3D({ onCapsuleTouch }) {
           renderer.compile(scene, camera);
           renderer.render(scene, camera);
 
-          setModelLoaded(true);
           notifyModelRendered('hero');
         })
         .catch((err) => {
           console.error('[HeroMascot3D] Failed to load shared mascot model:', err);
-          if (!isDisposed) setHasError(true);
           notifyModelRendered('hero');
         });
     }
@@ -588,7 +569,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
         walkAction.time = 0;
         walkAction.paused = true;
         walkAction.play();
-        currentAction = walkAction;
       }
       if (mixer) {
         mixer.setTime(0);
@@ -628,7 +608,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
           walkAction.time = 0;
           walkAction.paused = true;
           walkAction.play();
-          currentAction = walkAction;
         }
         mixer.setTime(0);
       }
@@ -693,7 +672,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
       let targetReachBlend = 0;
       let targetJumpBlend = 0;
       let targetCrouchBlend = 0;
-      let targetLandBlend = 0;
       let targetEyesWide = 0;
       let targetBrows = 0.05;
       let targetSmile = 0.22;
@@ -976,7 +954,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
             targetReachBlend = 0;
             targetLookCapsuleBlend = 0;
             const bounce = -0.05 * Math.exp(-4.5 * p) * Math.sin(p * Math.PI * 1.5);
-            targetLandBlend = Math.max(0, -bounce * 14);
 
             if (mascotPivot && modelCenter) {
               mascotPivot.position.x = modelCenter.x;
@@ -1002,7 +979,6 @@ function HeroMascot3D({ onCapsuleTouch }) {
             targetLookCapsuleBlend = 0;
             targetJumpBlend = 0;
             targetCrouchBlend = 0;
-            targetLandBlend = 0;
 
             if (mascotPivot && modelCenter) {
               mascotPivot.position.x = modelCenter.x;

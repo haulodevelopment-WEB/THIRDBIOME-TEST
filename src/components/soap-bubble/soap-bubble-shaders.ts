@@ -1039,13 +1039,3 @@ void main() {
   outColor = bubble * coverage + outside * (1.0 - coverage);
 }
 `;
-
-/** Keep Bubble UI's complete material while supplying another silhouette's SDF. */
-export function soapBubbleFragmentForOutline(source: string) {
-  return soapBubbleFragment
-    .replace('/* CUSTOM_OUTLINE */', source)
-    .replace(
-      '/* OUTLINE_DISTANCE */ roundedRect(restPoint(p), uExtent, clamp(uCorner, 0.0, 1.0))',
-      'customOutline(restPoint(p))',
-    );
-}

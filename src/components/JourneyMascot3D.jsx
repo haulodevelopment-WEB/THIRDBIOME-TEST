@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, memo } from 'react';
+import { useEffect, useRef, useState, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
@@ -182,10 +182,6 @@ function JourneyMascot3D({ targetPosRef }) {
     let forearmLBone = null;
     let upperArmRBone = null;
     let forearmRBone = null;
-    let thighLBone = null;
-    let shinLBone = null;
-    let thighRBone = null;
-    let shinRBone = null;
     let animationFrameId = null;
     let isDisposed = false;
     let mascotModel = null;
@@ -244,7 +240,6 @@ function JourneyMascot3D({ targetPosRef }) {
       currentChestYaw: 0.0,
       currentChestPitch: 0.0,
       currentGroupYaw: 0.02,
-      currentGroupPitch: 0.0,
     };
 
     // 1. Scene setup
@@ -341,10 +336,6 @@ function JourneyMascot3D({ targetPosRef }) {
           forearmLBone = null;
           upperArmRBone = null;
           forearmRBone = null;
-          thighLBone = null;
-          shinLBone = null;
-          thighRBone = null;
-          shinRBone = null;
           mascotModel.traverse((child) => {
             if (child.isBone) {
               const name = child.name;
@@ -354,10 +345,6 @@ function JourneyMascot3D({ targetPosRef }) {
               else if (name === 'Forearm.L' || name === 'ForearmL') forearmLBone = child;
               else if (name === 'UpperArm.R' || name === 'UpperArmR') upperArmRBone = child;
               else if (name === 'Forearm.R' || name === 'ForearmR') forearmRBone = child;
-              else if (name === 'Thigh.L' || name === 'ThighL') thighLBone = child;
-              else if (name === 'Shin.L' || name === 'ShinL') shinLBone = child;
-              else if (name === 'Thigh.R' || name === 'ThighR') thighRBone = child;
-              else if (name === 'Shin.R' || name === 'ShinR') shinRBone = child;
               return;
             }
             if (!child.isMesh) return;
@@ -529,7 +516,6 @@ function JourneyMascot3D({ targetPosRef }) {
     resizeObserver.observe(container);
 
     // 9. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
-    let isVisible = false;
     let isRunning = false;
     const clock = new AnimationTimer();
 
@@ -552,8 +538,7 @@ function JourneyMascot3D({ targetPosRef }) {
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-          if (isVisible) {
+          if (entry.isIntersecting) {
             // Replay the arrival and discovery storyline when scrolling into Section 03
             if (!prefersReducedMotion && explorerState.hasArrived && (targetPosRef?.current?.phase === 'entering' || targetPosRef?.current?.phase === 'resting')) {
               explorerState.phase = 'arriving';
@@ -688,7 +673,6 @@ function JourneyMascot3D({ targetPosRef }) {
       let targetChestYaw = baseChestRotY;
       let targetChestPitch = baseChestRotX;
       let targetGroupYaw = settledBodyYaw;
-      let targetGroupPitch = 0.0;
 
       // Check if green balls are traveling down to transit outlet (Phase 04/05)
       const isBallsTraveling = targetPosRef?.current?.isTraveling || targetPosRef?.current?.phase === 'balls_traveling';
@@ -821,7 +805,6 @@ function JourneyMascot3D({ targetPosRef }) {
       const exprLerpSpeed = 1.0 - Math.exp(-6.5 * delta); // Organic facial expression morphs
 
       gazeState.currentGroupYaw += (targetGroupYaw - gazeState.currentGroupYaw) * chestLerpSpeed;
-      gazeState.currentGroupPitch += (targetGroupPitch - gazeState.currentGroupPitch) * chestLerpSpeed;
 
       gazeState.currentEyeRight += (targetEyeRight - gazeState.currentEyeRight) * eyeLerpSpeed;
       gazeState.currentEyeUp += (targetEyeUp - gazeState.currentEyeUp) * eyeLerpSpeed;
@@ -852,7 +835,7 @@ function JourneyMascot3D({ targetPosRef }) {
         mascotPivot.position.z = modelCenter.z + leanZ;
 
         mascotPivot.rotation.y = gazeState.currentGroupYaw + mouse.x * 0.15;
-        mascotPivot.rotation.x = gazeState.currentGroupPitch + mouse.y * 0.08;
+        mascotPivot.rotation.x = mouse.y * 0.08;
       }
 
       // Dynamic ground contact shadow response during delighted bounce

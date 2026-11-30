@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, memo } from 'react';
+import { useEffect, useRef, useCallback, memo } from 'react';
 import molecule from '../assets/images/microbiome-molecule.webp';
 import capsule from '../assets/images/green-capsule.webp';
 import HeroMascot3D from './HeroMascot3D.jsx';
@@ -14,7 +14,7 @@ function Hero() {
   const svgRef = useRef(null);
 
   // Synchronized capsule glow triggered by mascot touch
-  const triggerCapsuleGlow = React.useCallback(async () => {
+  const triggerCapsuleGlow = useCallback(async () => {
     const cap = capsuleRef.current;
     if (!cap) return;
     const { gsap } = await import('gsap');
@@ -93,7 +93,7 @@ function Hero() {
   const isSwitchingRef = useRef(false);
 
   // Tactile switch animation on button click: completes switch animation BEFORE redirect
-  const handleSwitchButtonClick = React.useCallback(async (event, targetSelector) => {
+  const handleSwitchButtonClick = useCallback(async (event, targetSelector) => {
     if (isSwitchingRef.current) return;
     isSwitchingRef.current = true;
 
@@ -539,13 +539,6 @@ function Hero() {
                   <feMergeNode in="SourceGraphic" />
                 </feMerge>
               </filter>
-              <linearGradient id="heroEnergyBeam" x1="0%" y1="0%" x2="100%" y2="0%">
-                <stop offset="0%" stopColor="#ffd899" stopOpacity="0" />
-                <stop offset="25%" stopColor="#ffe7b8" stopOpacity="0.45" />
-                <stop offset="50%" stopColor="#ffffff" stopOpacity="0.95" />
-                <stop offset="75%" stopColor="#f3c6ff" stopOpacity="0.55" />
-                <stop offset="100%" stopColor="#ffd899" stopOpacity="0" />
-              </linearGradient>
             </defs>
 
             {/* Ambient soft glow along pathway */}

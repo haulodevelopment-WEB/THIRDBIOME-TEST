@@ -179,7 +179,7 @@ const pixels = (value: number) => `${value}px`;
 
 // ------------------------------------------------------------------ surface
 
-type SurfaceTag = 'div' | 'section' | 'nav' | 'header' | 'footer' | 'aside' | 'button' | 'span';
+type SurfaceTag = 'div' | 'section' | 'nav' | 'header' | 'footer' | 'aside' | 'button' | 'span' | 'a';
 
 export type SoapBubbleSurfaceProps = HTMLAttributes<HTMLElement> &
   SoapBubbleMaterialProps & {
@@ -253,7 +253,7 @@ export const SoapBubbleSurface = forwardRef<HTMLElement, SoapBubbleSurfaceProps>
         style={{ '--soap-bubble-radius': `${tuning.radius / 16}em`, ...style } as CSSProperties}
       >
         <canvas ref={canvas} className="soap-bubble-surface-canvas" aria-hidden="true" />
-        {Tag === 'button' ? (
+        {Tag === 'button' || Tag === 'a' ? (
           <span className="soap-bubble-button-content">{children}</span>
         ) : (
           children
@@ -267,17 +267,20 @@ export const SoapBubbleSurface = forwardRef<HTMLElement, SoapBubbleSurfaceProps>
 
 export type SoapBubbleButtonProps = ButtonHTMLAttributes<HTMLButtonElement> &
   SoapBubbleMaterialProps &
-  Pick<SoapBubbleSurfaceProps, 'reboundKey' | 'rendererRef'>;
+  Pick<SoapBubbleSurfaceProps, 'reboundKey' | 'rendererRef'> & {
+    as?: SurfaceTag;
+    href?: string;
+  };
 
 /** A button sized by its content, pill-shaped unless radius says otherwise. */
-export const SoapBubbleButton = forwardRef<HTMLButtonElement, SoapBubbleButtonProps>(
-  function SoapBubbleButton({ className = '', type = 'button', radius = 9999, ...props }, ref) {
+export const SoapBubbleButton = forwardRef<HTMLElement, SoapBubbleButtonProps>(
+  function SoapBubbleButton({ className = '', type = 'button', radius = 9999, as: Tag = 'button', ...props }, ref) {
     return (
       <SoapBubbleSurface
         {...(props as SoapBubbleSurfaceProps)}
-        ref={ref as RefObject<HTMLElement>}
-        as="button"
-        type={type}
+        ref={ref}
+        as={Tag}
+        type={Tag === 'button' ? type : undefined}
         radius={radius}
         interactive
         className={`soap-bubble-button ${className}`.trim()}

@@ -21,12 +21,6 @@ export class AnimationTimer {
     this._running = false;
   }
 
-  reset() {
-    this._start = performance.now();
-    this._last = this._start;
-    this._elapsed = 0;
-  }
-
   getDelta() {
     if (!this._running) return 0;
     const now = performance.now();
@@ -38,9 +32,5 @@ export class AnimationTimer {
 
   getElapsedTime() {
     return (performance.now() - this._start) * 0.001;
-  }
-
-  getElapsed() {
-    return this.getElapsedTime();
   }
 }

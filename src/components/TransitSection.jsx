@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, Suspense, lazy, memo } from 'react';
+import { useEffect, useRef, Suspense, lazy, memo } from 'react';
 import transitPath from '../assets/images/intestinal-transit.webp';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
-import mascot from '../assets/images/mascot-3-4.webp';
 
 const TransitMascot3D = lazy(() => import('./TransitMascot3D.jsx'));
 
@@ -63,22 +62,22 @@ const TRANSIT_PATH = [
   { x: 532.3, y: 532.1, r: 147.2 },
   { x: 497.5, y: 554.5, r: 137.1 },
   { x: 467.4, y: 582.5, r: 104.0 },
-  { x: 457.8, y: 620.9, r: 54.6 },
-  { x: 481.0, y: 653.5, r: 28.7 },
-  { x: 517.3, y: 673.4, r: 24.2 },
-  { x: 555.1, y: 690.4, r: 18.8 },
-  { x: 594.2, y: 703.7, r: 6.4 },
-  { x: 635.5, y: 708.3, r: -8.8 },
-  { x: 676.4, y: 702.0, r: -8.2 },
-  { x: 718.0, y: 696.0, r: -13.4 },
-  { x: 760.0, y: 686.0, r: -17.3 },
-  { x: 805.0, y: 672.0, r: -18.8 },
-  { x: 852.0, y: 656.0, r: -6.9 },
-  { x: 885.0, y: 652.0, r: -17.4 },
-  { x: 920.0, y: 641.0, r: -21.8 },
-  { x: 955.0, y: 627.0, r: -21.8 },
-  { x: 990.0, y: 613.0, r: -18.9 },
-  { x: 1025.0, y: 601.0, r: -14.4 },
+  { x: 457.8, y: 608.0, r: 74.0 },
+  { x: 481.0, y: 630.0, r: 29.7 },
+  { x: 517.3, y: 642.0, r: 15.1 },
+  { x: 555.1, y: 650.0, r: 7.4 },
+  { x: 594.2, y: 652.0, r: 0.0 },
+  { x: 635.5, y: 650.0, r: -4.2 },
+  { x: 676.4, y: 646.0, r: -6.9 },
+  { x: 718.0, y: 640.0, r: -7.5 },
+  { x: 760.0, y: 635.0, r: -6.6 },
+  { x: 805.0, y: 630.0, r: -6.8 },
+  { x: 852.0, y: 624.0, r: -7.1 },
+  { x: 885.0, y: 620.0, r: -7.5 },
+  { x: 920.0, y: 615.0, r: -8.1 },
+  { x: 955.0, y: 610.0, r: -8.1 },
+  { x: 990.0, y: 605.0, r: -8.1 },
+  { x: 1025.0, y: 600.0, r: -10.5 },
   { x: 1060.0, y: 592.0, r: -1.6 },
   { x: 1095.0, y: 591.0, r: 18.9 },
   { x: 1130.0, y: 603.0, r: 49.2 },
@@ -93,16 +92,17 @@ const TRANSIT_PATH = [
   { x: 975.0, y: 781.0, r: -173.7 },
   { x: 930.0, y: 776.0, r: 180.0 },
   { x: 885.0, y: 776.0, r: 165.1 },
-  { x: 840.0, y: 788.0, r: -166.9 },
-  { x: 794.0, y: 777.3, r: 165.5 },
-  { x: 778.0, y: 804.0, r: 126.1 },
-  { x: 760.0, y: 824.0, r: 140.5 },
-  { x: 738.0, y: 837.0, r: 159.7 },
-  { x: 710.0, y: 842.5, r: 174.6 },
-  { x: 680.0, y: 842.5, r: -174.8 },
-  { x: 650.0, y: 837.0, r: -166.4 },
-  { x: 620.0, y: 828.0, r: -158.9 },
-  { x: 595.6, y: 816.0, r: -153.8 },
+  { x: 840.0, y: 788.0, r: 153.4 },
+  { x: 800.0, y: 808.0, r: 135.0 },
+  { x: 770.0, y: 838.0, r: 113.8 },
+  { x: 755.0, y: 872.0, r: 104.7 },
+  { x: 745.0, y: 910.0, r: 101.3 },
+  { x: 738.0, y: 945.0, r: 121.0 },
+  { x: 720.0, y: 975.0, r: 152.8 },
+  { x: 685.0, y: 993.0, r: 180.0 },
+  { x: 650.0, y: 993.0, r: -161.0 },
+  { x: 618.0, y: 982.0, r: -141.5 },
+  { x: 595.6, y: 964.2, r: -141.5 },
 ];
 
 const IT_W = 1536;
@@ -161,7 +161,6 @@ function getPointAtDist(dist, lat = 0) {
 const BALL_SPACING = 52.0; // Equal center-to-center distance in asset units
 const BASE_STOP_OFFSET = 30.0; // Distance of the lead ball from the exit
 const SPEED = 820.0; // Fast, fluid travel speed along path spline (px/s)
-const DELTA_T = BALL_SPACING / SPEED; // Quick cadence between consecutive ball emergences (~0.063s)
 
 const SIZES = [
   { scale: 0.88, tier: 'large', opacity: 0.85 },
@@ -218,14 +217,6 @@ function TransitSection() {
   const artRef = useRef(null);
   const beadRefs = useRef([]);
   const kickerRef = useRef(null);
-  const junctionRef = useRef(null);
-  const bridgeSheathRef = useRef(null);
-  const bridgeLeftRimRef = useRef(null);
-  const bridgeRightRimRef = useRef(null);
-  const bridgeHighlightRef = useRef(null);
-  const bridgeHighlightCoreRef = useRef(null);
-  const bridgeGlowRef = useRef(null);
-  const bridgeRingRef = useRef(null);
   const gsapCtxRef = useRef(null);
 
   // Animation lifecycle & state machine refs
@@ -293,115 +284,6 @@ function TransitSection() {
 
         const { imgLeft, imgTop, artLeft, artTop, scaleX, scaleY } = cachedLayout;
 
-        // Continuous seamless digestive tract sleeve bridging Section 03 & Section 04
-        const updateBridge = () => {
-          const stomachImg = document.querySelector('.shared-digestive-image');
-          const transitImg = section.querySelector('.transit-system-art');
-          if (!stomachImg || !transitImg || !art) return;
-
-          const sRect = stomachImg.getBoundingClientRect();
-          const tRect = transitImg.getBoundingClientRect();
-          const aRect = art.getBoundingClientRect();
-          const secRect = section.getBoundingClientRect();
-          if (sRect.width === 0 || tRect.width === 0 || aRect.width === 0) return;
-
-          // Section 03 image layout
-          const sRatio = sRect.width / sRect.height;
-          const DJ_RATIO = 1122 / 1402;
-          let sRenderedW, sRenderedH, sImgLeft, sImgTop;
-          if (sRatio > DJ_RATIO) {
-            sRenderedH = sRect.height;
-            sRenderedW = sRenderedH * DJ_RATIO;
-            sImgLeft = sRect.right - sRenderedW;
-            sImgTop = sRect.top;
-          } else {
-            sRenderedW = sRect.width;
-            sRenderedH = sRenderedW / DJ_RATIO;
-            sImgLeft = sRect.left;
-            sImgTop = sRect.top;
-          }
-          const sScaleX = sRenderedW / 1122;
-          const sScaleY = sRenderedH / 1402;
-
-          // Boundary line between Section 03 and Section 04 in art space:
-          const boundaryY = secRect.top - aRect.top;
-
-          // Section 03 tube at the boundary line:
-          // Row 1300 in digestive-journey.webp (x1=424, x2=587, width=163)
-          const topX1 = sImgLeft + 424 * sScaleX - aRect.left;
-          const topX2 = sImgLeft + 587 * sScaleX - aRect.left;
-          // Overlap into Section 03 by 4px to prevent any hairline crack
-          const topY = boundaryY - 4;
-
-          // Section 04 tube at row 0 (x1=609, x2=743, width=134)
-          const tScaleX = tRect.width / IT_W;
-          const tScaleY = tRect.height / IT_H;
-          const botX1 = tRect.left + 609 * tScaleX - aRect.left;
-          const botX2 = tRect.left + 743 * tScaleX - aRect.left;
-          // Overlap into Section 04 by 4px
-          const botY = tRect.top + 0 * tScaleY - aRect.top + 4;
-
-          const dy = Math.max(16, botY - topY);
-
-          // Smooth anatomical S-curve cubic bezier control points
-          const cp1X_L = topX1 + (botX1 - topX1) * 0.18;
-          const cp1Y_L = topY + dy * 0.45;
-          const cp2X_L = topX1 + (botX1 - topX1) * 0.82;
-          const cp2Y_L = botY - dy * 0.45;
-
-          const cp1X_R = botX2 - (botX2 - topX2) * 0.18;
-          const cp1Y_R = botY - dy * 0.45;
-          const cp2X_R = botX2 - (botX2 - topX2) * 0.82;
-          const cp2Y_R = topY + dy * 0.45;
-
-          // Full closed tube sleeve
-          const sheathD =
-            `M ${topX1} ${topY} ` +
-            `C ${cp1X_L} ${cp1Y_L}, ${cp2X_L} ${cp2Y_L}, ${botX1} ${botY} ` +
-            `L ${botX2} ${botY} ` +
-            `C ${cp1X_R} ${cp1Y_R}, ${cp2X_R} ${cp2Y_R}, ${topX2} ${topY} ` +
-            `Z`;
-
-          // Outer caustics rims
-          const leftRimD = `M ${topX1} ${topY} C ${cp1X_L} ${cp1Y_L}, ${cp2X_L} ${cp2Y_L}, ${botX1} ${botY}`;
-          const rightRimD = `M ${topX2} ${topY} C ${cp2X_R} ${cp2Y_R}, ${cp1X_R} ${cp1Y_R}, ${botX2} ${botY}`;
-
-          // Specular highlight track along 16% of width
-          const hlTopX = topX1 + (topX2 - topX1) * 0.16;
-          const hlBotX = botX1 + (botX2 - botX1) * 0.16;
-          const hlCp1X = hlTopX + (hlBotX - hlTopX) * 0.18;
-          const hlCp2X = hlTopX + (hlBotX - hlTopX) * 0.82;
-          const hlD = `M ${hlTopX} ${topY} C ${hlCp1X} ${cp1Y_L}, ${hlCp2X} ${cp2Y_L}, ${hlBotX} ${botY}`;
-
-          // Ambient center glow
-          const midTopX = (topX1 + topX2) * 0.5;
-          const midBotX = (botX1 + botX2) * 0.5;
-          const midCp1X = midTopX + (midBotX - midTopX) * 0.18;
-          const midCp2X = midTopX + (midBotX - midTopX) * 0.82;
-          const midD = `M ${midTopX} ${topY} C ${midCp1X} ${cp1Y_L}, ${midCp2X} ${cp2Y_L}, ${midBotX} ${botY}`;
-
-          if (bridgeSheathRef.current) bridgeSheathRef.current.setAttribute('d', sheathD);
-          if (bridgeLeftRimRef.current) bridgeLeftRimRef.current.setAttribute('d', leftRimD);
-          if (bridgeRightRimRef.current) bridgeRightRimRef.current.setAttribute('d', rightRimD);
-          if (bridgeHighlightRef.current) bridgeHighlightRef.current.setAttribute('d', hlD);
-          if (bridgeHighlightCoreRef.current) bridgeHighlightCoreRef.current.setAttribute('d', hlD);
-          if (bridgeGlowRef.current) bridgeGlowRef.current.setAttribute('d', midD);
-
-          // Anatomical junction ring at the seam
-          if (bridgeRingRef.current) {
-            const ringCX = midBotX;
-            const ringCY = botY - 3;
-            const ringRX = (botX2 - botX1) * 0.52;
-            const ringRY = Math.max(5, (botX2 - botX1) * 0.10);
-            bridgeRingRef.current.setAttribute('cx', ringCX);
-            bridgeRingRef.current.setAttribute('cy', ringCY);
-            bridgeRingRef.current.setAttribute('rx', ringRX);
-            bridgeRingRef.current.setAttribute('ry', ringRY);
-          }
-        };
-
-        updateBridge();
-
         // Render particles
         beadRefs.current.forEach((el, i) => {
           if (!el || !PARTICLES[i]) return;
@@ -456,7 +338,7 @@ function TransitSection() {
           // Resting at Point 52 (red mark area in lower intestine)
           transitTrackingRef.current = {
             x: 718 / IT_W,
-            y: 696 / IT_H,
+            y: 640 / IT_H,
             phase: 'resting',
             dist: RED_MARK_DIST,
             activeCount: 21,
@@ -477,7 +359,7 @@ function TransitSection() {
       const startFloating = () => {
         if (floatTweensRef.current.length > 0) return;
 
-        const tweens = PARTICLES.map((p, i) => {
+        const tweens = PARTICLES.map((_, i) => {
           const ampY = 1.6 + (i % 3) * 0.3;
           const ampX = (i % 2 === 0 ? 1 : -1) * (0.8 + (i % 3) * 0.2);
           const baseDur = 3.0 + (i % 4) * 0.35;
@@ -624,7 +506,7 @@ function TransitSection() {
           },
         });
 
-        PARTICLES.forEach((p, i) => {
+        PARTICLES.forEach((_, i) => {
           const st = particleStatesRef.current[i];
           const curDist = st.dist;
           const remDist = Math.max(20, TOTAL_DIST + 45 - curDist);
@@ -837,60 +719,6 @@ function TransitSection() {
       </div>
       <div ref={artRef} className="transit-art" aria-hidden="true">
         <img className="transit-system-art" src={transitPath} alt="" />
-
-        {/* Continuous Seamless Digestive Tract Joint (bridging Section 03 & Section 04) */}
-        <svg
-          className="transit-junction-bridge"
-          aria-hidden="true"
-          style={{
-            position: 'absolute',
-            top: 0,
-            left: 0,
-            width: '100%',
-            height: '100%',
-            pointerEvents: 'none',
-            zIndex: 3,
-            overflow: 'visible',
-          }}
-        >
-          <defs>
-            <filter id="junctionGlow" x="-30%" y="-30%" width="160%" height="160%">
-              <feDropShadow dx="0" dy="2" stdDeviation="6" floodColor="rgba(235, 175, 210, 0.45)" />
-              <feDropShadow dx="0" dy="0" stdDeviation="3" floodColor="rgba(255, 255, 255, 0.75)" />
-            </filter>
-            <linearGradient id="junctionTubeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#f0ced5" stopOpacity="0.94" />
-              <stop offset="14%" stopColor="#faece8" stopOpacity="0.98" />
-              <stop offset="30%" stopColor="#eed0dc" stopOpacity="0.88" />
-              <stop offset="52%" stopColor="#ddc0c6" stopOpacity="0.82" />
-              <stop offset="76%" stopColor="#ebd0dc" stopOpacity="0.88" />
-              <stop offset="88%" stopColor="#f8eae4" stopOpacity="0.96" />
-              <stop offset="100%" stopColor="#e2c5d2" stopOpacity="0.94" />
-            </linearGradient>
-            <linearGradient id="junctionHighlightGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="#ffffff" stopOpacity="0.1" />
-              <stop offset="50%" stopColor="#ffffff" stopOpacity="0.85" />
-              <stop offset="100%" stopColor="#ffffff" stopOpacity="0.1" />
-            </linearGradient>
-          </defs>
-
-          {/* Soft ambient back-glow */}
-          <path ref={bridgeGlowRef} fill="none" stroke="rgba(245, 205, 225, 0.35)" strokeWidth="100" strokeLinecap="round" filter="blur(14px)" />
-
-          {/* Outer glass tube sheath */}
-          <path ref={bridgeSheathRef} fill="url(#junctionTubeGrad)" filter="url(#junctionGlow)" />
-
-          {/* Left and right outer caustics / rim highlights */}
-          <path ref={bridgeLeftRimRef} fill="none" stroke="rgba(255, 255, 255, 0.85)" strokeWidth="2" strokeLinecap="round" />
-          <path ref={bridgeRightRimRef} fill="none" stroke="rgba(228, 185, 205, 0.75)" strokeWidth="2" strokeLinecap="round" />
-
-          {/* Primary specular highlight gloss streak */}
-          <path ref={bridgeHighlightRef} fill="none" stroke="rgba(255, 255, 255, 0.9)" strokeWidth="3.5" strokeLinecap="round" filter="blur(0.8px)" />
-          <path ref={bridgeHighlightCoreRef} fill="none" stroke="#ffffff" strokeWidth="1.2" strokeLinecap="round" />
-
-          {/* Anatomical Sphincter / Pyloric Junction Ring */}
-          <ellipse ref={bridgeRingRef} fill="url(#junctionHighlightGrad)" stroke="rgba(255, 255, 255, 0.9)" strokeWidth="1.5" />
-        </svg>
 
         {/* 21 Green Particles entering directly from top neck and traveling along the intestine */}
         {PARTICLES.map((p, i) => (

@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState, memo } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadTransitMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
@@ -35,30 +35,8 @@ const REST_ARM_R_QUAT = new THREE.Quaternion(0.8693197, -0.2560808, -0.4054994, 
 const REST_FOREARM_L_QUAT = new THREE.Quaternion(-0.021485, 0.0071108, 0.017792, 0.9995728);
 const REST_FOREARM_R_QUAT = new THREE.Quaternion(-0.021485, -0.0071108, -0.017792, 0.9995728);
 
-// Natural standing arm poses (matches Section 03 JourneyMascot3D exactly: clean, natural resting posture)
-const STAND_ARM_R_BASE = REST_ARM_R_QUAT.clone();
-const STAND_FOREARM_R_BASE = REST_FOREARM_R_QUAT.clone();
-const STAND_ARM_L_BASE = REST_ARM_L_QUAT.clone();
-const STAND_FOREARM_L_BASE = REST_FOREARM_L_QUAT.clone();
-
-// Tailor sit poses (hands resting forward on knees)
-const SIT_ARM_R_BASE = REST_ARM_R_QUAT.clone().multiply(
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55, 0.10, 0.35, 'XYZ'))
-);
-const SIT_FOREARM_R_BASE = REST_FOREARM_R_QUAT.clone().multiply(
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.65, 0.0, 0.20, 'XYZ'))
-);
-const SIT_ARM_L_BASE = REST_ARM_L_QUAT.clone().multiply(
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.55, -0.10, -0.35, 'XYZ'))
-);
-const SIT_FOREARM_L_BASE = REST_FOREARM_L_QUAT.clone().multiply(
-  new THREE.Quaternion().setFromEuler(new THREE.Euler(-0.65, 0.0, -0.20, 'XYZ'))
-);
-
 function TransitMascot3D({ targetPosRef }) {
   const containerRef = useRef(null);
-  const [modelLoaded, setModelLoaded] = useState(false);
-  const [hasError, setHasError] = useState(false);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -160,7 +138,6 @@ function TransitMascot3D({ targetPosRef }) {
       container.appendChild(renderer.domElement);
     } catch (err) {
       console.warn('[TransitMascot3D] WebGL not supported or failed:', err);
-      setHasError(true);
       return;
     }
 
@@ -335,12 +312,10 @@ function TransitMascot3D({ targetPosRef }) {
           renderer.compile(scene, camera);
           renderer.render(scene, camera);
 
-          setModelLoaded(true);
           notifyModelRendered('transit');
         })
         .catch((err) => {
           console.error('[TransitMascot3D] Failed to load shared mascot model:', err);
-          if (!isDisposed) setHasError(true);
           notifyModelRendered('transit');
         });
     }
@@ -373,7 +348,6 @@ function TransitMascot3D({ targetPosRef }) {
     resizeObserver.observe(container);
 
     // 8. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
-    let isVisible = false;
     let isRunning = false;
     const clock = new AnimationTimer();
 
@@ -396,8 +370,7 @@ function TransitMascot3D({ targetPosRef }) {
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-          if (isVisible) {
+          if (entry.isIntersecting) {
             // Mascot remains in clean, natural standing posture matching Section 03
             currentPhase = PHASES.FINAL_IDLE;
             startLoop();
@@ -428,13 +401,11 @@ function TransitMascot3D({ targetPosRef }) {
       animationFrameId = requestAnimationFrame(animate);
 
       const delta = Math.min(clock.getDelta(), 0.05);
-      const elapsedTime = clock.getElapsedTime();
 
       // Blend amounts [0, 1] for key poses
       let sitBlend = 0;
       let uncrossBlend = 0;
       let standBlend = 0;
-      let pointBlend = 0;
       let exploreBlend = 0;
       let jumpBlend = 0;
       let landBlend = 0;
@@ -585,7 +556,6 @@ function TransitMascot3D({ targetPosRef }) {
             const dur = PHASE_DURATIONS[PHASES.POINT_DISCOVER];
             const p = Math.min(phaseTimer / dur, 1.0);
             const easeP = smoothStep(Math.min(p * 1.5, 1.0));
-            pointBlend = easeP;
 
             targetEyeRight = THREE.MathUtils.clamp(ballEyeRight + 0.04 * easeP, 0.50, 0.95);
             targetEyeUp = THREE.MathUtils.clamp(ballEyeUp, 0.02, 0.90);
@@ -609,7 +579,6 @@ function TransitMascot3D({ targetPosRef }) {
             const p = Math.min(phaseTimer / dur, 1.0);
             const easeP = smoothStep(Math.min(p * 1.6, 1.0));
             exploreBlend = easeP;
-            pointBlend = 1.0 - easeP * 0.40; // Transition pointing into open curious hand gesture
 
             targetEyeRight = THREE.MathUtils.clamp(ballEyeRight + Math.sin(p * Math.PI * 2.0) * 0.03, 0.50, 0.95);
             targetEyeUp = THREE.MathUtils.clamp(ballEyeUp + Math.cos(p * Math.PI * 2.0) * 0.03, 0.02, 0.90);
@@ -631,7 +600,6 @@ function TransitMascot3D({ targetPosRef }) {
           case PHASES.HAPPY_JUMP: {
             const dur = PHASE_DURATIONS[PHASES.HAPPY_JUMP];
             const p = Math.min(phaseTimer / dur, 1.0);
-            pointBlend = Math.max(0, 1.0 - p * 3.0);
             exploreBlend = 0;
 
             // Parabolic airborne jump arc (both feet leave ground)
@@ -678,7 +646,6 @@ function TransitMascot3D({ targetPosRef }) {
             sitBlend = 0;
             uncrossBlend = 0;
             standBlend = 1.0;
-            pointBlend = 0;
             exploreBlend = 0;
             jumpBlend = 0;
             landBlend = 0;

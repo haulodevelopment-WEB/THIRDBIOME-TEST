@@ -1,7 +1,6 @@
-import React, { useEffect, useRef, Suspense, lazy, useCallback, memo } from 'react';
+import { useEffect, useRef, Suspense, lazy, useCallback, memo } from 'react';
 import colon from '../assets/images/colon-section-art-clean.webp';
 import capsule from '../assets/images/capsule-green-ball.webp';
-import mascot from '../assets/images/mascot-3-4.webp';
 
 const ColonMascot3D = lazy(() => import('./ColonMascot3D.jsx'));
 
@@ -252,8 +251,8 @@ function ColonSection() {
           const { offset, scale, opacity: targetOpacity, lat = 0 } = BEADS[i];
           const beadProg = currentProg - offset;
 
-          // Before entering from top right starting line (Point 0 / x ≈ 1250, y ≈ 148)
-          if (beadProg < 0.005) {
+          // Ensure beads only appear once safely inside the colon lumen (Points 0-3 are outside/cut-edge)
+          if (beadProg < 0.040) {
             el.style.opacity = '0';
             el.style.visibility = 'hidden';
             return;
@@ -269,10 +268,14 @@ function ColonSection() {
           const clampedBeadProg = Math.max(0, Math.min(1.0, beadProg));
           const pt = getSplinePoint(COLON_PATH_POINTS, clampedBeadProg);
 
+          // Dampen lateral offset near the entry so beads stay centered inside the lumen and never clip outer walls
+          const entryDamp = Math.min(1.0, Math.max(0.0, (beadProg - 0.040) / 0.045));
+          const effectiveLat = lat * entryDamp;
+
           // Calculate lateral offset perpendicular to tangent angle r
           const rad = (pt.r * Math.PI) / 180.0;
-          const nx = -Math.sin(rad) * lat;
-          const ny = Math.cos(rad) * lat;
+          const nx = -Math.sin(rad) * effectiveLat;
+          const ny = Math.cos(rad) * effectiveLat;
 
           const floatOffset = floatOffsetsRef.current[i] || { x: 0, y: 0 };
           const capSize = getBaseCapSize();
@@ -281,9 +284,9 @@ function ColonSection() {
 
           let alpha = targetOpacity;
 
-          // 1. Smooth fade in as beads enter from top right starting line (beadProg: 0.005 to 0.04)
-          if (beadProg < 0.04) {
-            alpha = Math.max(0, Math.min(targetOpacity, ((beadProg - 0.005) / 0.035) * targetOpacity));
+          // 1. Smooth fade in INSIDE the colon tube lumen (beadProg: 0.040 to 0.075)
+          if (beadProg < 0.075) {
+            alpha = Math.max(0, Math.min(targetOpacity, ((beadProg - 0.040) / 0.035) * targetOpacity));
           }
           // 2. Red circle mark place (top-left bend, Points 28 to 33.5): hide balls in this region
           else if (beadProg >= 0.310 && beadProg <= 0.408) {
@@ -595,7 +598,7 @@ function ColonSection() {
               opacity: (i) => {
                 const b = BEADS[i];
                 const beadProg = (-0.20 + STOP_P * 1.55) - (b ? b.offset : 0);
-                if (beadProg >= 0.310 && beadProg <= 0.408) return 0;
+                if (beadProg < 0.040 || (beadProg >= 0.310 && beadProg <= 0.408)) return 0;
                 return b ? b.opacity : 0.75;
               },
               duration: 0.35,

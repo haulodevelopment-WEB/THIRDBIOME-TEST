@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, memo } from 'react';
+import { useEffect, useRef, memo } from 'react';
 import molecule from '../assets/images/microbiome-molecule-grounded.webp';
 import capsule from '../assets/images/green-capsule.webp';
 import cellularEnergy from '../assets/images/feature-cellular-energy.webp';
