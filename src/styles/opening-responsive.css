@@ -12,6 +12,16 @@
     overflow: hidden;
   }
 
+  /* Lock snap sections (4-6) to 100dvh so tall iPhones (e.g. iPhone 17 Pro Max) stay full-screen when Safari's bar collapses */
+  :is(#how-it-works, #transit, #colon) {
+    height: 100vh;
+    height: 100dvh;
+    min-height: 100vh;
+    min-height: 100dvh;
+    max-height: 100vh;
+    max-height: 100dvh;
+  }
+
   #home {
     display: flex;
     flex-direction: column;
@@ -283,7 +293,7 @@
   }
 
   :is(#how-it-works, #transit, #colon) {
-    --opening-art-height: clamp(270px, 41svh, 480px);
+    --opening-art-height: clamp(270px, 41dvh, 520px);
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -360,7 +370,7 @@
   }
 
   #how-it-works .journey-progress {
-    top: clamp(248px, 30svh, 330px);
+    top: clamp(248px, 30dvh, 330px);
     bottom: auto;
   }
 
@@ -403,9 +413,9 @@
     position: absolute;
     top: auto;
     right: clamp(-10px, -1vw, 18px);
-    bottom: -48px;
+    bottom: -68px;
     width: min(100vw, 560px);
-    height: clamp(425px, 65svh, 670px);
+    height: clamp(425px, 65dvh, 720px);
     clip-path: none;
     display: flex;
     justify-content: flex-end;
@@ -416,8 +426,6 @@
     height: 100%;
     max-width: 100%;
     object-fit: contain;
-    transform-origin: top center;
-    transform: scaleY(1.06);
   }
 
   :is(#how-it-works .stomach-particle, #transit .transit-capsule, #colon .colon-capsule) {
@@ -429,10 +437,10 @@
     bottom: 0;
     left: 46%;
     right: auto;
-    width: min(84vw, calc(100svh * 0.33333));
-    height: 100svh !important;
+    width: auto;
+    height: 100% !important;
     max-height: none !important;
-    max-width: none !important;
+    max-width: 92vw !important;
     aspect-ratio: 724 / 2172;
     object-fit: contain;
     transform: translateX(-50%);
@@ -450,9 +458,9 @@
     bottom: auto;
     left: 49%;
     right: auto;
-    width: min(92vw, calc(100svh * 0.54));
+    width: min(92vw, calc(100dvh * 0.53));
     height: auto !important;
-    max-height: 92svh !important;
+    max-height: 92% !important;
     max-width: none !important;
     aspect-ratio: 957 / 1644;
     object-fit: contain;

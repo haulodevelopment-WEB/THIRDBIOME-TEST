@@ -253,7 +253,17 @@ export default function App() {
         }
       };
 
+      const SNAP_START_INDEX = 3; // Section 4 (#how-it-works) through Section 6 (#colon) use snap scroll
       const FREE_SCROLL_START_INDEX = 6; // Section 7 (#biological-systems) through Footer use free native scroll
+      let lastNativeScrollY = window.pageYOffset || document.documentElement.scrollTop;
+
+      const getSnapStartTop = () => {
+        sections = getSections();
+        const snapStartEl = sections[SNAP_START_INDEX];
+        if (!snapStartEl) return Infinity;
+        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+        return snapStartEl.getBoundingClientRect().top + scrollY;
+      };
 
       const getFreeScrollTop = () => {
         sections = getSections();
@@ -273,7 +283,17 @@ export default function App() {
 
         const dir = delta > 0 ? 1 : -1;
         const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const snapStartTop = getSnapStartTop();
         const freeStartTop = getFreeScrollTop();
+
+        // Allow free native scrolling for Sections 1-3 (Hero, Meet Butyrate, Why Now)
+        if (!isAnimatingRef.current && currentScrollY < snapStartTop - 2) {
+          if (dir < 0 || currentScrollY < snapStartTop - 12) {
+            inertiaTailActive = false;
+            wheelAccum = 0;
+            return;
+          }
+        }
 
         // Allow native speed/long scrolling from Section 7 (#biological-systems) through Footer
         if (!isAnimatingRef.current && currentScrollY >= freeStartTop - 2) {
@@ -344,15 +364,17 @@ export default function App() {
         }
 
         const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const snapStartTop = getSnapStartTop();
         const freeStartTop = getFreeScrollTop();
-        const inFreeZone = currentScrollY >= freeStartTop - 2;
+        const inTopFree = currentScrollY < snapStartTop - 2;
+        const inBottomFree = currentScrollY >= freeStartTop - 2;
 
         if (e.code === 'ArrowDown' || e.code === 'PageDown' || (e.code === 'Space' && !e.shiftKey)) {
-          if (inFreeZone) return;
+          if ((inTopFree && currentScrollY < snapStartTop - 12) || inBottomFree) return;
           e.preventDefault();
           handleForwardNavigation();
         } else if (e.code === 'ArrowUp' || e.code === 'PageUp' || (e.code === 'Space' && e.shiftKey)) {
-          if (inFreeZone && currentScrollY > freeStartTop + 12) return;
+          if (inTopFree || (inBottomFree && currentScrollY > freeStartTop + 12)) return;
           e.preventDefault();
           handleBackwardNavigation();
         } else if (e.code === 'Home') {
@@ -367,6 +389,7 @@ export default function App() {
       // Touch Events for Mobile / Tablet
       let touchStartY = 0;
       let touchStartX = 0;
+      let touchStartedInTopFree = false;
       let touchStartedInFreeZone = false;
       let touchUsesNativeScroll = false;
       const handleTouchStart = (e) => {
@@ -375,6 +398,7 @@ export default function App() {
           touchStartY = e.touches[0].clientY;
           touchStartX = e.touches[0].clientX;
           const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+          touchStartedInTopFree = currentScrollY < getSnapStartTop() - 2;
           touchStartedInFreeZone = currentScrollY >= getFreeScrollTop() - 2;
         }
       };
@@ -387,8 +411,12 @@ export default function App() {
         }
         if (e.touches && e.touches.length > 0) {
           const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+          const snapStartTop = getSnapStartTop();
           const freeStartTop = getFreeScrollTop();
           const swipeY = touchStartY - e.touches[0].clientY;
+          if (touchStartedInTopFree && (swipeY <= 0 || currentScrollY < snapStartTop - 12)) {
+            return;
+          }
           if (touchStartedInFreeZone && (swipeY >= 0 || currentScrollY > freeStartTop + 12)) {
             return;
           }
@@ -408,8 +436,12 @@ export default function App() {
         const diffY = touchStartY - e.changedTouches[0].clientY;
         const diffX = touchStartX - e.changedTouches[0].clientX;
         const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const snapStartTop = getSnapStartTop();
         const freeStartTop = getFreeScrollTop();
 
+        if (touchStartedInTopFree && (diffY <= 0 || currentScrollY < snapStartTop - 12)) {
+          return;
+        }
         if (touchStartedInFreeZone && (diffY >= 0 || currentScrollY > freeStartTop + 12)) {
           return;
         }
@@ -456,12 +488,40 @@ export default function App() {
         }
       };
 
-      // Keep currentIndexRef and section entrances synced during native free-scrolling (Sections 7+)
+      // Keep currentIndexRef and section entrances synced during native free-scrolling (Sections 1-3 & 7+)
       const handleNativeScroll = () => {
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const scrollingDown = currentScrollY > lastNativeScrollY;
+        lastNativeScrollY = currentScrollY;
+
         if (isAnimatingRef.current) return;
         sections = getSections();
-        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const snapStartTop = getSnapStartTop();
         const freeStartTop = getFreeScrollTop();
+
+        // Snap cleanly into Section 4 (#how-it-works) when scrolling down past Section 3 (#why-now)
+        const snapEntryThreshold = snapStartTop - Math.min(window.innerHeight * 0.25, 180);
+        if (scrollingDown && currentIndexRef.current < SNAP_START_INDEX && currentScrollY >= snapEntryThreshold && currentScrollY < freeStartTop - 2) {
+          goToSection(SNAP_START_INDEX, 0.75);
+          return;
+        }
+
+        // Keep Sections 1-3 synced during free native scroll
+        if (currentScrollY < snapStartTop - 2) {
+          const triggerY = currentScrollY + window.innerHeight * 0.35;
+          for (let i = 0; i < SNAP_START_INDEX; i++) {
+            const sec = sections[i];
+            if (!sec) continue;
+            const top = sec.getBoundingClientRect().top + currentScrollY;
+            const bottom = top + sec.offsetHeight;
+            if (triggerY >= top && triggerY < bottom) {
+              currentIndexRef.current = i;
+              animateSectionEntrance(sec);
+              break;
+            }
+          }
+          return;
+        }
 
         if (currentIndexRef.current >= FREE_SCROLL_START_INDEX && currentScrollY < freeStartTop - 8) {
           goToSection(FREE_SCROLL_START_INDEX - 1, 0.55, true);
@@ -483,10 +543,10 @@ export default function App() {
         }
       };
 
-      // Keep current section aligned on window resize
+      // Keep current section aligned on window resize (only in Snap Zone: Sections 4-6)
       const handleResize = () => {
         sections = getSections();
-        if (currentIndexRef.current < FREE_SCROLL_START_INDEX) {
+        if (currentIndexRef.current >= SNAP_START_INDEX && currentIndexRef.current < FREE_SCROLL_START_INDEX) {
           const activeEl = sections[currentIndexRef.current];
           if (activeEl) {
             const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
@@ -522,6 +582,7 @@ export default function App() {
       window.addEventListener('touchmove', handleTouchMove, { passive: false });
       window.addEventListener('touchend', handleTouchEnd, { passive: true });
       window.addEventListener('resize', handleResize);
+      window.visualViewport?.addEventListener('resize', handleResize);
       window.addEventListener('scroll', handleNativeScroll, { passive: true });
       document.addEventListener('click', handleAnchorClick);
 
@@ -532,6 +593,7 @@ export default function App() {
         window.removeEventListener('touchmove', handleTouchMove);
         window.removeEventListener('touchend', handleTouchEnd);
         window.removeEventListener('resize', handleResize);
+        window.visualViewport?.removeEventListener('resize', handleResize);
         window.removeEventListener('scroll', handleNativeScroll);
         document.removeEventListener('click', handleAnchorClick);
       };

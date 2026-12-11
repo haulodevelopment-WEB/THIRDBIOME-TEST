@@ -18,7 +18,7 @@ const REST_FOREARM_R_QUAT = new THREE.Quaternion(-0.021485, -0.0071108, -0.01779
 
 /**
  * Creates a mirrored walk-in clip:
- * 1. Walks from LEFT to RIGHT into position (-1.25 -> -0.80)
+ * 1. Walks 2 steps from LEFT to RIGHT into position (t = 0.85s -> 1.70s)
  * 2. Swaps paired bones (.L <-> .R)
  * 3. Trims off the head rotation, hand wave, and jump (all actions at t >= 1.70s are removed)
  * 4. Leaves mascot standing in clean, natural resting pose facing the green capsule
@@ -27,7 +27,9 @@ function createMirroredWalkClip(originalClip) {
   if (!originalClip) return null;
 
   const mirroredTracks = [];
+  const WALK_START_TIME = 0.85; // Start at midpoint so Tabby takes 2 steps instead of 4
   const WALK_END_TIME = 1.7; // Walking finishes at t = 1.70s before head rotate, hand wave & jump
+  const WALK_DURATION = WALK_END_TIME - WALK_START_TIME;
 
   for (const track of originalClip.tracks) {
     const dotIdx = track.name.lastIndexOf('.');
@@ -56,14 +58,15 @@ function createMirroredWalkClip(originalClip) {
     const origValues = track.values;
     const stride = Math.round(origValues.length / origTimes.length);
 
-    // Filter to times <= WALK_END_TIME (removes head rotation, hand wave, and jump)
+    // Filter to WALK_START_TIME <= t <= WALK_END_TIME (2 steps, no head rotation, hand wave, or jump)
     const filteredTimes = [];
     const filteredValues = [];
 
     for (let i = 0; i < origTimes.length; i++) {
       const t = origTimes[i];
+      if (t < WALK_START_TIME) continue;
       if (t <= WALK_END_TIME) {
-        filteredTimes.push(t);
+        filteredTimes.push(t - WALK_START_TIME);
         const idx = i * stride;
         if (prop === 'position') {
           filteredValues.push(-origValues[idx]); // Invert X: walk left-to-right (-1.25 -> -0.80)
@@ -80,9 +83,9 @@ function createMirroredWalkClip(originalClip) {
           }
         }
       } else {
-        // Ensure final frame is clamped at exactly WALK_END_TIME
-        if (filteredTimes.length > 0 && filteredTimes[filteredTimes.length - 1] < WALK_END_TIME) {
-          filteredTimes.push(WALK_END_TIME);
+        // Ensure final frame is clamped at exactly WALK_DURATION
+        if (filteredTimes.length > 0 && filteredTimes[filteredTimes.length - 1] < WALK_DURATION) {
+          filteredTimes.push(WALK_DURATION);
           const prevIdx = (filteredTimes.length - 2) * stride;
           for (let s = 0; s < stride; s++) {
             filteredValues.push(filteredValues[prevIdx + s]);
@@ -102,7 +105,7 @@ function createMirroredWalkClip(originalClip) {
     }
   }
 
-  return new THREE.AnimationClip('WalkLeftToRight_Entrance', WALK_END_TIME, mirroredTracks);
+  return new THREE.AnimationClip('WalkLeftToRight_Entrance', WALK_DURATION, mirroredTracks);
 }
 
 /**
@@ -189,7 +192,7 @@ const PHASES = {
 // Durations for each phase in seconds (tuned for a brisk, lively, engaging action speed)
 const DURATIONS = {
   [PHASES.INITIAL_IDLE]: 0.25,
-  [PHASES.WALK]: 1.85,
+  [PHASES.WALK]: 0.95,
   [PHASES.STOP]: 0.35,
   [PHASES.LOOK]: 0.50,
   [PHASES.REACTION]: 0.65,
@@ -734,11 +737,12 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
             break;
           }
 
-          // PHASE 01: Walk towards green capsule (natural alternating steps)
+          // PHASE 01: Walk towards green capsule (2 natural alternating steps)
           case PHASES.WALK: {
             const dur = DURATIONS[PHASES.WALK];
+            const walkClipDur = walkAction?.getClip()?.duration || 0.85;
             const p = Math.min(phaseTimer / dur, 1.0);
-            const walkSpeed = 1.70 / dur;
+            const walkSpeed = walkClipDur / dur;
             mixer.update(delta * walkSpeed);
 
             if (mascotPivot && modelCenter) {
@@ -756,12 +760,12 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
             targetBrows = 0.15;
             targetEyesWide = 0.15;
 
-            if (phaseTimer >= dur || (walkAction && walkAction.time >= 1.70)) {
+            if (phaseTimer >= dur || (walkAction && walkAction.time >= walkClipDur)) {
               currentPhase = PHASES.STOP;
               phaseTimer = 0;
               container.style.transform = `translateX(${getWalkForwardPx().toFixed(2)}px)`;
               if (walkAction) {
-                walkAction.time = 1.70;
+                walkAction.time = walkClipDur;
                 walkAction.paused = true;
               }
             }
