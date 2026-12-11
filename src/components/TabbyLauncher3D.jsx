@@ -137,7 +137,7 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
       renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 0.9;
+      renderer.toneMappingExposure = 1.05;
       renderer.setClearColor(0, 0);
       host.appendChild(renderer.domElement);
       const pmrem = new THREE.PMREMGenerator(renderer);
@@ -160,16 +160,18 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
           const materials = Array.isArray(object.material) ? object.material : [object.material];
           materials.forEach(material => {
             if (material.name.includes('Outer_Coating')) {
-              material.color.set('#ee79a5');
+              material.color.setRGB(0.9568627450980393, 0.49411764705882355, 0.6823529411764706);
+              material.transparent = true;
+              material.opacity = 0.45;
               material.side = THREE.FrontSide;
               material.depthWrite = false;
-              material.roughness = .23;
+              material.roughness = 0.22;
               object.renderOrder = 1;
             } else if (['Original_Character_Colours', 'Soft_Pink_Inner_Core'].includes(material.name)) {
-              material.color.set('#f8a3c2');
-              material.roughness = .3;
+              material.color.setRGB(0.9568627450980393, 0.49411764705882355, 0.6823529411764706);
+              material.roughness = 0.28;
             }
-            material.envMapIntensity = .65;
+            material.envMapIntensity = 0.8;
           });
         });
         scene.add(model);
