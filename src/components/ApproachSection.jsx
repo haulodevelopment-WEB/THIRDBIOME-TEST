@@ -1,7 +1,8 @@
-import { useEffect, useRef, memo } from 'react';
+import { useEffect, useRef, useState, useCallback, Suspense, lazy, memo } from 'react';
 import bacteria from '../assets/images/probiotic-bacteria.webp';
 import gtbCapsule from '../assets/images/gtb-glass-capsule.webp';
-import mascot from '../assets/images/mascot.webp';
+
+const TransitMascot3D = lazy(() => import('./TransitMascot3D.jsx'));
 
 const comparisons = [
   { question: "What’s inside?", icon: <><rect x="5" y="10" width="14" height="8" rx="4" transform="rotate(-40 12 14)" /><path d="m10 16 5-5" /></>, probiotics: 'Selected live microorganisms, with the specific strains depending on the product.', gtb: 'A formulation containing glycerol tributyrate (GTB™), a precursor that can provide butyrate.' },
@@ -17,6 +18,26 @@ function ApproachSection() {
   const sectionRef = useRef(null);
   const kickerRef = useRef(null);
   const mobileStepRef = useRef('top'); // 'top' | 'bottom'
+  const approachGazeRef = useRef({ x: 0.55, y: 0.08, phase: 'completed' });
+  const [isJumping, setIsJumping] = useState(false);
+  const jumpTimerRef = useRef(null);
+
+  const handleMascotClick = useCallback(() => {
+    if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
+    setIsJumping(false);
+    requestAnimationFrame(() => {
+      setIsJumping(true);
+    });
+    jumpTimerRef.current = window.setTimeout(() => {
+      setIsJumping(false);
+    }, 620);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let ctx;
@@ -93,7 +114,7 @@ function ApproachSection() {
       }
 
       ctx = gsap.context(() => {
-        // "06 / A DIFFERENT APPROACH" text glides in smoothly from the left side every time user reaches section
+        // "08 / A DIFFERENT APPROACH" text glides in smoothly from the left side every time user reaches section
         const kickerAnim = gsap.fromTo(
           kicker,
           { x: -55, opacity: 0 },
@@ -109,6 +130,14 @@ function ApproachSection() {
 
         // Manage continuous in-view animation: pause when section leaves viewport, resume when visible
         // Also re-trigger the kicker text glide on every arrival
+        // Smooth eyesight animation: glances up at the comparison details, then down-right at the research button
+        const gazeTl = gsap.timeline({ repeat: -1, paused: true });
+        gazeTl
+          .to(approachGazeRef.current, { x: 0.52, y: 0.05, duration: 0.9, ease: 'sine.inOut' })
+          .to(approachGazeRef.current, { x: 0.52, y: 0.05, duration: 1.4 })
+          .to(approachGazeRef.current, { x: 0.94, y: 0.85, duration: 0.95, ease: 'sine.inOut' })
+          .to(approachGazeRef.current, { x: 0.94, y: 0.85, duration: 1.5 });
+
         ScrollTrigger.create({
           trigger: section,
           start: 'top 80%',
@@ -116,18 +145,22 @@ function ApproachSection() {
           onEnter: () => {
             section.classList.add('is-in-view');
             kickerAnim.restart(true);
+            gazeTl.play();
           },
           onEnterBack: () => {
             section.classList.add('is-in-view');
             kickerAnim.restart(true);
+            gazeTl.play();
           },
           onLeave: () => {
             section.classList.remove('is-in-view');
             gsap.set(kicker, { x: -55, opacity: 0 });
+            gazeTl.pause();
           },
           onLeaveBack: () => {
             section.classList.remove('is-in-view');
             gsap.set(kicker, { x: -55, opacity: 0 });
+            gazeTl.pause();
           },
         });
 
@@ -135,6 +168,7 @@ function ApproachSection() {
         if (ScrollTrigger.isInViewport(section)) {
           section.classList.add('is-in-view');
           kickerAnim.play();
+          gazeTl.play();
         }
       }, section);
     }
@@ -156,9 +190,9 @@ function ApproachSection() {
     <section ref={sectionRef} className="approach-section" id="approach" aria-labelledby="approach-title">
       <div className="approach-top">
         <div className="approach-copy">
-          <p ref={kickerRef} className="section-kicker">06 / A DIFFERENT APPROACH</p>
+          <p ref={kickerRef} className="section-kicker">08 / A DIFFERENT APPROACH</p>
           <h2 id="approach-title">Not all gut<br />support works<br />the same way.</h2>
-          <p>Probiotics introduce beneficial live microorganisms. Third Biome takes a different approach, with a formulation designed around tributyrate—a source of butyrate.</p>
+          <p>Probiotics add live bacteria. Third Biome delivers tributyrate—a direct source of butyrate.</p>
         </div>
         <div className="approach-options">
           <article className="approach-option">
@@ -203,12 +237,28 @@ function ApproachSection() {
           <div className="approach-gtb" role="cell">{row.gtb}</div>
         </div>)}
       </div>
-      <a className="research-link" href="#science">
-        <span><strong>Want to see the research?</strong><small>Explore the evidence behind Biome Balance.</small></span>
-        <span className="research-arrow" aria-hidden="true">↗</span>
-      </a>
-      <span className="mascot-ground-shadow approach-mascot-shadow" aria-hidden="true" />
-      <img className="approach-mascot" src={mascot} alt="" aria-hidden="true" />
+      <div className="approach-research-row">
+        <div className="approach-mascot-wrap">
+          <div
+            className={`approach-mascot-3d${isJumping ? ' is-jumping' : ''}`}
+            onClick={handleMascotClick}
+            style={{ cursor: 'pointer' }}
+            title="Click Tabby to jump"
+          >
+            <Suspense fallback={null}>
+              <TransitMascot3D targetPosRef={approachGazeRef} />
+            </Suspense>
+            <div className="mascot-ground-shadow approach-mascot-shadow" aria-hidden="true" />
+          </div>
+        </div>
+        <div className={`approach-speech-cta${isJumping ? ' is-jumping' : ''}`}>
+          <span className="approach-speech-question">Want to see the research?</span>
+          <a className="research-link" href="#science">
+            <span>Explore the evidence</span>
+            <span className="research-arrow" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </div>
     </section>
   );
 }

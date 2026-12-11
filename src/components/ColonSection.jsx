@@ -1,143 +1,136 @@
-import { useEffect, useRef, Suspense, lazy, useCallback, memo } from 'react';
+import { useEffect, useRef, useState, Suspense, lazy, useCallback, memo } from 'react';
 import colon from '../assets/images/colon-section-art-clean.webp';
+import colonMobile from '../assets/images/colon-section-art-mobile.png';
 import capsule from '../assets/images/capsule-green-ball.webp';
+import MascotSpeechBubble from './MascotSpeechBubble.jsx';
 
 const ColonMascot3D = lazy(() => import('./ColonMascot3D.jsx'));
 
 /*
  * Section 05 – Where It Matters | Colon Capsule Travel Pathway
- * Follows the user's exact red line:
- * - Starts at the top-right opening starting line (Point 0 at x ≈ 1250, y ≈ 148).
- * - Travels smoothly along the upper transverse colon (right to left).
- * - Curves around the upper-left bend and down the left descending colon.
- * - Curves through the lower horizontal colon up to the Red 'X' mark (Point 56 at x ≈ 767, y ≈ 528).
- * - As the balls reach the circular zoom loupe ("third image"), they become hidden.
- * - The journey continues through the colon tube behind the third image, emerges into the
- *   lower vertical descending tube (Point 77 at x ≈ 719, y ≈ 778), travels down to the bottom
- *   exit (Point 84 at x ≈ 715, y ≈ 980), and smoothly exits.
+ * Enters from Section 04's bottom-left exit via the top S-curved connector (x ≈ 730, y = 0),
+ * travels cleanly centered down the S-curve into the upper-left descending colon (x ≈ 498),
+ * rounds the lower-left curve and horizontal colon up to the circular zoom loupe (x ≈ 845),
+ * hides smoothly behind the loupe, and exits down the lower vertical stem (x ≈ 734, y = 975).
  *
- * Coordinates in colon-section-art-clean.webp space (1568 × 1003).
+ * Coordinates in colon-section-art-clean.webp space (1346 × 1168).
  */
 const COLON_SPLINE_POINTS = [
-  { x: 1250.0, y: 148.0, r: -153.1 }, // Point 0: Top-right opening starting line
-  { x: 1224.3, y: 134.9, r: -151.7 }, // Point 1
-  { x: 1198.9, y: 120.5, r: -153.6 }, // Point 2
-  { x: 1172.4, y: 109.2, r: -163.5 }, // Point 3
-  { x: 1143.7, y: 104.2, r: -176.6 }, // Point 4
-  { x: 1114.6, y: 105.8, r: 171.2 },  // Point 5
-  { x: 1086.5, y: 113.1, r: 160.9 },  // Point 6
-  { x: 1059.8, y: 124.8, r: 153.4 },  // Point 7
-  { x: 1034.5, y: 139.2, r: 148.6 },  // Point 8
-  { x: 1010.3, y: 155.0, r: 146.6 },  // Point 9
-  { x: 986.2, y: 171.0, r: 147.4 },   // Point 10
-  { x: 961.5, y: 186.1, r: 150.3 },   // Point 11
-  { x: 935.9, y: 199.7, r: 154.1 },   // Point 12
-  { x: 909.4, y: 211.4, r: 158.4 },   // Point 13
-  { x: 882.0, y: 221.0, r: 163.2 },   // Point 14
-  { x: 853.8, y: 228.2, r: 168.1 },   // Point 15
-  { x: 825.1, y: 233.0, r: 173.2 },   // Point 16
-  { x: 796.2, y: 235.1, r: 178.4 },   // Point 17
-  { x: 767.3, y: 234.6, r: -176.7 },  // Point 18
-  { x: 738.4, y: 231.8, r: -172.5 },  // Point 19
-  { x: 709.7, y: 227.0, r: -168.9 },  // Point 20
-  { x: 681.3, y: 220.6, r: -166.0 },  // Point 21
-  { x: 653.2, y: 212.9, r: -163.5 },  // Point 22
-  { x: 625.6, y: 204.1, r: -161.4 },  // Point 23
-  { x: 598.6, y: 194.5, r: -159.6 },  // Point 24
-  { x: 572.3, y: 184.3, r: -158.4 },  // Point 25
-  { x: 545.9, y: 173.6, r: -157.9 },  // Point 26
-  { x: 518.9, y: 162.6, r: -158.1 },  // Point 27
-  { x: 490.4, y: 151.3, r: -161.5 },  // Point 28
-  { x: 461.2, y: 143.3, r: -176.2 },  // Point 29: Top-left bend
-  { x: 434.2, y: 147.5, r: 153.6 },   // Point 30
-  { x: 412.5, y: 167.4, r: 126.7 },   // Point 31
-  { x: 399.3, y: 194.3, r: 108.8 },   // Point 32
-  { x: 393.7, y: 222.7, r: 98.2 },    // Point 33
-  { x: 391.0, y: 251.5, r: 94.7 },    // Point 34
-  { x: 388.9, y: 280.4, r: 93.3 },    // Point 35: Left descending colon
-  { x: 387.7, y: 309.3, r: 91.4 },    // Point 36
-  { x: 387.6, y: 338.2, r: 89.8 },    // Point 37
-  { x: 387.9, y: 367.2, r: 88.8 },    // Point 38
-  { x: 388.7, y: 396.2, r: 86.7 },    // Point 39
-  { x: 391.2, y: 425.0, r: 81.5 },    // Point 40
-  { x: 397.3, y: 453.4, r: 73.5 },    // Point 41
-  { x: 407.7, y: 480.5, r: 63.7 },    // Point 42
-  { x: 422.9, y: 505.2, r: 53.6 },    // Point 43: Bottom-left curve
-  { x: 442.1, y: 527.0, r: 44.2 },    // Point 44
-  { x: 464.4, y: 545.6, r: 34.3 },    // Point 45
-  { x: 489.7, y: 559.6, r: 23.9 },    // Point 46
-  { x: 517.2, y: 568.9, r: 15.4 },    // Point 47
-  { x: 545.5, y: 575.0, r: 9.8 },     // Point 48
-  { x: 574.2, y: 578.8, r: 5.4 },     // Point 49
-  { x: 603.4, y: 580.5, r: 0.1 },     // Point 50
-  { x: 632.5, y: 578.9, r: -9.2 },    // Point 51
-  { x: 660.1, y: 571.3, r: -21.3 },   // Point 52
-  { x: 685.8, y: 558.1, r: -27.7 },   // Point 53
-  { x: 711.5, y: 544.3, r: -24.5 },   // Point 54
-  { x: 738.8, y: 534.0, r: -16.0 },   // Point 55
-  { x: 767.2, y: 528.3, r: -6.8 },    // Point 56: Red 'X' mark before circular zoom loupe ("third image")
-  { x: 796.1, y: 527.1, r: -0.0 },    // Point 57: Entering third image (hidden)
-  { x: 825.1, y: 528.2, r: 3.0 },     // Point 58
-  { x: 854.0, y: 530.1, r: 5.9 },     // Point 59
-  { x: 882.8, y: 534.2, r: 11.4 },    // Point 60
-  { x: 910.9, y: 541.6, r: 19.1 },    // Point 61
-  { x: 936.7, y: 552.9, r: 28.1 },    // Point 62
-  { x: 961.1, y: 568.4, r: 35.7 },    // Point 63
-  { x: 986.1, y: 588.4, r: 45.8 },    // Point 64
-  { x: 1003.5, y: 611.9, r: 74.3 },   // Point 65: Colon loop behind third image
-  { x: 999.7, y: 636.8, r: 118.4 },   // Point 66
-  { x: 977.8, y: 659.4, r: 141.3 },   // Point 67
-  { x: 951.0, y: 675.7, r: 153.7 },   // Point 68
-  { x: 924.0, y: 686.1, r: 162.0 },   // Point 69
-  { x: 896.8, y: 693.3, r: 165.5 },   // Point 70
-  { x: 869.1, y: 700.3, r: 165.4 },   // Point 71
-  { x: 841.2, y: 707.8, r: 164.4 },   // Point 72
-  { x: 813.2, y: 715.9, r: 163.1 },   // Point 73
-  { x: 785.4, y: 724.8, r: 159.6 },   // Point 74
-  { x: 758.7, y: 736.2, r: 150.1 },   // Point 75
-  { x: 735.2, y: 753.6, r: 133.8 },   // Point 76
-  { x: 718.9, y: 777.7, r: 111.9 },   // Point 77: Emerging into lower vertical tube (unhidden)
-  { x: 714.2, y: 805.8, r: 93.7 },    // Point 78
-  { x: 715.2, y: 835.3, r: 89.0 },    // Point 79
-  { x: 715.2, y: 864.3, r: 90.3 },    // Point 80
-  { x: 714.9, y: 893.1, r: 90.3 },    // Point 81: Vertical descending colon tube
-  { x: 715.0, y: 922.1, r: 89.8 },    // Point 82
-  { x: 715.1, y: 951.1, r: 90.0 },    // Point 83
-  { x: 715.0, y: 980.0, r: 90.2 },    // Point 84: Bottom exit
+  { x: 494.0, y: 0.0, r: 90.0 },     // Top S-curve entrance (joins Section 04 bottom exit)
+  { x: 502.0, y: 40.0, r: 88.0 },
+  { x: 504.0, y: 80.0, r: 94.0 },
+  { x: 496.0, y: 120.0, r: 112.0 },
+  { x: 472.0, y: 160.0, r: 130.0 },
+  { x: 410.0, y: 200.0, r: 142.0 },
+  { x: 345.0, y: 240.0, r: 140.0 },
+  { x: 295.0, y: 280.0, r: 132.0 },
+  { x: 258.0, y: 320.0, r: 122.0 },
+  { x: 222.0, y: 360.0, r: 112.0 },
+  { x: 198.0, y: 400.0, r: 104.0 },
+  { x: 184.0, y: 450.0, r: 96.0 },
+  { x: 176.0, y: 500.0, r: 92.0 },   // Left descending colon centerline
+  { x: 176.0, y: 550.0, r: 90.0 },
+  { x: 168.0, y: 600.0, r: 90.0 },
+  { x: 168.0, y: 650.0, r: 88.0 },
+  { x: 180.0, y: 700.0, r: 78.0 },
+  { x: 198.0, y: 740.0, r: 60.0 },
+  { x: 240.0, y: 775.0, r: 38.0 },   // Bottom-left curve
+  { x: 300.0, y: 800.0, r: 18.0 },
+  { x: 365.0, y: 805.0, r: 2.0 },    // Lower horizontal colon
+  { x: 430.0, y: 795.0, r: -10.0 },
+  { x: 490.0, y: 780.0, r: -16.0 },
+  { x: 550.0, y: 768.0, r: -16.0 },
+  { x: 610.0, y: 758.0, r: -12.0 },  // Approaching circular zoom loupe
+  { x: 665.0, y: 752.0, r: 0.0 },    // Entering circular zoom loupe
+  { x: 720.0, y: 765.0, r: 30.0 },
+  { x: 760.0, y: 800.0, r: 90.0 },
+  { x: 735.0, y: 845.0, r: 140.0 },  // Loop behind loupe
+  { x: 680.0, y: 880.0, r: 160.0 },
+  { x: 615.0, y: 905.0, r: 158.0 },
+  { x: 555.0, y: 930.0, r: 140.0 },
+  { x: 510.0, y: 960.0, r: 112.0 },
+  { x: 492.0, y: 995.0, r: 94.0 },   // Emerging into lower vertical stem
+  { x: 492.0, y: 1040.0, r: 90.0 },
+  { x: 493.0, y: 1090.0, r: 90.0 },
+  { x: 491.0, y: 1140.0, r: 90.0 },  // Bottom exit
 ];
-const COLON_W = 1568;
-const COLON_H = 1120;
+const COLON_W = 1346;
+const COLON_H = 1168;
+const COLON_MOBILE_W = 957;
+const COLON_MOBILE_H = 1644;
 
-// The red 'X' stop place right before the circular zoom loupe ("third image"):
-// At p = 0.4430, the lead bead (id 8) is positioned directly at Point 56 (x ≈ 767, y ≈ 528),
-// with trailing balls naturally dispersed along the lower horizontal and descending colon.
-const STOP_P = 0.4430;
+const COLON_MOBILE_SPLINE_POINTS = [
+  { x: 534, y: -20, r: 90 },
+  { x: 547, y: 45, r: 88 },
+  { x: 557, y: 135, r: 92 },
+  { x: 544, y: 225, r: 105 },
+  { x: 504, y: 315, r: 120 },
+  { x: 440, y: 395, r: 130 },
+  { x: 359, y: 450, r: 135 },
+  { x: 288, y: 495, r: 135 },
+  { x: 252, y: 540, r: 130 },
+  { x: 200, y: 585, r: 125 },
+  { x: 168, y: 630, r: 115 },
+  { x: 140, y: 675, r: 100 },
+  { x: 135, y: 765, r: 90 },
+  { x: 135, y: 855, r: 85 },
+  { x: 139, y: 900, r: 75 },
+  { x: 154, y: 945, r: 50 },
+  { x: 240, y: 995, r: 15 },
+  { x: 360, y: 1015, r: 0 },
+  { x: 464, y: 1015, r: -5 },
+  { x: 620, y: 1005, r: -15 },
+  { x: 745, y: 965, r: -45 },
+  { x: 795, y: 880, r: -85 },
+  { x: 810, y: 780, r: -95 },
+  { x: 775, y: 675, r: -120 },
+  { x: 694, y: 585, r: -155 },
+  { x: 610, y: 645, r: 145 },
+  { x: 530, y: 705, r: 155 },
+  { x: 473, y: 720, r: 155 },
+  { x: 362, y: 765, r: 145 },
+  { x: 314, y: 810, r: 135 },
+  { x: 260, y: 855, r: 115 },
+  { x: 240, y: 945, r: 75 },
+  { x: 310, y: 1035, r: 45 },
+  { x: 454, y: 1125, r: 40 },
+  { x: 510, y: 1215, r: 80 },
+  { x: 487, y: 1260, r: 120 },
+  { x: 368, y: 1350, r: 95 },
+  { x: 375, y: 1410, r: 90 },
+  { x: 379, y: 1485, r: 90 },
+];
+
+function isMobileColonViewport() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  const isBaseMobile = window.matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)').matches;
+  const isLandscapeTablet = window.matchMedia(
+    '(min-width: 700px) and (max-width: 1024px) and (orientation: landscape), (min-width: 700px) and (max-width: 1366px) and (pointer: coarse) and (orientation: landscape)'
+  ).matches;
+  return isBaseMobile && !isLandscapeTablet;
+}
+
+// Stop point before the circular zoom loupe
+const STOP_P = 0.500;
 
 // Complete colon path across the colon, under callout loupe, and down the descending colon
 const COLON_PATH_POINTS = COLON_SPLINE_POINTS;
 
-// Multi-tier green particle system traversing the colon along the red path
-// Organic, randomized ball sizes with generous spacing (breathing room) across staggered multi-line tracks
-// At rest (STOP_P = 0.4430), balls are spaced comfortably across descending and horizontal colon; upper colon & bend are pristine
+// Green particle system traversing centered inside the colon tunnel
 const BEADS = [
-  // Left Descending Colon: Spacious distribution across Left, Center, and Right tracks
-  { id: 0, offset: 0.000, scale: 0.94, opacity: 0.76, lat: 18.0, tier: 'large' },        // Hero large ball on left line
-  { id: 1, offset: 0.024, scale: 0.38, opacity: 0.68, lat: -22.0, tier: 'small' },       // Small companion on right line
-  { id: 2, offset: 0.048, scale: 0.64, opacity: 0.72, lat: -14.0, tier: 'medium' },      // Medium ball on right-center line
-  { id: 3, offset: 0.060, scale: 0.48, opacity: 0.70, lat: 18.0, tier: 'small' },        // Small-medium companion on left line
-  { id: 4, offset: 0.072, scale: 0.82, opacity: 0.74, lat: 2.0, tier: 'large' },         // Distinct large ball on center line
-
-  // Lower Left Curve: Staggered across inner and outer curve lines
-  { id: 5, offset: -0.020, scale: 0.42, opacity: 0.68, lat: 16.0, tier: 'small' },       // Small-medium companion on outer curve track
-  { id: 6, offset: -0.040, scale: 0.56, opacity: 0.72, lat: -16.0, tier: 'medium' },     // Medium ball rounding the inner curve
-  { id: 7, offset: -0.062, scale: 0.68, opacity: 0.72, lat: -14.0, tier: 'medium' },     // Medium-large ball on upper track
-
-  // Bottom Horizontal Colon: Staggered across Upper, Center, and Lower horizontal tracks
-  { id: 8, offset: -0.082, scale: 0.76, opacity: 0.74, lat: 16.0, tier: 'large' },       // Prominent large ball on lower track
-  { id: 9, offset: -0.104, scale: 0.32, opacity: 0.66, lat: 2.0, tier: 'extra-small' },  // Small accent ball on center track
-  { id: 10, offset: -0.124, scale: 0.38, opacity: 0.68, lat: -18.0, tier: 'small' },     // Small companion ball on upper track
-  { id: 11, offset: -0.166, scale: 0.62, opacity: 0.72, lat: 14.0, tier: 'medium' },     // Medium ball on lower track
-  { id: 12, offset: -0.205, scale: 0.44, opacity: 0.70, lat: -14.0, tier: 'small' },     // Small ball before callout loupe
+  { id: 0, offset: 0.000, scale: 0.90, opacity: 0.78, lat: 4.0, tier: 'large' },
+  { id: 1, offset: 0.032, scale: 0.40, opacity: 0.70, lat: -5.0, tier: 'small' },
+  { id: 2, offset: 0.064, scale: 0.64, opacity: 0.74, lat: 3.0, tier: 'medium' },
+  { id: 3, offset: 0.096, scale: 0.48, opacity: 0.72, lat: -4.0, tier: 'small' },
+  { id: 4, offset: 0.128, scale: 0.80, opacity: 0.76, lat: 2.0, tier: 'large' },
+  { id: 5, offset: -0.028, scale: 0.44, opacity: 0.70, lat: -4.0, tier: 'small' },
+  { id: 6, offset: -0.056, scale: 0.58, opacity: 0.74, lat: 5.0, tier: 'medium' },
+  { id: 7, offset: -0.086, scale: 0.68, opacity: 0.74, lat: -3.0, tier: 'medium' },
+  { id: 8, offset: -0.116, scale: 0.76, opacity: 0.76, lat: 4.0, tier: 'large' },
+  { id: 9, offset: -0.148, scale: 0.34, opacity: 0.68, lat: -2.0, tier: 'extra-small' },
+  { id: 10, offset: -0.178, scale: 0.40, opacity: 0.70, lat: 5.0, tier: 'small' },
+  { id: 11, offset: -0.210, scale: 0.62, opacity: 0.74, lat: -4.0, tier: 'medium' },
+  { id: 12, offset: -0.242, scale: 0.44, opacity: 0.72, lat: 3.0, tier: 'small' },
 ];
 
 function getSplinePoint(points, prog) {
@@ -163,21 +156,76 @@ function ColonSection() {
   const kickerRef = useRef(null);
   const gsapCtxRef = useRef(null);
   const animProgressRef = useRef({ p: 0 });
+  const [speechVisible, setSpeechVisible] = useState(false);
+  const [isJumping, setIsJumping] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(isMobileColonViewport);
+  const speechTimerRef = useRef(null);
+  const jumpTimerRef = useRef(null);
+
+  useEffect(() => {
+    const syncViewport = () => setIsMobileView(isMobileColonViewport());
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+    };
+  }, []);
   const floatOffsetsRef = useRef(BEADS.map(() => ({ x: 0, y: 0 })));
   const floatTweensRef = useRef([]);
 
-  const handleMascotClick = useCallback(() => {
+  const handleReplayClick = useCallback(() => {
     const playFn = sectionRef.current?._replayAnim;
     if (playFn) playFn();
     window.dispatchEvent(new CustomEvent('replay-colon-mascot'));
   }, []);
+
+  const handleMascotClick = useCallback(() => {
+    if (speechVisible) {
+      if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
+      setIsJumping(false);
+      requestAnimationFrame(() => {
+        setIsJumping(true);
+      });
+      jumpTimerRef.current = window.setTimeout(() => {
+        setIsJumping(false);
+      }, 620);
+      return;
+    }
+    handleReplayClick();
+  }, [speechVisible, handleReplayClick]);
+
+  const handleContinueClick = useCallback(() => {
+    const section = sectionRef.current;
+    const goToNext = () => {
+      const nextSection = document.querySelector('#approach, section.approach-section');
+      if (nextSection) {
+        nextSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    if (section && typeof section._handleNextAction === 'function') {
+      const handled = section._handleNextAction(goToNext);
+      if (handled) return;
+    }
+    goToNext();
+  }, []);
+
+  const handleStageSelect = useCallback((stageIndex) => {
+    if (stageIndex === 0) {
+      document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+    } else if (stageIndex === 1) {
+      document.querySelector('#transit')?.scrollIntoView({ behavior: 'smooth' });
+    } else if (stageIndex === 2) {
+      handleMascotClick();
+    }
+  }, [handleMascotClick]);
 
   // Dynamic tracking reference for 3D mascot cell discovery synchronization
   const colonTrackingRef = useRef({
     x: 0.75,
     y: 0.55,
     progress: 0,
-    stopP: 0.4430,
+    stopP: 0.480,
     phase: 'unstarted',
     activeCount: 0,
   });
@@ -204,6 +252,10 @@ function ColonSection() {
       const firstCap = beads[0];
       if (!section || !firstCap) return;
 
+      const activeColonW = isMobileView ? COLON_MOBILE_W : COLON_W;
+      const activeColonH = isMobileView ? COLON_MOBILE_H : COLON_H;
+      const activeColonPoints = isMobileView ? COLON_MOBILE_SPLINE_POINTS : COLON_PATH_POINTS;
+
       let cachedLayout = null;
       const updateLayout = () => {
         const colonImg = section.querySelector('.colon-system-art');
@@ -219,8 +271,8 @@ function ColonSection() {
           imgTop: imgRect.top,
           artLeft: artRect.left,
           artTop: artRect.top,
-          scaleX: imgRect.width / COLON_W,
-          scaleY: imgRect.height / COLON_H,
+          scaleX: imgRect.width / activeColonW,
+          scaleY: imgRect.height / activeColonH,
         };
       };
 
@@ -241,9 +293,7 @@ function ColonSection() {
         const clampedProg = Math.min(Math.max(prog, 0), 1);
         animProgressRef.current.p = clampedProg;
 
-        // Map animation progress (0..1) so the entire bead group traverses from
-        // the top-right starting line (Point 0) all the way to the bottom exit (Point 84)
-        const currentProg = -0.20 + clampedProg * 1.55;
+        const currentProg = -0.10 + clampedProg * 1.35;
 
         beadRefs.current.forEach((el, i) => {
           if (!el || !BEADS[i]) return;
@@ -251,14 +301,14 @@ function ColonSection() {
           const { offset, scale, opacity: targetOpacity, lat = 0 } = BEADS[i];
           const beadProg = currentProg - offset;
 
-          // Ensure beads only appear once safely inside the colon lumen (Points 0-3 are outside/cut-edge)
-          if (beadProg < 0.040) {
+          // Ensure beads appear cleanly inside the top S-curve connector
+          if (beadProg < 0.015) {
             el.style.opacity = '0';
             el.style.visibility = 'hidden';
             return;
           }
 
-          // After exiting out the bottom of the descending tube (Point 84 / x ≈ 715, y ≈ 980)
+          // After exiting out the bottom of the descending tube
           if (beadProg > 1.02) {
             el.style.opacity = '0';
             el.style.visibility = 'hidden';
@@ -266,10 +316,10 @@ function ColonSection() {
           }
 
           const clampedBeadProg = Math.max(0, Math.min(1.0, beadProg));
-          const pt = getSplinePoint(COLON_PATH_POINTS, clampedBeadProg);
+          const pt = getSplinePoint(activeColonPoints, clampedBeadProg);
 
-          // Dampen lateral offset near the entry so beads stay centered inside the lumen and never clip outer walls
-          const entryDamp = Math.min(1.0, Math.max(0.0, (beadProg - 0.040) / 0.045));
+          // Dampen lateral offset in the narrow S-curve connector so beads stay dead-center
+          const entryDamp = Math.min(1.0, Math.max(0.0, (beadProg - 0.28) / 0.10));
           const effectiveLat = lat * entryDamp;
 
           // Calculate lateral offset perpendicular to tangent angle r
@@ -284,33 +334,19 @@ function ColonSection() {
 
           let alpha = targetOpacity;
 
-          // 1. Smooth fade in INSIDE the colon tube lumen (beadProg: 0.040 to 0.075)
-          if (beadProg < 0.075) {
-            alpha = Math.max(0, Math.min(targetOpacity, ((beadProg - 0.040) / 0.035) * targetOpacity));
+          // 1. Smooth fade in near the top S-curve entrance
+          if (beadProg < 0.055) {
+            alpha = Math.max(0, Math.min(targetOpacity, ((beadProg - 0.015) / 0.040) * targetOpacity));
           }
-          // 2. Red circle mark place (top-left bend, Points 28 to 33.5): hide balls in this region
-          else if (beadProg >= 0.310 && beadProg <= 0.408) {
-            if (beadProg < 0.325) {
-              // Smooth fade out into the bend
-              const fadeOut = (0.325 - beadProg) / 0.015;
-              alpha = Math.max(0, Math.min(targetOpacity, fadeOut * targetOpacity));
-            } else if (beadProg <= 0.398) {
-              // Completely hidden inside the red circle
-              alpha = 0;
+          // 2. Smoothly hide behind the circular zoom loupe (x >= 635, y between 620 and 965)
+          else if (pt.x >= 635 && pt.y >= 620 && pt.y <= 965) {
+            if (pt.x < 665 && pt.y < 860) {
+              alpha = Math.max(0, Math.min(targetOpacity, ((665 - pt.x) / 30) * targetOpacity));
+            } else if (pt.y > 925) {
+              alpha = Math.max(0, Math.min(targetOpacity, ((pt.y - 925) / 35) * targetOpacity));
             } else {
-              // Smooth fade in out of the bend into descending colon
-              const fadeIn = (beadProg - 0.398) / 0.010;
-              alpha = Math.max(0, Math.min(targetOpacity, fadeIn * targetOpacity));
+              alpha = 0;
             }
-          }
-          // 3. Entering third image (beadProg 0.670 to 0.705): smoothly fade out behind the circular zoom loupe
-          else if (beadProg >= 0.670 && beadProg < 0.705) {
-            const fadeOut = (0.705 - beadProg) / 0.035;
-            alpha = Math.max(0, Math.min(targetOpacity, fadeOut * targetOpacity));
-          }
-          // 3. Completely hidden behind the circular zoom loupe ("third image") between beadProg = 0.705 and 0.895
-          else if (beadProg >= 0.705 && beadProg <= 0.895) {
-            alpha = 0;
           }
           // 4. Emerging from under the third image into the lower vertical tube (Point 77 / beadProg ≈ 0.917): smoothly reappears
           else if (beadProg > 0.895 && beadProg <= 0.925) {
@@ -431,7 +467,7 @@ function ColonSection() {
       }
 
       ctx = gsap.context(() => {
-        // "05 / WHERE IT MATTERS" text glides in smoothly from the left side every time user reaches section
+        // "06 / WHERE IT MATTERS" text glides in smoothly from the left side every time user reaches section
         if (kickerRef.current) {
           const kickerAnim = gsap.fromTo(
             kickerRef.current,
@@ -545,6 +581,13 @@ function ColonSection() {
           updateCapsule(0.0);
 
           colonPhaseRef.current = 'entering';
+          if (speechTimerRef.current) {
+            window.clearTimeout(speechTimerRef.current);
+            speechTimerRef.current = null;
+          }
+          setSpeechVisible(false);
+          setIsJumping(false);
+          colonTrackingRef.current.lookAtVisitor = false;
           queueRemainingTravelOnEntryRef.current = false;
           pendingNextCallbackRef.current = null;
 
@@ -554,12 +597,18 @@ function ColonSection() {
               updateCapsule(animProgressRef.current.p);
             },
             onComplete: () => {
-              colonPhaseRef.current = 'resting';
-              startFloating();
-              if (queueRemainingTravelOnEntryRef.current) {
-                queueRemainingTravelOnEntryRef.current = false;
-                playRemainingTravel(pendingNextCallbackRef.current);
-              }
+              colonPhaseRef.current = 'completed';
+              beadRefs.current.forEach((el) => {
+                if (el) {
+                  el.style.opacity = '0';
+                  el.style.visibility = 'hidden';
+                }
+              });
+              colonTrackingRef.current.lookAtVisitor = true;
+              if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
+              speechTimerRef.current = window.setTimeout(() => {
+                setSpeechVisible(true);
+              }, 420);
             },
           });
 
@@ -567,9 +616,9 @@ function ColonSection() {
             animProgressRef.current,
             { p: 0.0 },
             {
-              p: STOP_P,
-              duration: 2.8,
-              ease: 'power1.out',
+              p: 1.0,
+              duration: 5.4,
+              ease: 'none',
             }
           );
 
@@ -612,30 +661,7 @@ function ColonSection() {
         };
 
         section._replayAnim = playEntryAnimation;
-
-        // Expose scroll interceptor for fullpage navigation controller in App.jsx:
-        // When user scrolls down while resting at the stop place, smoothly triggers
-        // the remaining travel (disappearing behind the third image, emerging into
-        // the lower vertical tube, and exiting at the bottom) before advancing to Section 06.
-        section._handleNextAction = (onComplete) => {
-          if (colonPhaseRef.current === 'resting') {
-            playRemainingTravel(onComplete);
-            return true;
-          }
-          if (colonPhaseRef.current === 'entering') {
-            queueRemainingTravelOnEntryRef.current = true;
-            pendingNextCallbackRef.current = onComplete;
-            if (entryTimelineRef.current) {
-              entryTimelineRef.current.timeScale(2.5);
-            }
-            return true;
-          }
-          if (colonPhaseRef.current === 'traveling_remaining') {
-            pendingNextCallbackRef.current = onComplete;
-            return true;
-          }
-          return false;
-        };
+        section._handleNextAction = null;
 
         // Initial render
         updateCapsule(0);
@@ -669,16 +695,16 @@ function ColonSection() {
           },
           onEnterBack: () => {
             cachedLayout = null;
-            playReverseEntry();
+            playEntryAnimation();
             window.dispatchEvent(new CustomEvent('replay-colon-mascot'));
             setTimeout(() => {
               updateLayout();
-              updateCapsule(STOP_P);
-            }, 100);
+              updateCapsule(animProgressRef.current.p);
+            }, 300);
             setTimeout(() => {
               updateLayout();
-              updateCapsule(STOP_P);
-            }, 400);
+              updateCapsule(animProgressRef.current.p);
+            }, 1350);
           },
           onLeave: () => {
             if (isSectionInView()) return;
@@ -739,22 +765,53 @@ function ColonSection() {
     return () => {
       if (gsapCtxRef.current) gsapCtxRef.current.revert();
     };
-  }, []);
+  }, [isMobileView]);
 
   return (
     <section ref={sectionRef} className="journey-section colon-section" id="colon" aria-labelledby="colon-title">
       <div className="journey-copy colon-copy">
-        <p ref={kickerRef} className="section-kicker">05 / WHERE IT MATTERS</p>
+        <p ref={kickerRef} className="section-kicker">06 / WHERE IT MATTERS</p>
         <h2 id="colon-title">Right where<br />it matters.</h2>
-        <p className="journey-description">Inside your colon, butyrate helps fuel the cells<br />that form your gut lining.</p>
-        <div className="journey-progress" aria-label="Journey complete: colon, step 3 of 3">
-          <div className="journey-progress-heading"><strong>Follow the journey</strong><span>03 / 03</span></div>
-          <div className="journey-progress-bars" aria-hidden="true"><span className="is-complete" /><span className="is-complete" /><span className="is-current" /></div>
-          <div className="journey-stops"><span>Stomach</span><span>Transit</span><span className="is-active">Colon</span></div>
+        <p className="journey-description">Inside your colon, butyrate helps fuel the cells <br />that form your gut lining.</p>
+        <div className={`journey-progress journey-stepper-card${speechVisible ? ' is-popup-visible' : ''}`} aria-label="Journey complete: colon, step 3 of 3">
+          <div className="journey-stepper-track" role="tablist" aria-label="Digestive journey stages">
+            {['Stomach', 'Transit', 'Colon'].map((name, index) => {
+              const isCompleted = index < 2;
+              const isCurrent = index === 2;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  className={`journey-stepper-step${isCurrent ? ' is-active' : ''}${isCompleted ? ' is-complete' : ''}`}
+                  onClick={() => handleStageSelect(index)}
+                >
+                  <span className="journey-stepper-node" aria-hidden="true" />
+                  <span className="journey-stepper-label">{name}</span>
+                </button>
+              );
+            })}
+            <span className="journey-stepper-line journey-stepper-line-1 is-filled" aria-hidden="true" />
+            <span className="journey-stepper-line journey-stepper-line-2 is-filled" aria-hidden="true" />
+          </div>
+          <div className="journey-stepper-actions">
+            <button type="button" className="journey-replay-btn" onClick={handleReplayClick}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Replay</span>
+            </button>
+            <button type="button" className="journey-continue-btn" onClick={handleContinueClick}>
+              <span>See Our Approach</span>
+              <span className="journey-continue-arrow" aria-hidden="true">→</span>
+            </button>
+          </div>
         </div>
       </div>
       <div className="colon-art" aria-hidden="true">
-        <img className="colon-system-art" src={colon} alt="" />
+        <img className="colon-system-art" src={isMobileView ? colonMobile : colon} alt="" />
         {BEADS.map((bead, i) => (
           <img
             key={bead.id}
@@ -765,17 +822,22 @@ function ColonSection() {
           />
         ))}
         <div
-          className="colon-mascot"
+          className={`colon-mascot${isJumping ? ' is-jumping' : ''}`}
           onClick={handleMascotClick}
           style={{ cursor: 'pointer' }}
-          title="Click Tabby to replay animation"
+          title={speechVisible ? 'Click Tabby to jump' : 'Click Tabby to replay animation'}
         >
           <Suspense fallback={null}>
             <ColonMascot3D targetPosRef={colonTrackingRef} />
           </Suspense>
           <div className="colon-mascot-shadow" aria-hidden="true" />
         </div>
-        <div className="colon-speech">This is where butyrate<br />gets interesting!</div>
+        <MascotSpeechBubble
+          visible={speechVisible}
+          text={"This is where butyrate\ngets interesting!"}
+          className="colon-speech"
+          jumping={isJumping}
+        />
       </div>
     </section>
   );

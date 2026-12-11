@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, Suspense, lazy, useCallback, memo } from '
 import digestiveJourney from '../assets/images/digestive-journey.webp';
 import capsule from '../assets/images/green-capsule-remove-shadow.webp';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
+import MascotSpeechBubble from './MascotSpeechBubble.jsx';
 
 const JourneyMascot3D = lazy(() => import('./JourneyMascot3D.jsx'));
 
@@ -85,8 +86,8 @@ const DJ_W = 1122;
 const DJ_H = 1402;
 const DJ_RATIO = DJ_W / DJ_H;
 
-// Progress where capsule arrives in stomach fluid pool: point 30 out of 59
-const STOP_PROG = 30 / (SPLINE_POINTS.length - 1);
+// Progress where capsule arrives in center of stomach fluid pool: point 28 out of 59
+const STOP_PROG = 28 / (SPLINE_POINTS.length - 1);
 
 function getSplinePoint(prog) {
   const clamped = Math.min(Math.max(prog, 0), 1);
@@ -105,8 +106,8 @@ function getSplinePoint(prog) {
   };
 }
 
-// Path for particles from stomach fluid (pt 30) down through lower outlet to exit (pt 59)
-const S03_PATH = SPLINE_POINTS.slice(30);
+// Path for particles from stomach fluid (pt 28) down through lower outlet to exit (pt 59)
+const S03_PATH = SPLINE_POINTS.slice(28);
 const S03_LENS = [];
 let S03_TOTAL_DIST = 0;
 for (let i = 0; i < S03_PATH.length - 1; i++) {
@@ -173,15 +174,31 @@ function getCapsuleDimensions() {
 function getParticleBaseSize() {
   if (typeof window === 'undefined') return 48;
   const w = window.innerWidth;
-  if (w <= 380) return 24;
-  if (w <= 620) return 30;
-  if (w <= 900) return 38;
+  if (w <= 380) return 38;
+  if (w <= 620) return 44;
+  if (w <= 900) return 46;
   return 48;
 }
 
 function JourneySection() {
   const [activeStop, setActiveStop] = useState(0);
+  const [speechVisible, setSpeechVisible] = useState(false);
+  const [isJumping, setIsJumping] = useState(false);
+  const speechTimerRef = useRef(null);
+  const jumpTimerRef = useRef(null);
   const sectionRef = useRef(null);
+
+  const handleMascotClick = useCallback(() => {
+    if (!speechVisible) return;
+    if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
+    setIsJumping(false);
+    requestAnimationFrame(() => {
+      setIsJumping(true);
+    });
+    jumpTimerRef.current = window.setTimeout(() => {
+      setIsJumping(false);
+    }, 620);
+  }, [speechVisible]);
 
   const handleStopClick = useCallback((index) => {
     setActiveStop(index);
@@ -192,6 +209,31 @@ function JourneySection() {
     } else if (index >= 1 && journeyPhaseRef.current === 'resting' && playRemainingTravelRef.current) {
       playRemainingTravelRef.current();
     }
+  }, []);
+
+  const handleReplayClick = useCallback(() => {
+    setActiveStop(0);
+    if (playEntryAnimationRef.current) {
+      playEntryAnimationRef.current();
+    }
+  }, []);
+
+  const handleContinueClick = useCallback(() => {
+    const section = sectionRef.current;
+    const goToNext = () => {
+      const nextSection = document.querySelector('#transit');
+      if (nextSection) {
+        nextSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    if (section && typeof section._handleNextAction === 'function') {
+      const handled = section._handleNextAction(goToNext);
+      if (handled) {
+        setActiveStop((prev) => Math.min(prev + 1, stops.length - 1));
+        return;
+      }
+    }
+    goToNext();
   }, []);
   const capsuleWrapRef = useRef(null);
   const capLeftRef = useRef(null);
@@ -247,18 +289,23 @@ function JourneySection() {
         const artRect = art.getBoundingClientRect();
         if (imgRect.width === 0 || imgRect.height === 0) return;
 
-        const containerRatio = imgRect.width / imgRect.height;
+        const layoutW = stomachImg.clientWidth || imgRect.width;
+        const layoutH = stomachImg.clientHeight || imgRect.height;
+        const scaleFactorX = imgRect.width / layoutW;
+        const scaleFactorY = imgRect.height / layoutH;
+        const containerRatio = layoutW / layoutH;
         let renderedW, renderedH, imgLeft, imgTop;
         if (containerRatio > DJ_RATIO) {
-          renderedH = imgRect.height;
-          renderedW = renderedH * DJ_RATIO;
+          renderedH = layoutH * scaleFactorY;
+          renderedW = layoutH * DJ_RATIO * scaleFactorX;
           imgLeft = imgRect.right - renderedW;
           imgTop = imgRect.top;
         } else {
-          renderedW = imgRect.width;
-          renderedH = renderedW / DJ_RATIO;
+          renderedW = layoutW * scaleFactorX;
+          const naturalH = layoutW / DJ_RATIO;
+          renderedH = naturalH * scaleFactorY;
           imgLeft = imgRect.left;
-          imgTop = imgRect.top;
+          imgTop = imgRect.top + Math.max(0, (layoutH - naturalH) / 2) * scaleFactorY;
         }
 
         cachedLayout = {
@@ -555,6 +602,11 @@ function JourneySection() {
           onComplete: () => {
             journeyPhaseRef.current = 'completed';
             capsuleScreenPosRef.current.phase = 'completed';
+            capsuleScreenPosRef.current.lookAtVisitor = true;
+            if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
+            speechTimerRef.current = window.setTimeout(() => {
+              setSpeechVisible(true);
+            }, 420);
             if (pendingNextCallbackRef.current) {
               const cb = pendingNextCallbackRef.current;
               pendingNextCallbackRef.current = null;
@@ -654,10 +706,8 @@ function JourneySection() {
           0.45
         );
 
-        // 4. Update progress indicator when beads emerge and travel
-        tl.add(() => {
-          setActiveStop(1);
-        }, 0.35);
+        // 4. Keep Stomach active (line 1 partial 3/4) while beads travel in Section 4
+        // Transit dot only fills once the user advances to Section 5.
 
         // 5. Multiple green spherical particles (10 particles) emerge from capsule center, spread, gather and travel with increased speed
         PARTICLES_S03.forEach((p, i) => {
@@ -745,6 +795,13 @@ function JourneySection() {
           floatingTweenRef.current = null;
         }
 
+        if (speechTimerRef.current) {
+          window.clearTimeout(speechTimerRef.current);
+          speechTimerRef.current = null;
+        }
+        setSpeechVisible(false);
+        setIsJumping(false);
+        capsuleScreenPosRef.current.lookAtVisitor = false;
         resetInitialState();
         setActiveStop(0);
 
@@ -762,6 +819,7 @@ function JourneySection() {
 
         journeyPhaseRef.current = 'entering';
         capsuleScreenPosRef.current.phase = 'entering';
+        capsuleScreenPosRef.current.runId = (capsuleScreenPosRef.current.runId || 0) + 1;
         queueRemainingTravelOnEntryRef.current = false;
         pendingNextCallbackRef.current = null;
 
@@ -771,12 +829,7 @@ function JourneySection() {
           onComplete: () => {
             journeyPhaseRef.current = 'resting';
             capsuleScreenPosRef.current.phase = 'resting';
-            startStomachFloating();
-            if (queueRemainingTravelOnEntryRef.current) {
-              const cb = pendingNextCallbackRef.current;
-              queueRemainingTravelOnEntryRef.current = false;
-              playRemainingTravel(cb);
-            }
+            playRemainingTravel();
           },
         });
 
@@ -790,12 +843,12 @@ function JourneySection() {
           tl.set(st, { dist: 0, opacity: 0, scale: 0, rot: 0, spreadX: 0, spreadY: 0 }, 0);
         });
 
-        // 1. Green capsule glides smoothly down esophagus tube into stomach fluid pool with snappy responsive speed
+        // 1. Green capsule glides smoothly down esophagus tube into stomach fluid pool
         tl.to(
           capsuleProgRef.current,
           {
             prog: STOP_PROG,
-            duration: 1.35,
+            duration: 1.30,
             ease: 'power1.out',
           },
           0.05
@@ -808,10 +861,10 @@ function JourneySection() {
             r: 4.5,
             y: -4,
             x: -2,
-            duration: 0.4,
+            duration: 0.25,
             ease: 'sine.inOut',
           },
-          1.25
+          1.15
         );
 
         entryTimelineRef.current = tl;
@@ -819,32 +872,11 @@ function JourneySection() {
       };
       playEntryAnimationRef.current = playEntryAnimation;
 
-      // Expose scroll interceptor for fullpage navigation controller in App.jsx
-      section._handleNextAction = (onComplete) => {
-        if (journeyPhaseRef.current === 'resting') {
-          playRemainingTravel(onComplete);
-          return true; // Intercepted: complete remaining travel before moving to next section
-        }
-        if (journeyPhaseRef.current === 'traveling_remaining') {
-          if (onComplete) {
-            pendingNextCallbackRef.current = onComplete;
-          }
-          return true; // Still animating: don't skip ahead
-        }
-        if (journeyPhaseRef.current === 'entering') {
-          pendingNextCallbackRef.current = onComplete;
-          if (entryTimelineRef.current) {
-            entryTimelineRef.current.timeScale(2.2);
-          }
-          queueRemainingTravelOnEntryRef.current = true;
-          return true;
-        }
-        // If already completed, allow normal navigation to next section
-        return false;
-      };
+      // Allow direct scroll/navigation to next section without intercepting
+      section._handleNextAction = null;
 
       ctx = gsap.context(() => {
-        // "03 / THE JOURNEY BEGINS" text animation
+        // "04 / THE JOURNEY BEGINS" text animation
         if (kickerRef.current) {
           const kickerAnim = gsap.fromTo(
             kickerRef.current,
@@ -877,7 +909,7 @@ function JourneySection() {
         // When entering Section 03, capsule arrives in stomach fluid pool and floats live
         ScrollTrigger.create({
           trigger: section,
-          start: 'top 65%',
+          start: () => (window.matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)').matches ? 'top 25%' : 'top 65%'),
           end: 'bottom 20%',
           onEnter: () => {
             if (journeyPhaseRef.current === 'resting' && floatingTweenRef.current) {
@@ -933,6 +965,8 @@ function JourneySection() {
 
     initAnim();
     return () => {
+      if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
+      if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
       if (gsapCtxRef.current) gsapCtxRef.current.revert();
     };
   }, []);
@@ -943,29 +977,49 @@ function JourneySection() {
         <img className="shared-digestive-image" src={digestiveJourney} alt="" />
       </div>
       <div className="journey-copy">
-        <p ref={kickerRef} className="section-kicker">03 / THE JOURNEY BEGINS</p>
+        <p ref={kickerRef} className="section-kicker">04 / THE JOURNEY BEGINS</p>
         <h2 id="journey-title">And so, the<br />journey begins.</h2>
-        <p className="journey-description">Follow Biome Balance as it travels through your<br />digestive system.</p>
-        <div className="journey-progress" aria-label="Follow the journey">
-          <div className="journey-progress-heading">
-            <strong>Follow the journey</strong>
-            <span>0{activeStop + 1} / 03</span>
+        <p className="journey-description">Follow Biome Balance as it travels through your <br />digestive system.</p>
+        <div className={`journey-progress journey-stepper-card${speechVisible ? ' is-popup-visible' : ''}`} aria-label="Follow the journey">
+          <div className="journey-stepper-track" role="tablist" aria-label="Digestive journey stages">
+            {stops.map((stop, index) => {
+              const isCompleted = index < activeStop;
+              const isCurrent = index === activeStop;
+              return (
+                <button
+                  key={stop.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  className={`journey-stepper-step${isCurrent ? ' is-active' : ''}${isCompleted ? ' is-complete' : ''}`}
+                  onClick={() => handleStopClick(index)}
+                >
+                  <span className="journey-stepper-node" aria-hidden="true" />
+                  <span className="journey-stepper-label">{stop.name}</span>
+                </button>
+              );
+            })}
+            <span
+              className={`journey-stepper-line journey-stepper-line-1${activeStop === 0 ? ' is-partial' : activeStop >= 1 ? ' is-filled' : ''}`}
+              aria-hidden="true"
+            />
+            <span
+              className={`journey-stepper-line journey-stepper-line-2${activeStop === 1 ? ' is-partial' : activeStop >= 2 ? ' is-filled' : ''}`}
+              aria-hidden="true"
+            />
           </div>
-          <div className="journey-progress-bars" aria-hidden="true">
-            {stops.map((stop, index) => <span key={stop.name} className={index <= activeStop ? 'is-active' : ''} />)}
-          </div>
-          <div className="journey-stops">
-            {stops.map((stop, index) => (
-              <button
-                key={stop.name}
-                type="button"
-                className={index === activeStop ? 'is-active' : ''}
-                aria-pressed={index === activeStop}
-                onClick={() => handleStopClick(index)}
-              >
-                {stop.name}
-              </button>
-            ))}
+          <div className="journey-stepper-actions">
+            <button type="button" className="journey-replay-btn" onClick={handleReplayClick}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Replay</span>
+            </button>
+            <button type="button" className="journey-continue-btn" onClick={handleContinueClick}>
+              <span>Follow Transit</span>
+              <span className="journey-continue-arrow" aria-hidden="true">→</span>
+            </button>
           </div>
         </div>
       </div>
@@ -1034,7 +1088,7 @@ function JourneySection() {
 
         {/* 10 Glowing Green Particles */}
         {PARTICLES_S03.map((p, i) => {
-          const baseSize = typeof window !== 'undefined' && window.innerWidth <= 620 ? (window.innerWidth <= 380 ? 24 : 30) : (typeof window !== 'undefined' && window.innerWidth <= 900 ? 38 : 48);
+          const baseSize = getParticleBaseSize();
           const partSize = Math.round(baseSize * p.scale);
           return (
             <div
@@ -1058,13 +1112,17 @@ function JourneySection() {
           );
         })}
 
-        <div className="journey-mascot">
+        <div
+          className={`journey-mascot${isJumping ? ' is-jumping' : ''}`}
+          onClick={handleMascotClick}
+          style={{ cursor: speechVisible ? 'pointer' : 'default' }}
+        >
           <Suspense fallback={null}>
             <JourneyMascot3D targetPosRef={capsuleScreenPosRef} />
           </Suspense>
           <div className="journey-mascot-shadow" aria-hidden="true" />
         </div>
-        <div key={activeStop} className="journey-speech speech-pop">{stops[activeStop].message}</div>
+        <MascotSpeechBubble visible={speechVisible} text={stops[activeStop].message} className="journey-speech" jumping={isJumping} />
       </div>
     </section>
   );

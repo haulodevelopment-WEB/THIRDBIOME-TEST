@@ -2,6 +2,7 @@ import { useEffect, useRef, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadTransitMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
+import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
 
 // Action sequence states matching user specification:
@@ -35,7 +36,7 @@ const REST_ARM_R_QUAT = new THREE.Quaternion(0.8693197, -0.2560808, -0.4054994, 
 const REST_FOREARM_L_QUAT = new THREE.Quaternion(-0.021485, 0.0071108, 0.017792, 0.9995728);
 const REST_FOREARM_R_QUAT = new THREE.Quaternion(-0.021485, -0.0071108, -0.017792, 0.9995728);
 
-function TransitMascot3D({ targetPosRef }) {
+function TransitMascot3D({ targetPosRef, faceFront = false }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -132,7 +133,7 @@ function TransitMascot3D({ targetPosRef }) {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 1.0;
       renderer.domElement.setAttribute('aria-label', 'Transit Tabby 3D mascot');
       renderer.domElement.style.cursor = 'pointer';
       container.appendChild(renderer.domElement);
@@ -159,9 +160,11 @@ function TransitMascot3D({ targetPosRef }) {
     keyLight.position.set(-3, 5, 4);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf0eaff, 0.8);
+    const fillLight = new THREE.DirectionalLight(0xf0eaff, 0.75);
     fillLight.position.set(4, 2, 2);
     scene.add(fillLight);
+
+    const mascotColors = createMascotTextureLoader();
 
     function updateCameraFraming() {
       if (!container || !camera || !renderer) return;
@@ -172,7 +175,7 @@ function TransitMascot3D({ targetPosRef }) {
 
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.91;
+      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.78;
 
       const H_half = viewDistance * Math.tan(vfov / 2);
       const yOffset = Math.max(0, H_half - modelSize.y * 0.5 - 0.15);
@@ -217,27 +220,12 @@ function TransitMascot3D({ targetPosRef }) {
             if (!child.isMesh) return;
             child.frustumCulled = false;
 
-            if (child.material) {
-              const materials = Array.isArray(child.material) ? child.material : [child.material];
-              for (const mat of materials) {
-                if (
-                  mat.name.startsWith('Milky_Pink_Outer_Coating') ||
-                  mat.name.includes('Outer_Coating') ||
-                  child.name.includes('Pink_Resin') ||
-                  child.name.includes('Outer_Shell')
-                ) {
-                  mat.depthWrite = false;
-                  mat.side = THREE.FrontSide;
-                  child.renderOrder = 1;
-                }
-                mat.needsUpdate = true;
-              }
-            }
-
             if (child.morphTargetDictionary && child.morphTargetInfluences) {
               morphMeshes.push(child);
             }
           });
+
+          mascotColors.applyToModel(mascotModel);
 
           // Animation setup: Strip conflicting morphTarget / weights tracks so procedural facial expressions have 100% clean control
           mixer = new THREE.AnimationMixer(mascotModel);
@@ -337,7 +325,6 @@ function TransitMascot3D({ targetPosRef }) {
         phaseTimer = 0;
       }
     };
-    container.addEventListener('click', handleClick);
 
     // 7. Handle Resizing
     const handleResize = () => {
@@ -396,6 +383,7 @@ function TransitMascot3D({ targetPosRef }) {
 
     // 9. Coordinated Render Loop:
     // SITTING CROSS-LEGGED -> WATCH GREEN PARTICLES -> UNCROSS LEGS -> STAND UP -> POINT TOWARDS PARTICLES -> CURIOUS EXPLORATION -> HAPPY LITTLE JUMP -> FINAL STANDING POSE
+    let visitorLookBlend = faceFront ? 1 : 0;
     const animate = () => {
       if (!isRunning || isDisposed) return;
       animationFrameId = requestAnimationFrame(animate);
@@ -665,6 +653,16 @@ function TransitMascot3D({ targetPosRef }) {
         mixer.update(delta);
       }
 
+      const targetVisitorLook = (faceFront || particleInfo?.lookAtVisitor) ? 1 : 0;
+      visitorLookBlend += (targetVisitorLook - visitorLookBlend) * Math.min(1, delta * 4.5);
+      if (visitorLookBlend > 0.001) {
+        targetEyeRight = THREE.MathUtils.lerp(targetEyeRight, 0.50 + mouse.x * 0.08, visitorLookBlend);
+        targetEyeUp = THREE.MathUtils.lerp(targetEyeUp, 0.30 - mouse.y * 0.10, visitorLookBlend);
+        targetEyesWide = THREE.MathUtils.lerp(targetEyesWide, 0.50, visitorLookBlend);
+        targetBrowsRaised = THREE.MathUtils.lerp(targetBrowsRaised, 0.46, visitorLookBlend);
+        targetSmile = THREE.MathUtils.lerp(targetSmile, 0.78, visitorLookBlend);
+      }
+
       // Smooth interactive mouse parallax
       mouse.x += (mouse.targetX - mouse.x) * 0.08;
       mouse.y += (mouse.targetY - mouse.y) * 0.08;
@@ -691,7 +689,9 @@ function TransitMascot3D({ targetPosRef }) {
         const standingTurn = (1.0 - sitBlend) * 0.04;
         const baseYaw = 0.02 + standingTurn;
         const leanYaw = exploreBlend * 0.08;
-        mascotPivot.rotation.y = baseYaw + leanYaw + mouse.x * 0.18;
+        const watchYaw = baseYaw + leanYaw;
+        const visitorYaw = -0.75;
+        mascotPivot.rotation.y = THREE.MathUtils.lerp(watchYaw, visitorYaw, visitorLookBlend) + mouse.x * 0.18;
         mascotPivot.rotation.x = mouse.y * 0.10;
 
         // Dynamic ground contact shadow response during sitting, jumping, and landing
@@ -859,9 +859,11 @@ function TransitMascot3D({ targetPosRef }) {
 
       // 6. Head Bone: Turns and tilts in real-time tracking green balls as they travel down
       if (headBone && baseQuats[headBone.name]) {
-        const headYaw = ballHeadYaw + (exploreBlend > 0 ? 0.08 : 0) + mouse.x * 0.12;
-        const headPitch = ballHeadPitch + (exploreBlend > 0 ? -0.06 : 0) + mouse.y * 0.08;
-        const headRoll = (exploreBlend > 0 ? -0.04 * exploreBlend : 0);
+        const watchHeadYaw = ballHeadYaw + (exploreBlend > 0 ? 0.08 : 0) + mouse.x * 0.12;
+        const watchHeadPitch = ballHeadPitch + (exploreBlend > 0 ? -0.06 : 0) + mouse.y * 0.08;
+        const headYaw = THREE.MathUtils.lerp(watchHeadYaw, -0.06 + mouse.x * 0.12, visitorLookBlend);
+        const headPitch = THREE.MathUtils.lerp(watchHeadPitch, -0.04 + mouse.y * 0.08, visitorLookBlend);
+        const headRoll = (exploreBlend > 0 ? -0.04 * exploreBlend : 0) * (1 - visitorLookBlend);
 
         eTemp.set(headPitch, headYaw, headRoll);
         qTempA.setFromEuler(eTemp);
@@ -933,7 +935,6 @@ function TransitMascot3D({ targetPosRef }) {
       isDisposed = true;
       stopLoop();
       window.removeEventListener('mousemove', handleMouseMove);
-      container.removeEventListener('click', handleClick);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
 
@@ -950,8 +951,9 @@ function TransitMascot3D({ targetPosRef }) {
       }
 
       if (envTexture) envTexture.dispose();
+      mascotColors.dispose();
     };
-  }, [targetPosRef]);
+  }, [targetPosRef, faceFront]);
 
   return (
     <div

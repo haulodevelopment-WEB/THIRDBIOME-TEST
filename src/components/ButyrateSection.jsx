@@ -140,8 +140,12 @@ function ButyrateSection() {
       <div className="butyrate-intro">
         <div className="butyrate-copy">
           <p ref={kickerRef} className="section-kicker">02 / MEET BUTYRATE</p>
-          <h2 id="butyrate-title">A small molecule<br />with a big role.</h2>
+          <h2 id="butyrate-title">A small molecule.<br />A big role.</h2>
           <p className="section-description">Made naturally by your gut microbes when they break down dietary fibre, butyrate helps keep your colon healthy.</p>
+          <a href="#science" className="butyrate-science-link">
+            <span>Explore the science</span>
+            <span className="butyrate-science-arrow" aria-hidden="true">↗</span>
+          </a>
         </div>
         <div className="butyrate-visual" aria-hidden="true">
           <img className="section-molecule" src={molecule} alt="" />
@@ -150,7 +154,12 @@ function ButyrateSection() {
       </div>
       <div className="feature-grid">
         {features.map((feature) => (
-          <article className="feature-card" key={feature.title}>
+          <a
+            href="#science"
+            className={`feature-card feature-card-${feature.id}`}
+            key={feature.title}
+            aria-label={`${feature.title}: ${feature.description} Explore the science`}
+          >
             <div className={`feature-art feature-art-${feature.id}`}>
               <img
                 className={`feature-img feature-img-${feature.id}`}
@@ -160,7 +169,10 @@ function ButyrateSection() {
             </div>
             <h3>{feature.title}</h3>
             <p>{feature.description}</p>
-          </article>
+            <span className="feature-arrow-btn" aria-hidden="true">
+              →
+            </span>
+          </a>
         ))}
       </div>
     </section>

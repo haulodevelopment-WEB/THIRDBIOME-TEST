@@ -2,10 +2,8 @@ import { useEffect, useRef, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadColonMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
+import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
-
-const VEST_TEXTURE_PATH = '/mascot-model/vest_recolored_v3.jpg';
-const SHOE_TEXTURE_PATH = '/mascot-model/shoe_recolored_v3.jpg';
 
 // Action sequence states for Section 05:
 // CONFIDENT WALK → ENERGETIC WALKING JUMP → CUSHIONED LANDING → CELL DISCOVERY → POINT AT CELLS → MICROSCOPIC INSPECTION → ENERGY DISCOVERY → PROUD THUMBS-UP → FINAL RELAXED IDLE
@@ -175,7 +173,7 @@ function createMirroredWalkClip(introClip) {
   return new THREE.AnimationClip('Colon_Scientist_Walk', WALK_END_TIME, mirroredTracks);
 }
 
-function ColonMascot3D({ targetPosRef }) {
+function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
   const containerRef = useRef(null);
 
   useEffect(() => {
@@ -246,7 +244,7 @@ function ColonMascot3D({ targetPosRef }) {
     };
 
     // Sequence state machine
-    let currentPhase = PHASES.WALK_IN;
+    let currentPhase = staticFacingLeft ? PHASES.FINAL_RELAXED_IDLE : PHASES.WALK_IN;
     let phaseTimer = 0;
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -272,7 +270,7 @@ function ColonMascot3D({ targetPosRef }) {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 1.0;
       renderer.domElement.setAttribute('aria-label', 'Colon Scientist Tabby 3D mascot');
       renderer.domElement.style.cursor = 'pointer';
       container.appendChild(renderer.domElement);
@@ -299,19 +297,12 @@ function ColonMascot3D({ targetPosRef }) {
     keyLight.position.set(-3, 5, 4);
     scene.add(keyLight);
 
-    const fillLight = new THREE.DirectionalLight(0xf0eaff, 0.8);
+    const fillLight = new THREE.DirectionalLight(0xf0eaff, 0.75);
     fillLight.position.set(4, 2, 2);
     scene.add(fillLight);
 
     // 5. Load GLB Model & Texture Maps
-    const textureLoader = new THREE.TextureLoader();
-    const vestTexture = textureLoader.load(VEST_TEXTURE_PATH);
-    vestTexture.colorSpace = THREE.SRGBColorSpace;
-    vestTexture.flipY = false;
-
-    const shoeTexture = textureLoader.load(SHOE_TEXTURE_PATH);
-    shoeTexture.colorSpace = THREE.SRGBColorSpace;
-    shoeTexture.flipY = false;
+    const mascotColors = createMascotTextureLoader();
 
     function updateCameraFraming() {
       if (!container || !camera || !renderer) return;
@@ -324,7 +315,7 @@ function ColonMascot3D({ targetPosRef }) {
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
       // Framing ensures the entire character, full sneakers, soles, and ground clearance are 100% visible with zero clipping
       const isMobile = w <= 620;
-      const framingFactor = isMobile ? 1.02 : 1.12;
+      const framingFactor = isMobile ? 0.80 : 0.68;
       const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * framingFactor;
 
       const H_half = viewDistance * Math.tan(vfov / 2);
@@ -370,27 +361,12 @@ function ColonMascot3D({ targetPosRef }) {
             if (!child.isMesh) return;
             child.frustumCulled = false;
 
-            if (child.material) {
-              const materials = Array.isArray(child.material) ? child.material : [child.material];
-              for (const mat of materials) {
-                if (
-                  mat.name.startsWith('Milky_Pink_Outer_Coating') ||
-                  mat.name.includes('Outer_Coating') ||
-                  child.name.includes('Pink_Resin') ||
-                  child.name.includes('Outer_Shell')
-                ) {
-                  mat.depthWrite = false;
-                  mat.side = THREE.FrontSide;
-                  child.renderOrder = 1;
-                }
-                mat.needsUpdate = true;
-              }
-            }
-
             if (child.morphTargetDictionary && child.morphTargetInfluences) {
               morphMeshes.push(child);
             }
           });
+
+          mascotColors.applyToModel(mascotModel);
 
           // Animation setup: Hero_Intro / In Transit walk clip + Idle breathing clip
           mixer = new THREE.AnimationMixer(mascotModel);
@@ -399,7 +375,7 @@ function ColonMascot3D({ targetPosRef }) {
           const walkClip = createMirroredWalkClip(rawIntroClip);
 
           walkAction = walkClip ? mixer.clipAction(walkClip) : null;
-          if (walkAction) {
+          if (walkAction && !staticFacingLeft) {
             walkAction.setLoop(THREE.LoopOnce, 1);
             walkAction.clampWhenFinished = true;
             if (!prefersReducedMotion) walkAction.play();
@@ -418,7 +394,7 @@ function ColonMascot3D({ targetPosRef }) {
           const bounds = new THREE.Box3();
           const temporary = new THREE.Box3();
 
-          if (walkAction) {
+          if (walkAction && !staticFacingLeft) {
             const duration = walkClip.duration || 1.4;
             for (let sample = 0; sample <= 6; sample++) {
               mixer.setTime((duration * sample) / 6);
@@ -440,6 +416,13 @@ function ColonMascot3D({ targetPosRef }) {
 
             mixer.setTime(0);
           } else {
+            if (staticFacingLeft && idleAction) {
+              if (walkAction) walkAction.stop();
+              idleAction.reset();
+              idleAction.play();
+              mixer.setTime(0);
+              mascotModel.updateMatrixWorld(true);
+            }
             bounds.setFromObject(mascotModel);
           }
 
@@ -476,12 +459,19 @@ function ColonMascot3D({ targetPosRef }) {
 
           notifyModelRendered('colon');
 
-          // If container is already in viewport upon model load, immediately start walking jump entrance
+          // If container is already in viewport upon model load, immediately start walking jump entrance (unless static)
           const rect = container.getBoundingClientRect();
-          if (rect.bottom > 0 && rect.top < window.innerHeight) {
+          if (staticFacingLeft) {
+            currentPhase = PHASES.FINAL_RELAXED_IDLE;
+            phaseTimer = 0;
+            if (idleAction) {
+              idleAction.reset();
+              idleAction.play();
+            }
+          } else if (rect.bottom > 0 && rect.top < window.innerHeight) {
             currentPhase = PHASES.WALK_IN;
             phaseTimer = 0;
-            if (walkAction) {
+            if (walkAction && !staticFacingLeft) {
               walkAction.reset();
               walkAction.play();
             }
@@ -506,6 +496,12 @@ function ColonMascot3D({ targetPosRef }) {
 
     // Click or event to replay the complete walking jump & scientist sequence
     const replayMascot = () => {
+      if (staticFacingLeft) {
+        currentPhase = PHASES.FINAL_RELAXED_IDLE;
+        phaseTimer = 0;
+        startLoop();
+        return;
+      }
       if (!prefersReducedMotion) {
         currentPhase = PHASES.WALK_IN;
         phaseTimer = 0;
@@ -517,7 +513,6 @@ function ColonMascot3D({ targetPosRef }) {
         startLoop();
       }
     };
-    container.addEventListener('click', replayMascot);
     window.addEventListener('replay-colon-mascot', replayMascot);
 
     // 7. Handle Resizing
@@ -556,7 +551,7 @@ function ColonMascot3D({ targetPosRef }) {
             currentPhase = PHASES.WALK_IN;
             phaseTimer = 0;
             if (idleAction) idleAction.stop();
-            if (walkAction) {
+            if (walkAction && !staticFacingLeft) {
               walkAction.reset();
               walkAction.play();
             }
@@ -581,6 +576,7 @@ function ColonMascot3D({ targetPosRef }) {
 
     // 9. Coordinated Scientist Animation Render Loop:
     // CONFIDENT WALK → CELL DISCOVERY → POINT AT CELLS → MICROSCOPIC INSPECTION → ENERGY DISCOVERY → HAPPY THUMBS-UP → FINAL POSE
+    let visitorLookBlend = 0;
     const animate = () => {
       if (!isRunning || isDisposed) return;
       animationFrameId = requestAnimationFrame(animate);
@@ -678,8 +674,8 @@ function ColonMascot3D({ targetPosRef }) {
             jumpLand = Math.max(0, -bounce * 16.0);
             forwardProgress = 0.95 + p * 0.05;
 
-            targetEyeRight = 0.94;
-            targetEyeUp = 0.80;
+            targetEyeRight = staticFacingLeft ? 0.14 : 0.94;
+            targetEyeUp = staticFacingLeft ? 0.52 : 0.80;
             targetEyesWide = 0.50 * (1.0 - p);
             targetBrowsRaised = 0.50 * (1.0 - p * 0.5);
             targetSmile = 0.75 - 0.25 * p;
@@ -812,8 +808,8 @@ function ColonMascot3D({ targetPosRef }) {
             thumbsUpBlend = 0;
             bounceBlend = 0;
 
-            targetEyeRight = 0.94;
-            targetEyeUp = 0.80;
+            targetEyeRight = staticFacingLeft ? 0.14 : 0.94;
+            targetEyeUp = staticFacingLeft ? 0.52 : 0.80;
             targetEyesWide = 0.22;
             targetBrowsRaised = 0.25;
             targetSmile = 0.40;
@@ -835,6 +831,16 @@ function ColonMascot3D({ targetPosRef }) {
       // Smooth interactive mouse parallax
       mouse.x += (mouse.targetX - mouse.x) * 0.08;
       mouse.y += (mouse.targetY - mouse.y) * 0.08;
+
+      const targetVisitorLook = !staticFacingLeft && targetPosRef?.current?.lookAtVisitor ? 1 : 0;
+      visitorLookBlend += (targetVisitorLook - visitorLookBlend) * Math.min(1, delta * 4.5);
+      if (visitorLookBlend > 0.001) {
+        targetEyeRight = THREE.MathUtils.lerp(targetEyeRight, 0.50 + mouse.x * 0.08, visitorLookBlend);
+        targetEyeUp = THREE.MathUtils.lerp(targetEyeUp, 0.34 - mouse.y * 0.10, visitorLookBlend);
+        targetEyesWide = THREE.MathUtils.lerp(targetEyesWide, 0.50, visitorLookBlend);
+        targetBrowsRaised = THREE.MathUtils.lerp(targetBrowsRaised, 0.46, visitorLookBlend);
+        targetSmile = THREE.MathUtils.lerp(targetSmile, 0.78, visitorLookBlend);
+      }
 
       // Pivot position and orientation: walking in followed by energetic walking jump & joyful bounce in Action 07
       if (mascotPivot) {
@@ -862,15 +868,19 @@ function ColonMascot3D({ targetPosRef }) {
 
         mascotPivot.position.set(pivotX, pivotY, pivotZ);
 
-        // Group orientation facing naturally towards the colon and magnified cells on the right
-        let bodyTurnYaw = 0.50;
+        // Group orientation facing naturally towards the colon on the right (or 10 o'clock left in Section 07)
+        let bodyTurnYaw = staticFacingLeft ? -1.95 : 0.50;
         if (currentPhase === PHASES.WALK_IN) {
           bodyTurnYaw = 0.15 + walkStepBlend * 0.10;
         } else if (currentPhase === PHASES.WALKING_JUMP || currentPhase === PHASES.LAND_SETTLE) {
           bodyTurnYaw = 0.25 + forwardProgress * 0.25;
         }
         const inspectYaw = inspectBlend * 0.08;
-        mascotPivot.rotation.y = bodyTurnYaw + inspectYaw + mouse.x * 0.22;
+        const watchBodyYaw = bodyTurnYaw + inspectYaw;
+        const finalBodyYaw = staticFacingLeft
+          ? watchBodyYaw
+          : THREE.MathUtils.lerp(watchBodyYaw, -0.72, visitorLookBlend);
+        mascotPivot.rotation.y = finalBodyYaw + mouse.x * 0.22;
         mascotPivot.rotation.x = mouse.y * 0.10;
       }
 
@@ -933,6 +943,12 @@ function ColonMascot3D({ targetPosRef }) {
 
         if (thumbsUpBlend > 0) {
           headPitch -= thumbsUpBlend * 0.06; // Proud chin up
+        }
+
+        if (visitorLookBlend > 0.001) {
+          headYaw = THREE.MathUtils.lerp(headYaw, -0.06 + mouse.x * 0.16, visitorLookBlend);
+          headPitch = THREE.MathUtils.lerp(headPitch, -0.04 + mouse.y * 0.10, visitorLookBlend);
+          headRoll = THREE.MathUtils.lerp(headRoll, 0, visitorLookBlend);
         }
 
         eTemp.set(headPitch, headYaw, headRoll);
@@ -1140,7 +1156,6 @@ function ColonMascot3D({ targetPosRef }) {
       isDisposed = true;
       stopLoop();
       window.removeEventListener('mousemove', handleMouseMove);
-      container.removeEventListener('click', replayMascot);
       window.removeEventListener('replay-colon-mascot', replayMascot);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
@@ -1158,10 +1173,9 @@ function ColonMascot3D({ targetPosRef }) {
       }
 
       if (envTexture) envTexture.dispose();
-      vestTexture.dispose();
-      shoeTexture.dispose();
+      mascotColors.dispose();
     };
-  }, [targetPosRef]);
+  }, [targetPosRef, staticFacingLeft]);
 
   return (
     <div

@@ -1,6 +1,7 @@
-import { useState, useEffect, useRef, useMemo, useCallback, memo } from 'react';
+import { useState, useEffect, useRef, useMemo, useCallback, Suspense, lazy, memo } from 'react';
 import molecule from '../assets/images/7th-Section-Molecule.webp';
-import mascot from '../assets/images/mascot-left-man.webp';
+
+const ColonMascot3D = lazy(() => import('./ColonMascot3D.jsx'));
 
 const findings = [
   {
@@ -40,6 +41,25 @@ function ScienceSection() {
   const numberRef = useRef(null);
   const kickerRef = useRef(null);
   const artRef = useRef(null);
+  const [isJumping, setIsJumping] = useState(false);
+  const jumpTimerRef = useRef(null);
+
+  const handleMascotClick = useCallback(() => {
+    if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
+    setIsJumping(false);
+    requestAnimationFrame(() => {
+      setIsJumping(true);
+    });
+    jumpTimerRef.current = window.setTimeout(() => {
+      setIsJumping(false);
+    }, 620);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     let ctx;
@@ -67,7 +87,7 @@ function ScienceSection() {
       }
 
       ctx = gsap.context(() => {
-        // "07 / THE SCIENCE, MADE SIMPLE" text glides in smoothly from the left side every time user reaches section
+        // "09 / THE SCIENCE, MADE SIMPLE" text glides in smoothly from the left side every time user reaches section
         if (kicker) {
           const kickerAnim = gsap.fromTo(
             kicker,
@@ -128,20 +148,28 @@ function ScienceSection() {
     <section className="science-section" id="science" aria-labelledby="science-title" ref={sectionRef}>
       <div className="science-top">
         <div className="science-copy">
-          <p ref={kickerRef} className="section-kicker">07 / THE SCIENCE, MADE SIMPLE</p>
-          <h2 id="science-title">The numbers.<br />Without the noise.</h2>
-          <p className="science-intro">We believe good science should be easy to understand. Here’s what the research has explored.</p>
+          <p ref={kickerRef} className="section-kicker">09 / THE SCIENCE, MADE SIMPLE</p>
+          <h2 id="science-title">The science.<br />Made clearer.</h2>
+          <p className="science-intro">Understand what researchers measured, how they studied it, and where the evidence has limits.</p>
           <div className="study-card">
-            <span className="study-eyebrow">REPORTED STUDY FINDING</span>
-            <div className="study-result">
-              <strong className="study-number" aria-label="+74%">+<span ref={numberRef} className="study-number-value">0</span>%</strong>
-              <span className="study-divider" />
-              <span className="study-copy"><strong>Stool butyrate</strong><small>Reported change from baseline in the GTB arm over 45 days.</small></span>
+            <span className="study-eyebrow">UNDERSTANDING THE EVIDENCE</span>
+            <div className="study-context-head">
+              <h3>A finding needs context.</h3>
+              <p>Understand what was measured, how it was studied, and what the findings can—and cannot—tell us.</p>
             </div>
-            <div className="study-meta">
-              <span><LineIcon><rect x="5" y="4" width="14" height="17" rx="2" /><path d="M9 4V2h6v2M8 9h8M8 13h8M8 17h5" /></LineIcon>CTRI-registered trial</span>
-              <span><LineIcon><rect x="3" y="5" width="18" height="16" rx="2" /><path d="M16 3v4M8 3v4M3 10h18" /></LineIcon>45 days</span>
-              <span><LineIcon><path d="m12 3 9 5v8l-9 5-9-5V8z" /><path d="m3 8 9 5 9-5M12 13v8" /></LineIcon>No placebo arm</span>
+            <div className="study-meta study-meta--pillars">
+              <div className="study-pillar">
+                <strong>The measure</strong>
+                <small>What was tracked?</small>
+              </div>
+              <div className="study-pillar">
+                <strong>The method</strong>
+                <small>How was it studied?</small>
+              </div>
+              <div className="study-pillar">
+                <strong>The limits</strong>
+                <small>What remains uncertain?</small>
+              </div>
             </div>
           </div>
         </div>
@@ -161,9 +189,18 @@ function ScienceSection() {
               />
             </div>
           </div>
-          <span className="mascot-ground-shadow science-mascot-shadow" aria-hidden="true" />
-          <img className="science-mascot" src={mascot} alt="" />
-          <div className="science-speech">Let’s look a<br />little closer.</div>
+          <span className={`mascot-ground-shadow science-mascot-shadow${isJumping ? ' is-jumping' : ''}`} aria-hidden="true" />
+          <div
+            className={`science-mascot science-mascot-3d${isJumping ? ' is-jumping' : ''}`}
+            onClick={handleMascotClick}
+            style={{ cursor: 'pointer' }}
+            title="Click Tabby to jump"
+          >
+            <Suspense fallback={null}>
+              <ColonMascot3D staticFacingLeft />
+            </Suspense>
+          </div>
+          <div className={`science-speech${isJumping ? ' is-jumping' : ''}`}>Let’s look a<br />little closer.</div>
         </div>
       </div>
       <div className="science-explorer">

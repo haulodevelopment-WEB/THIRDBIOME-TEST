@@ -92,15 +92,9 @@ function Header() {
             >
               Science
             </SoapBubbleButton>
-            <SoapBubbleButton
-              as="a"
-              href="#shop"
-              className="nav-shop header-nav-shop-bubble"
-              tint="#50643d"
-              opacity={0.95}
-            >
+            <a className="nav-shop" href="#shop">
               Shop
-            </SoapBubbleButton>
+            </a>
           </nav>
         </SoapBubbleMaterial>
 
@@ -128,25 +122,66 @@ function Header() {
         <div className="mobile-nav-backdrop" onClick={closeMenu} />
         <nav className="mobile-nav-content" aria-label="Mobile navigation">
           <a href="#home" className="mobile-nav-link" onClick={closeMenu}>
-            <span className="mobile-nav-num">01</span>
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M3 10.5 12 3l9 7.5" />
+                <path d="M5 9.5V20a1 1 0 0 0 1 1h4v-6h4v6h4a1 1 0 0 0 1-1V9.5" />
+              </svg>
+            </span>
             <span className="mobile-nav-title">Home</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
           <a href="#product" className="mobile-nav-link" onClick={closeMenu}>
-            <span className="mobile-nav-num">02</span>
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+                <path d="m8.5 8.5 7 7" />
+              </svg>
+            </span>
             <span className="mobile-nav-title">Product</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
           <a href="#how-it-works" className="mobile-nav-link" onClick={closeMenu}>
-            <span className="mobile-nav-num">03</span>
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="6" cy="6" r="2.5" />
+                <circle cx="18" cy="12" r="2.5" />
+                <circle cx="7" cy="18" r="2.5" />
+                <path d="M8.3 7.2 15.7 10.8" />
+                <path d="M15.7 13.2 9.2 16.8" />
+              </svg>
+            </span>
             <span className="mobile-nav-title">How It Works</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
-          <a href="#science" className="mobile-nav-link" onClick={closeMenu}>
-            <span className="mobile-nav-num">07</span>
+          <a href="#science" className="mobile-nav-link mobile-nav-link--purple" onClick={closeMenu}>
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 3h6" />
+                <path d="M10 3v5.5L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 8.5V3" />
+                <path d="M7.5 15h9" />
+              </svg>
+            </span>
             <span className="mobile-nav-title">Science</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a href="#shop" className="mobile-nav-link mobile-nav-link--purple" onClick={closeMenu}>
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="9" cy="20" r="1.5" />
+                <circle cx="17" cy="20" r="1.5" />
+                <path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.4-1.1L21 7H6.2" />
+              </svg>
+            </span>
+            <span className="mobile-nav-title">Cart</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
           <div className="mobile-nav-divider" />
           <a href="#shop" className="mobile-nav-cta" onClick={closeMenu}>
-            <span>Explore Biome Balance</span>
-            <strong>Shop Now &rarr;</strong>
+            <div className="mobile-nav-cta-text">
+              <span>Explore Biome Balance</span>
+              <strong>Shop Now &rarr;</strong>
+            </div>
           </a>
         </nav>
       </div>

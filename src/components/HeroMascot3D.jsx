@@ -188,22 +188,26 @@ const PHASES = {
 // Durations for each phase in seconds (tuned for a brisk, lively, engaging action speed)
 const DURATIONS = {
   [PHASES.INITIAL_IDLE]: 0.25,
-  [PHASES.WALK]: 1.45,
+  [PHASES.WALK]: 1.85,
   [PHASES.STOP]: 0.35,
   [PHASES.LOOK]: 0.50,
   [PHASES.REACTION]: 0.65,
   [PHASES.REACH]: 0.72,
-  [PHASES.TOUCH]: 0.30,
-  [PHASES.CAPSULE_GLOW]: 0.50,
-  [PHASES.CROUCH]: 0.26,
+  [PHASES.TOUCH]: 0.08,
+  [PHASES.CAPSULE_GLOW]: 0,
+  [PHASES.CROUCH]: 0.16,
   [PHASES.JUMP]: 0.60,
   [PHASES.LAND]: 0.35,
 };
 
-function HeroMascot3D({ onCapsuleTouch }) {
+function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
   const containerRef = useRef(null);
   const onCapsuleTouchRef = useRef(onCapsuleTouch);
   onCapsuleTouchRef.current = onCapsuleTouch;
+  const onWalkCompleteRef = useRef(onWalkComplete);
+  onWalkCompleteRef.current = onWalkComplete;
+  const onReplayStartRef = useRef(onReplayStart);
+  onReplayStartRef.current = onReplayStart;
 
   useEffect(() => {
     const container = containerRef.current;
@@ -244,8 +248,8 @@ function HeroMascot3D({ onCapsuleTouch }) {
     let baseChestRotY = 0;
 
     // Harmonized body orientation towards capsule
-    let bodyTurnAngle = 0;
-    let targetBodyTurn = 0;
+    let bodyTurnAngle = 0.45;
+    let targetBodyTurn = 0.45;
 
     // Live Natural Blinking State
     const blinkState = {
@@ -548,6 +552,22 @@ function HeroMascot3D({ onCapsuleTouch }) {
         });
     }
 
+    const getWalkForwardPx = () => {
+      const heroW = container.parentElement?.clientWidth || window.innerWidth;
+      return heroW <= 480 ? Math.min(heroW * 0.05, 24) : Math.min(heroW * 0.065, 96);
+    };
+
+    const setSpeechJumpOffset = (worldDeltaY) => {
+      const parent = container.parentElement;
+      if (!parent) return;
+      if (!worldDeltaY) {
+        parent.style.setProperty('--hero-speech-jump-y', '0px');
+        return;
+      }
+      const pxPerUnit = modelRadius > 0 ? (container.clientHeight * 0.5) / (modelRadius * 0.95) : 130;
+      parent.style.setProperty('--hero-speech-jump-y', `${(worldDeltaY * pxPerUnit).toFixed(2)}px`);
+    };
+
     // Sequence trigger: Walk → Stop → Look → Reaction → Reach → Touch → Capsule Blink → Jump → Land → Idle
     const startEntranceSequence = () => {
       if (hasStartedSequence || isDisposed) return;
@@ -555,9 +575,10 @@ function HeroMascot3D({ onCapsuleTouch }) {
       isWaitingForLoader = false;
       currentPhase = PHASES.INITIAL_IDLE;
       phaseTimer = 0;
-      bodyTurnAngle = 0;
-      targetBodyTurn = 0;
+      bodyTurnAngle = 0.45;
+      targetBodyTurn = 0.45;
       hasTriggeredContactTouch = false;
+      container.style.transform = 'translateX(0px)';
       if (mascotPivot && modelCenter) {
         mascotPivot.position.copy(modelCenter);
       }
@@ -589,16 +610,19 @@ function HeroMascot3D({ onCapsuleTouch }) {
     };
     window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
-    // 7. Click to Replay Complete Interaction Sequence
+    // 7. Click to Replay Complete Interaction Sequence from scratch
     const handleClick = () => {
       if (!prefersReducedMotion && mixer && mascotPivot && modelCenter) {
         hasStartedSequence = true;
         isWaitingForLoader = false;
         currentPhase = PHASES.INITIAL_IDLE;
         phaseTimer = 0;
-        bodyTurnAngle = 0;
-        targetBodyTurn = 0;
+        bodyTurnAngle = 0.45;
+        targetBodyTurn = 0.45;
         hasTriggeredContactTouch = false;
+        onReplayStartRef.current?.();
+        setSpeechJumpOffset(0);
+        container.style.transform = 'translateX(0px)';
         mascotPivot.position.copy(modelCenter);
         if (idleAction) {
           idleAction.stop();
@@ -696,6 +720,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
             if (mascotPivot && modelCenter) {
               mascotPivot.position.copy(modelCenter);
             }
+            targetBodyTurn = 0.45;
             targetEyeRight = 0.90;
             targetEyeUp = 0.01;
             targetSmile = 0.25;
@@ -718,7 +743,11 @@ function HeroMascot3D({ onCapsuleTouch }) {
             if (mascotPivot && modelCenter) {
               mascotPivot.position.copy(modelCenter);
             }
+            const easedWalk = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+            container.style.transform = `translateX(${(getWalkForwardPx() * easedWalk).toFixed(2)}px)`;
 
+            // Walk angled at 4 o'clock toward the capsule, transitioning smoothly to 3 o'clock at arrival
+            targetBodyTurn = 0.45 + 0.15 * Math.max(0, (p - 0.65) / 0.35);
             // Eyes notice the capsule on the right down on the ground
             targetEyeRight = 0.75 + 0.17 * p;
             targetEyeUp = 0.01;
@@ -729,6 +758,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
             if (phaseTimer >= dur || (walkAction && walkAction.time >= 1.70)) {
               currentPhase = PHASES.STOP;
               phaseTimer = 0;
+              container.style.transform = `translateX(${getWalkForwardPx().toFixed(2)}px)`;
               if (walkAction) {
                 walkAction.time = 1.70;
                 walkAction.paused = true;
@@ -745,7 +775,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
               mascotPivot.position.copy(modelCenter);
             }
 
-            targetBodyTurn = 0.08 * p;
+            targetBodyTurn = 0.60 + 0.25 * p;
             targetEyeRight = 0.92;
             targetEyeUp = 0.01;
             targetSmile = 0.38;
@@ -767,10 +797,10 @@ function HeroMascot3D({ onCapsuleTouch }) {
               mascotPivot.position.copy(modelCenter);
             }
 
-            targetBodyTurn = 0.08 + 0.24 * p;
+            targetBodyTurn = 0.85;
             targetLookCapsuleBlend = p;
-            targetEyeRight = 0.92;
-            targetEyeUp = 0.01;
+            targetEyeRight = 0.96 + 0.04 * p;
+            targetEyeUp = 0.0;
             targetSmile = 0.48;
             targetBrows = 0.50 * p;
             targetEyesWide = 0.50 * p;
@@ -790,14 +820,14 @@ function HeroMascot3D({ onCapsuleTouch }) {
               mascotPivot.position.copy(modelCenter);
             }
 
-            targetBodyTurn = 0.32;
+            targetBodyTurn = 0.85;
             targetLookCapsuleBlend = 1.0;
             targetEyesWide = 0.88 * p;
             targetBrows = 0.88 * p;
             targetEarFollow = 0.52 * p;
             targetSmile = 0.48 + 0.42 * p; // Impressed open smile / wonder
-            targetEyeRight = 0.94;
-            targetEyeUp = 0.01;
+            targetEyeRight = 1.0;
+            targetEyeUp = 0.0;
 
             if (phaseTimer >= dur) {
               currentPhase = PHASES.REACH;
@@ -814,7 +844,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
               mascotPivot.position.copy(modelCenter);
             }
 
-            targetBodyTurn = 0.32;
+            targetBodyTurn = 0.85;
             targetLookCapsuleBlend = 1.0;
             targetReachBlend = p;
             targetEyesWide = 0.85;
@@ -838,7 +868,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
               mascotPivot.position.copy(modelCenter);
             }
 
-            targetBodyTurn = 0.32;
+            targetBodyTurn = 0.85;
             targetLookCapsuleBlend = 1.0;
             targetReachBlend = 1.0;
             targetEyesWide = 0.92;
@@ -856,7 +886,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
             }
 
             if (phaseTimer >= dur) {
-              currentPhase = PHASES.CAPSULE_GLOW;
+              currentPhase = PHASES.CROUCH;
               phaseTimer = 0;
             }
             break;
@@ -869,7 +899,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
               mascotPivot.position.copy(modelCenter);
             }
 
-            targetBodyTurn = 0.32;
+            targetBodyTurn = 0.85;
             targetLookCapsuleBlend = 1.0;
             targetReachBlend = 1.0;
             targetEyesWide = 0.92;
@@ -891,15 +921,17 @@ function HeroMascot3D({ onCapsuleTouch }) {
             const dur = DURATIONS[PHASES.CROUCH];
             const p = Math.min(phaseTimer / dur, 1.0);
 
-            targetBodyTurn = 0.32;
+            targetBodyTurn = THREE.MathUtils.lerp(0.85, 0.25, p);
             targetReachBlend = 1.0 - p;
-            targetLookCapsuleBlend = 1.0 - p * 0.7;
+            targetLookCapsuleBlend = 1.0 - p;
             targetCrouchBlend = Math.sin(p * Math.PI);
 
             if (mascotPivot && modelCenter) {
+              const crouchOffset = -targetCrouchBlend * 0.055;
               mascotPivot.position.x = modelCenter.x;
-              mascotPivot.position.y = modelCenter.y - targetCrouchBlend * 0.055;
+              mascotPivot.position.y = modelCenter.y + crouchOffset;
               mascotPivot.position.z = modelCenter.z;
+              setSpeechJumpOffset(crouchOffset);
             }
 
             targetEyesWide = 0.85;
@@ -920,23 +952,25 @@ function HeroMascot3D({ onCapsuleTouch }) {
             const dur = DURATIONS[PHASES.JUMP];
             const p = Math.min(phaseTimer / dur, 1.0);
 
-            targetBodyTurn = 0.32;
+            targetBodyTurn = THREE.MathUtils.lerp(0.25, -0.62, Math.min(p * 1.4, 1.0));
             targetReachBlend = 0;
-            targetLookCapsuleBlend = 0.2;
+            targetLookCapsuleBlend = 0;
             targetJumpBlend = Math.sin(p * Math.PI);
 
             if (mascotPivot && modelCenter) {
+              const jumpOffset = targetJumpBlend * 0.32;
               mascotPivot.position.x = modelCenter.x;
-              mascotPivot.position.y = modelCenter.y + targetJumpBlend * 0.32;
+              mascotPivot.position.y = modelCenter.y + jumpOffset;
               mascotPivot.position.z = modelCenter.z;
+              setSpeechJumpOffset(jumpOffset);
             }
 
             targetEyesWide = 0.88;
             targetBrows = 0.88;
             targetSmile = 0.98;
             targetEarFollow = targetJumpBlend * 0.60;
-            targetEyeRight = 0.88;
-            targetEyeUp = 0.01;
+            targetEyeRight = 0.50;
+            targetEyeUp = 0.48;
 
             if (phaseTimer >= dur) {
               currentPhase = PHASES.LAND;
@@ -950,7 +984,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
             const dur = DURATIONS[PHASES.LAND];
             const p = Math.min(phaseTimer / dur, 1.0);
 
-            targetBodyTurn = 0.32;
+            targetBodyTurn = THREE.MathUtils.lerp(0.25, -0.62, Math.min(p * 1.4, 1.0));
             targetReachBlend = 0;
             targetLookCapsuleBlend = 0;
             const bounce = -0.05 * Math.exp(-4.5 * p) * Math.sin(p * Math.PI * 1.5);
@@ -959,6 +993,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
               mascotPivot.position.x = modelCenter.x;
               mascotPivot.position.y = modelCenter.y + bounce;
               mascotPivot.position.z = modelCenter.z;
+              setSpeechJumpOffset(bounce);
             }
 
             targetEyesWide = 0.35 * (1.0 - p);
@@ -967,6 +1002,7 @@ function HeroMascot3D({ onCapsuleTouch }) {
             if (phaseTimer >= dur) {
               currentPhase = PHASES.IDLE;
               phaseTimer = 0;
+              onWalkCompleteRef.current?.();
             }
             break;
           }
@@ -974,16 +1010,22 @@ function HeroMascot3D({ onCapsuleTouch }) {
           // PHASE 11: Continuous Normal Standing Idle
           case PHASES.IDLE:
           default: {
-            targetBodyTurn = 0.32;
+            targetBodyTurn = -0.62;
             targetReachBlend = 0;
             targetLookCapsuleBlend = 0;
             targetJumpBlend = 0;
             targetCrouchBlend = 0;
+            targetEyeRight = 0.50 + mouse.x * 0.08;
+            targetEyeUp = 0.48 - mouse.y * 0.10;
+            targetSmile = 0.58;
+            targetEyesWide = 0.36;
+            targetBrows = 0.34;
 
             if (mascotPivot && modelCenter) {
               mascotPivot.position.x = modelCenter.x;
               mascotPivot.position.z = modelCenter.z;
             }
+            setSpeechJumpOffset(0);
 
             if (idleAction && !idleAction.isRunning()) {
               idleAction.reset();
@@ -999,6 +1041,8 @@ function HeroMascot3D({ onCapsuleTouch }) {
           }
         }
       } else if (prefersReducedMotion && mixer && idleAction) {
+        container.style.transform = `translateX(${getWalkForwardPx().toFixed(2)}px)`;
+        onWalkCompleteRef.current?.();
         if (!idleAction.isRunning()) {
           idleAction.reset();
           idleAction.play();
@@ -1041,13 +1085,18 @@ function HeroMascot3D({ onCapsuleTouch }) {
         if (targetLookCapsuleBlend > 0) {
           headBone.rotation.y = THREE.MathUtils.lerp(
             baseHeadRotY,
-            baseHeadRotY + 0.18,
+            baseHeadRotY + 0.08,
+            targetLookCapsuleBlend
+          );
+          headBone.rotation.x = THREE.MathUtils.lerp(
+            baseHeadRotX,
+            baseHeadRotX + 0.26,
             targetLookCapsuleBlend
           );
           headBone.rotation.z = baseHeadRotZ - 0.10 * targetLookCapsuleBlend;
         } else if (currentPhase === PHASES.IDLE || prefersReducedMotion) {
-          headBone.rotation.y = baseHeadRotY + mouse.x * 0.22;
-          headBone.rotation.x = baseHeadRotX + mouse.y * 0.14;
+          headBone.rotation.y = baseHeadRotY + mouse.x * 0.16;
+          headBone.rotation.x = baseHeadRotX + mouse.y * 0.10;
           headBone.rotation.z = baseHeadRotZ;
         }
       }
@@ -1056,7 +1105,12 @@ function HeroMascot3D({ onCapsuleTouch }) {
         if (targetLookCapsuleBlend > 0) {
           chestBone.rotation.y = THREE.MathUtils.lerp(
             baseChestRotY,
-            baseChestRotY + 0.12,
+            baseChestRotY + 0.14,
+            targetLookCapsuleBlend
+          );
+          chestBone.rotation.x = THREE.MathUtils.lerp(
+            baseChestRotX,
+            baseChestRotX + 0.10,
             targetLookCapsuleBlend
           );
         } else if (targetCrouchBlend > 0) {
@@ -1141,8 +1195,8 @@ function HeroMascot3D({ onCapsuleTouch }) {
 
       // Eye & Expression Calculations during Idle (eyeball pupils pointed down towards green capsule)
       if (currentPhase === PHASES.IDLE || prefersReducedMotion) {
-        targetEyeRight = THREE.MathUtils.clamp(0.94 + mouse.x * 0.05, 0.88, 1.0);
-        targetEyeUp = THREE.MathUtils.clamp(0.01 - mouse.y * 0.03, 0.0, 0.05);
+        targetEyeRight = THREE.MathUtils.clamp(0.98 + mouse.x * 0.02, 0.92, 1.0);
+        targetEyeUp = THREE.MathUtils.clamp(0.0 - mouse.y * 0.02, 0.0, 0.04);
         targetBrows = THREE.MathUtils.clamp(Math.max(0, -mouse.y * 0.5), 0.0, 0.4);
         targetSmile = 0.22 + 0.08 * Math.sin(elapsedTime * 2.0); // Natural resting smile
         targetEyesWide = THREE.MathUtils.clamp(Math.abs(mouse.x) * 0.4, 0.0, 0.25);

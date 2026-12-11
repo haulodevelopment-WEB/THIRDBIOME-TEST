@@ -3,11 +3,22 @@ import LoadingScreen from './components/LoadingScreen.jsx';
 import Header from './components/Header.jsx';
 import Hero from './components/Hero.jsx';
 import ButyrateSection from './components/ButyrateSection.jsx';
+import WhyNowSection from './components/WhyNowSection.jsx';
 import JourneySection from './components/JourneySection.jsx';
 import TransitSection from './components/TransitSection.jsx';
 import ColonSection from './components/ColonSection.jsx';
+import BiologicalSystemsSection from './components/BiologicalSystemsSection.jsx';
 import ApproachSection from './components/ApproachSection.jsx';
 import ScienceSection from './components/ScienceSection.jsx';
+import T3BClubSection from './components/T3BClubSection.jsx';
+import ResearchInsightsSection from './components/ResearchInsightsSection.jsx';
+import CustomerStoriesSection from './components/CustomerStoriesSection.jsx';
+import CommunitySection from './components/CommunitySection.jsx';
+import FaqSection from './components/FaqSection.jsx';
+import GutQuizSection from './components/GutQuizSection.jsx';
+import ClosingSection from './components/ClosingSection.jsx';
+import Footer from './components/Footer.jsx';
+import TabbyChatWidget from './components/TabbyChatWidget.jsx';
 
 export default function App() {
   const isAnimatingRef = useRef(false);
@@ -23,11 +34,18 @@ export default function App() {
       const { ScrollTrigger } = await import('gsap/ScrollTrigger.js');
       gsap.registerPlugin(ScrollToPlugin, ScrollTrigger);
 
-      // Collect all 7 sections in strict document sequence
+      let lastAnyWheelTime = 0;
+      let prevAbsDeltaY = 0;
+      let wheelAccum = 0;
+      let lastAccumTime = 0;
+      let inertiaTailActive = false;
+      let lastScrollDir = 0;
+
+      // Collect all homepage sections in strict document sequence
       const getSections = () =>
         Array.from(
           document.querySelectorAll(
-            'section.hero, section.butyrate-section, #how-it-works, #transit, #colon, section.approach-section, section.science-section'
+            'section.hero, section.butyrate-section, #why-now, #how-it-works, #transit, #colon, #biological-systems, section.approach-section, section.science-section, #research-insights, section.customer-stories-section, #community, #t3b-club, section.faq-section, #gut-quiz, .closing-footer-screen'
           )
         );
 
@@ -85,7 +103,7 @@ export default function App() {
 
         animateSectionEntrance(targetEl);
 
-        const duration = customDuration !== undefined ? customDuration : (index >= 2 && index <= 4 ? 1.25 : 1.05);
+        const duration = customDuration !== undefined ? customDuration : (['how-it-works', 'transit', 'colon'].includes(targetEl.id) ? 1.25 : 1.05);
 
         const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
         const secTop = targetEl.getBoundingClientRect().top + currentScrollY;
@@ -93,9 +111,11 @@ export default function App() {
         const vh = window.innerHeight;
 
         let targetY = secTop;
-        if (alignBottom && secHeight > vh + 25) {
+        if (alignBottom && secHeight > vh + 120) {
           targetY = secTop + secHeight - vh;
         }
+        const maxScrollY = Math.max(0, document.documentElement.scrollHeight - vh);
+        targetY = Math.min(targetY, maxScrollY);
 
         if (typeof targetEl._setScrollStep === 'function') {
           targetEl._setScrollStep(alignBottom ? 'bottom' : 'top');
@@ -111,10 +131,9 @@ export default function App() {
           overwrite: 'auto',
           onComplete: () => {
             ScrollTrigger.refresh();
-            // Debounce cooldown (150ms) to swallow trackpad inertial events
             setTimeout(() => {
               isAnimatingRef.current = false;
-            }, 120);
+            }, 100);
           },
         });
       };
@@ -158,9 +177,9 @@ export default function App() {
         }
 
         const info = getSectionScrollInfo();
-        if (info && info.secHeight > info.vh + 25) {
+        if (info && info.secHeight > info.vh + 120) {
           const scrollRemaining = info.secBottom - (info.currentScrollY + info.vh);
-          if (scrollRemaining > 25) {
+          if (scrollRemaining > 120) {
             // Unread content remains below in this section: scroll down to reveal it
             const scrollStep = scrollDelta ? Math.max(scrollDelta, info.vh * 0.6) : info.vh * 0.7;
             const targetY = Math.min(info.secBottom - info.vh, info.currentScrollY + scrollStep);
@@ -174,7 +193,7 @@ export default function App() {
                 ScrollTrigger.refresh();
                 setTimeout(() => {
                   isAnimatingRef.current = false;
-                }, 120);
+                }, 100);
               },
             });
             return;
@@ -206,9 +225,9 @@ export default function App() {
         }
 
         const info = getSectionScrollInfo();
-        if (info && info.secHeight > info.vh + 25) {
+        if (info && info.secHeight > info.vh + 120) {
           const scrollFromTop = info.currentScrollY - info.secTop;
-          if (scrollFromTop > 25) {
+          if (scrollFromTop > 120) {
             // Content remains above in this section: scroll up
             const scrollStep = scrollDelta ? Math.max(scrollDelta, info.vh * 0.6) : info.vh * 0.7;
             const targetY = Math.max(info.secTop, info.currentScrollY - scrollStep);
@@ -222,7 +241,7 @@ export default function App() {
                 ScrollTrigger.refresh();
                 setTimeout(() => {
                   isAnimatingRef.current = false;
-                }, 120);
+                }, 100);
               },
             });
             return;
@@ -233,19 +252,80 @@ export default function App() {
         }
       };
 
+      const FREE_SCROLL_START_INDEX = 6; // Section 7 (#biological-systems) through Footer use free native scroll
+
+      const getFreeScrollTop = () => {
+        sections = getSections();
+        const freeStartEl = sections[FREE_SCROLL_START_INDEX];
+        if (!freeStartEl) return Infinity;
+        const scrollY = window.pageYOffset || document.documentElement.scrollTop;
+        return freeStartEl.getBoundingClientRect().top + scrollY;
+      };
+
       // Mouse Wheel and Trackpad Handler
-      let lastWheelTime = 0;
       const handleWheel = (e) => {
+        if (e.target.closest('.mobile-nav-drawer, .tabby-chat-widget, .community-modal')) return;
+        if (e.target.closest('.community-track') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+        const delta = e.deltaY;
+        const absDelta = Math.abs(delta);
+        if (absDelta === 0) return;
+
+        const dir = delta > 0 ? 1 : -1;
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const freeStartTop = getFreeScrollTop();
+
+        // Allow native speed/long scrolling from Section 7 (#biological-systems) through Footer
+        if (!isAnimatingRef.current && currentScrollY >= freeStartTop - 2) {
+          if (dir > 0 || currentScrollY > freeStartTop + 12) {
+            inertiaTailActive = false;
+            wheelAccum = 0;
+            return;
+          }
+        }
+
         e.preventDefault();
         const now = Date.now();
-        if (isAnimatingRef.current) return;
-        if (now - lastWheelTime < 240) return;
+        const timeSinceAny = now - lastAnyWheelTime;
 
-        // Threshold to ignore micro-jitters
-        if (Math.abs(e.deltaY) < 16) return;
-        lastWheelTime = now;
+        if (isAnimatingRef.current) {
+          lastAnyWheelTime = now;
+          prevAbsDeltaY = absDelta;
+          inertiaTailActive = true;
+          wheelAccum = 0;
+          return;
+        }
 
-        if (e.deltaY > 0) {
+        // Clear inertia tail once there is a real pause between gestures or direction reverses
+        if (timeSinceAny >= 80 || dir !== lastScrollDir) {
+          inertiaTailActive = false;
+        }
+
+        // Ignore leftover decaying inertia from the previous animated swipe unless a new swipe starts
+        if (inertiaTailActive) {
+          const isNewSwipe = absDelta >= 18 && absDelta > prevAbsDeltaY * 1.4;
+          lastAnyWheelTime = now;
+          prevAbsDeltaY = absDelta;
+          if (!isNewSwipe) return;
+          inertiaTailActive = false;
+        }
+
+        lastAnyWheelTime = now;
+        prevAbsDeltaY = absDelta;
+
+        // Accumulate gentle ramp-up ticks from a fresh swipe so the first scroll always triggers
+        if (now - lastAccumTime > 120 || (wheelAccum !== 0 && Math.sign(wheelAccum) !== dir)) {
+          wheelAccum = 0;
+        }
+        wheelAccum += delta;
+        lastAccumTime = now;
+
+        if (Math.abs(wheelAccum) < 12) return;
+
+        wheelAccum = 0;
+        lastScrollDir = dir;
+        inertiaTailActive = true;
+
+        if (dir > 0) {
           handleForwardNavigation();
         } else {
           handleBackwardNavigation();
@@ -254,6 +334,7 @@ export default function App() {
 
       // Keyboard navigation (ArrowDown, ArrowUp, PageDown, PageUp, Space, Home, End)
       const handleKeyDown = (e) => {
+        if (e.target.closest('input, textarea, select, button, [contenteditable="true"]')) return;
         if (isAnimatingRef.current) {
           if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End'].includes(e.code)) {
             e.preventDefault();
@@ -261,10 +342,16 @@ export default function App() {
           return;
         }
 
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const freeStartTop = getFreeScrollTop();
+        const inFreeZone = currentScrollY >= freeStartTop - 2;
+
         if (e.code === 'ArrowDown' || e.code === 'PageDown' || (e.code === 'Space' && !e.shiftKey)) {
+          if (inFreeZone) return;
           e.preventDefault();
           handleForwardNavigation();
         } else if (e.code === 'ArrowUp' || e.code === 'PageUp' || (e.code === 'Space' && e.shiftKey)) {
+          if (inFreeZone && currentScrollY > freeStartTop + 12) return;
           e.preventDefault();
           handleBackwardNavigation();
         } else if (e.code === 'Home') {
@@ -279,19 +366,31 @@ export default function App() {
       // Touch Events for Mobile / Tablet
       let touchStartY = 0;
       let touchStartX = 0;
+      let touchStartedInFreeZone = false;
+      let touchUsesNativeScroll = false;
       const handleTouchStart = (e) => {
+        touchUsesNativeScroll = Boolean(e.target.closest('.mobile-nav-drawer, .tabby-chat-widget, .community-modal'));
         if (e.touches && e.touches.length > 0) {
           touchStartY = e.touches[0].clientY;
           touchStartX = e.touches[0].clientX;
+          const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+          touchStartedInFreeZone = currentScrollY >= getFreeScrollTop() - 2;
         }
       };
 
       const handleTouchMove = (e) => {
+        if (touchUsesNativeScroll || e.touches?.length > 1) return;
         if (isAnimatingRef.current) {
           e.preventDefault();
           return;
         }
         if (e.touches && e.touches.length > 0) {
+          const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+          const freeStartTop = getFreeScrollTop();
+          const swipeY = touchStartY - e.touches[0].clientY;
+          if (touchStartedInFreeZone && (swipeY >= 0 || currentScrollY > freeStartTop + 12)) {
+            return;
+          }
           const dy = Math.abs(e.touches[0].clientY - touchStartY);
           const dx = Math.abs(e.touches[0].clientX - touchStartX);
           if (dy > 8 && dy > dx) {
@@ -301,11 +400,18 @@ export default function App() {
       };
 
       const handleTouchEnd = (e) => {
+        if (touchUsesNativeScroll) return;
         if (isAnimatingRef.current) return;
         if (!e.changedTouches || e.changedTouches.length === 0) return;
 
         const diffY = touchStartY - e.changedTouches[0].clientY;
         const diffX = touchStartX - e.changedTouches[0].clientX;
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const freeStartTop = getFreeScrollTop();
+
+        if (touchStartedInFreeZone && (diffY >= 0 || currentScrollY > freeStartTop + 12)) {
+          return;
+        }
 
         // Vertical swipe detection
         if (Math.abs(diffY) > 38 && Math.abs(diffY) > Math.abs(diffX) * 1.2) {
@@ -324,7 +430,7 @@ export default function App() {
         if (href === '#home' || href === '#hero') {
           el = document.querySelector('section.hero, #home');
         } else if (href === '#shop') {
-          el = document.querySelector('#approach, section.approach-section');
+          el = document.querySelector('#shop, .closing-footer-screen');
         } else {
           el = document.querySelector(href);
         }
@@ -349,14 +455,45 @@ export default function App() {
         }
       };
 
+      // Keep currentIndexRef and section entrances synced during native free-scrolling (Sections 7+)
+      const handleNativeScroll = () => {
+        if (isAnimatingRef.current) return;
+        sections = getSections();
+        const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+        const freeStartTop = getFreeScrollTop();
+
+        if (currentIndexRef.current >= FREE_SCROLL_START_INDEX && currentScrollY < freeStartTop - 8) {
+          goToSection(FREE_SCROLL_START_INDEX - 1, 0.55, true);
+          return;
+        }
+
+        if (currentScrollY >= freeStartTop - 2) {
+          const triggerY = currentScrollY + window.innerHeight * 0.35;
+          for (let i = FREE_SCROLL_START_INDEX; i < sections.length; i++) {
+            const sec = sections[i];
+            const top = sec.getBoundingClientRect().top + currentScrollY;
+            const bottom = top + sec.offsetHeight;
+            if (triggerY >= top && triggerY < bottom) {
+              currentIndexRef.current = i;
+              animateSectionEntrance(sec);
+              break;
+            }
+          }
+        }
+      };
+
       // Keep current section aligned on window resize
       const handleResize = () => {
         sections = getSections();
-        const activeEl = sections[currentIndexRef.current];
-        if (activeEl) {
-          const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
-          const targetY = activeEl.getBoundingClientRect().top + currentScrollY;
-          window.scrollTo(0, targetY);
+        if (currentIndexRef.current < FREE_SCROLL_START_INDEX) {
+          const activeEl = sections[currentIndexRef.current];
+          if (activeEl) {
+            const currentScrollY = window.pageYOffset || document.documentElement.scrollTop;
+            const targetY = activeEl.getBoundingClientRect().top + currentScrollY;
+            window.scrollTo(0, targetY);
+            ScrollTrigger.update();
+          }
+        } else {
           ScrollTrigger.update();
         }
       };
@@ -384,6 +521,7 @@ export default function App() {
       window.addEventListener('touchmove', handleTouchMove, { passive: false });
       window.addEventListener('touchend', handleTouchEnd, { passive: true });
       window.addEventListener('resize', handleResize);
+      window.addEventListener('scroll', handleNativeScroll, { passive: true });
       document.addEventListener('click', handleAnchorClick);
 
       cleanupListeners = () => {
@@ -393,6 +531,7 @@ export default function App() {
         window.removeEventListener('touchmove', handleTouchMove);
         window.removeEventListener('touchend', handleTouchEnd);
         window.removeEventListener('resize', handleResize);
+        window.removeEventListener('scroll', handleNativeScroll);
         document.removeEventListener('click', handleAnchorClick);
       };
     }
@@ -410,11 +549,24 @@ export default function App() {
       <Header />
       <Hero />
       <ButyrateSection />
+      <WhyNowSection />
       <JourneySection />
       <TransitSection />
       <ColonSection />
+      <BiologicalSystemsSection />
       <ApproachSection />
       <ScienceSection />
+      <ResearchInsightsSection />
+      <CustomerStoriesSection />
+      <CommunitySection />
+      <T3BClubSection />
+      <FaqSection />
+      <GutQuizSection />
+      <div className="closing-footer-screen">
+        <ClosingSection />
+        <Footer />
+      </div>
+      <TabbyChatWidget />
     </main>
   );
 }

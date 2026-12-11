@@ -1,0 +1,494 @@
+.tabby-widget-root {
+  position: fixed;
+  right: clamp(18px, 2.2vw, 30px);
+  bottom: clamp(24px, 3.4vh, 40px);
+  z-index: 950;
+  font-family: var(--font-body);
+}
+
+/* Floating launcher pill */
+.tabby-launcher-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 22px 8px 10px;
+  border: 1px solid rgba(131, 84, 166, 0.22);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  box-shadow: 0 10px 28px rgba(56, 32, 82, 0.14), 0 2px 8px rgba(83, 113, 38, 0.10);
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease;
+}
+
+.tabby-launcher-pill:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 14px 34px rgba(56, 32, 82, 0.18), 0 4px 12px rgba(83, 113, 38, 0.14);
+}
+
+.tabby-launcher-avatar {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f3ebfb 0%, #fceef3 100%);
+  border: 1px solid rgba(131, 84, 166, 0.18);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  overflow: visible;
+}
+
+.tabby-launcher-peek {
+  position: absolute;
+  left: -16px;
+  right: -16px;
+  bottom: 0;
+  top: -34px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent calc(100% - 22px)),
+    radial-gradient(circle 22px at 50% calc(100% - 22px), #000 21.5px, transparent 22px);
+  mask-image:
+    linear-gradient(to bottom, #000 0, #000 calc(100% - 22px), transparent calc(100% - 22px)),
+    radial-gradient(circle 22px at 50% calc(100% - 22px), #000 21.5px, transparent 22px);
+}
+
+.tabby-launcher-peek img {
+  position: relative;
+  z-index: 1;
+  width: 64px;
+  height: 64px;
+  max-width: none;
+  object-fit: contain;
+  margin-bottom: 1px;
+  filter: drop-shadow(0 4px 8px rgba(68, 38, 92, 0.20));
+  display: block;
+}
+
+.tabby-launcher-dot {
+  position: absolute;
+  z-index: 2;
+  top: -1px;
+  right: -1px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #55d472;
+  border: 2px solid #ffffff;
+  box-shadow: 0 0 8px rgba(85, 212, 114, 0.65);
+}
+
+.tabby-launcher-text {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: #1a1820;
+  white-space: nowrap;
+}
+
+/* Chatbox panel in website UI */
+.tabby-chat-panel {
+  width: min(540px, calc(100vw - 32px));
+  max-height: min(640px, calc(100svh - 48px));
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  background: #ffffff;
+  border: 1px solid #e6def0;
+  box-shadow: 0 24px 60px rgba(48, 28, 72, 0.18);
+  overflow: hidden;
+  animation: tabbyPanelIn 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes tabbyPanelIn {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.tabby-chat-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px 14px;
+  background: linear-gradient(135deg, #f6f0fb 0%, #fcf7fb 55%, #f4f8ec 100%);
+  border-bottom: 1px solid #ece5f3;
+}
+
+.tabby-chat-header-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tabby-chat-avatar-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #f3ebfb 0%, #fceef3 100%);
+  border: 1px solid #e5dcf0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+  cursor: pointer;
+  box-shadow: 0 4px 12px rgba(72, 42, 98, 0.08);
+  overflow: visible;
+}
+
+.tabby-chat-avatar-peek {
+  position: absolute;
+  left: -14px;
+  right: -14px;
+  bottom: 0;
+  top: -26px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  pointer-events: none;
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 0, #000 calc(100% - 24px), transparent calc(100% - 24px)),
+    radial-gradient(circle 24px at 50% calc(100% - 24px), #000 23.5px, transparent 24px);
+  mask-image:
+    linear-gradient(to bottom, #000 0, #000 calc(100% - 24px), transparent calc(100% - 24px)),
+    radial-gradient(circle 24px at 50% calc(100% - 24px), #000 23.5px, transparent 24px);
+}
+
+.tabby-chat-avatar-peek img,
+.tabby-chat-avatar-peek .tabby-launcher-model,
+.tabby-chat-avatar-peek .tabby-launcher-fallback {
+  width: 72px;
+  height: 72px;
+  max-width: none;
+  object-fit: contain;
+  margin-bottom: 1px;
+  filter: drop-shadow(0 4px 8px rgba(68, 38, 92, 0.18));
+  display: block;
+}
+
+.tabby-chat-avatar-peek .tabby-launcher-model {
+  transform: translateY(2px);
+}
+
+.tabby-chat-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: #edf4e2;
+  color: #4d6d29;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  margin-bottom: 4px;
+}
+
+.tabby-live-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #55c964;
+}
+
+.tabby-chat-header h3 {
+  margin: 0 0 2px;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: #16141b;
+}
+
+.tabby-chat-header p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.35;
+  color: #5b5663;
+}
+
+.tabby-chat-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid #e4dcee;
+  background: #ffffff;
+  color: #4a4552;
+  font-size: 13px;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  transition: background-color 0.2s ease;
+}
+
+.tabby-chat-close:hover {
+  background: #f3edf9;
+}
+
+.tabby-chat-messages {
+  flex: 1 1 auto;
+  min-height: 130px;
+  max-height: 220px;
+  overflow-y: auto;
+  padding: 14px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background: #faf8fc;
+}
+
+.tabby-msg-row {
+  display: flex;
+  align-items: flex-end;
+  gap: 8px;
+}
+
+.tabby-msg-row.is-user {
+  justify-content: flex-end;
+}
+
+.tabby-msg-avatar {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: #f1e9fa;
+  border: 1px solid #e3d8f0;
+  object-fit: cover;
+  object-position: center 42%;
+  flex-shrink: 0;
+}
+
+.tabby-msg-content {
+  display: flex;
+  flex-direction: column;
+  max-width: 82%;
+}
+
+.tabby-msg-row.is-user .tabby-msg-content {
+  align-items: flex-end;
+}
+
+.tabby-msg-name {
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  color: #7c7585;
+  margin: 0 4px 4px;
+}
+
+.tabby-msg-bubble {
+  padding: 10px 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  line-height: 1.48;
+}
+
+.tabby-msg-row.is-tabby .tabby-msg-bubble {
+  background: #ffffff;
+  color: #201d26;
+  border: 1px solid #e7dff0;
+  border-bottom-left-radius: 5px;
+  box-shadow: 0 2px 8px rgba(64, 38, 92, 0.04);
+}
+
+.tabby-msg-row.is-user .tabby-msg-bubble {
+  background: linear-gradient(135deg, #628333 0%, #537126 100%);
+  color: #ffffff;
+  border-bottom-right-radius: 5px;
+  box-shadow: 0 4px 12px rgba(83, 113, 38, 0.22);
+}
+
+.tabby-chat-topics {
+  padding: 12px 18px 8px;
+  border-top: 1px solid #eee8f5;
+  background: #ffffff;
+}
+
+.tabby-topics-label {
+  display: block;
+  font-family: var(--font-display);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  color: #6b6474;
+  margin-bottom: 8px;
+}
+
+.tabby-topics-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-height: 132px;
+  overflow-y: auto;
+}
+
+.tabby-topic-chip {
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid #e4dcee;
+  background: #f8f5fc;
+  color: #2d2936;
+  font-family: var(--font-body);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+}
+
+.tabby-topic-chip:hover {
+  background: #eef4e4;
+  border-color: #9eb67c;
+  color: #3f591d;
+}
+
+.tabby-topic-chip.is-toggle {
+  background: #edf3e2;
+  border-color: #c5d6ac;
+  color: #4b6826;
+  font-weight: 600;
+}
+
+.tabby-chat-disclaimer {
+  margin: 0;
+  padding: 4px 18px 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: center;
+  font-size: 11px;
+  font-style: italic;
+  color: #7c7585;
+  background: #ffffff;
+}
+
+.tabby-disclaimer-icon {
+  color: #5b7f2c;
+  flex-shrink: 0;
+}
+
+.tabby-chat-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 16px 14px;
+  background: #ffffff;
+}
+
+.tabby-chat-form input {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 40px;
+  padding: 0 15px;
+  border-radius: 999px;
+  border: 1px solid #dfd6ea;
+  background: #faf8fc;
+  color: #18161d;
+  font-family: var(--font-body);
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s ease, background-color 0.2s ease;
+}
+
+.tabby-chat-form input:focus {
+  border-color: #628333;
+  background: #ffffff;
+}
+
+.tabby-chat-send {
+  height: 40px;
+  padding: 0 18px;
+  border: 0;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #628333 0%, #537126 100%);
+  color: #ffffff;
+  font-family: var(--font-display);
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(83, 113, 38, 0.25);
+  transition: transform 0.18s ease, filter 0.18s ease;
+}
+
+.tabby-chat-send:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}
+
+@media (max-width: 620px) {
+  .tabby-widget-root {
+    right: 10px;
+    bottom: 10px;
+  }
+
+  .tabby-trigger {
+    padding: 4px 12px 4px 6px;
+    gap: 7px;
+    font-size: 12px;
+  }
+
+  .tabby-trigger-avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .tabby-chat-panel {
+    width: calc(100vw - 24px);
+    max-height: calc(100svh - 24px);
+    border-radius: 22px;
+  }
+
+  .tabby-chat-messages {
+    max-height: 180px;
+  }
+}
+
+/* Head-only 3D peek: ears extend above the pill; the neck stays masked. */
+.tabby-launcher-pill { min-height: 76px; padding: 8px 24px 8px 12px; gap: 14px; }
+.tabby-launcher-avatar { --tabby-circle-radius: 29px; width: 60px; height: 60px; }
+.tabby-launcher-peek {
+  top: -30px; bottom: 0; left: -15px; right: -15px;
+  /* Share the avatar circle's exact lower curve, with an open top for the ears. */
+  -webkit-mask-image:
+    linear-gradient(to bottom, #000 calc(100% - var(--tabby-circle-radius)), transparent calc(100% - var(--tabby-circle-radius))),
+    radial-gradient(circle var(--tabby-circle-radius) at 50% calc(100% - var(--tabby-circle-radius)), #000 calc(100% - 1px), transparent 100%);
+  mask-image:
+    linear-gradient(to bottom, #000 calc(100% - var(--tabby-circle-radius)), transparent calc(100% - var(--tabby-circle-radius))),
+    radial-gradient(circle var(--tabby-circle-radius) at 50% calc(100% - var(--tabby-circle-radius)), #000 calc(100% - 1px), transparent 100%);
+  border-radius: 0; overflow: hidden;
+}
+.tabby-launcher-model { position: relative; display: block; width: 90px; height: 90px; transform: translateY(3px); }
+.tabby-launcher-canvas { position: absolute; inset: 0; opacity: 0; }
+.tabby-launcher-canvas canvas { display: block; width: 100%; height: 100%; }
+.tabby-launcher-model .tabby-launcher-fallback { width: 90px; height: 90px; margin: 0; }
+.tabby-launcher-model.is-ready .tabby-launcher-fallback { visibility: hidden; }
+.tabby-launcher-model.is-ready .tabby-launcher-canvas { opacity: 1; }
+.tabby-launcher-text { font-size: 20px; }
+@media (max-width: 620px) {
+  .tabby-launcher-pill { min-height: 62px; padding: 6px 18px 6px 8px; gap: 10px; }
+  .tabby-launcher-avatar { --tabby-circle-radius: 23px; width: 48px; height: 48px; }
+  .tabby-launcher-peek { top: -26px; left: -13px; right: -13px; }
+  .tabby-launcher-model, .tabby-launcher-model .tabby-launcher-fallback { width: 74px; height: 74px; }
+  .tabby-launcher-text { font-size: 16px; }
+}

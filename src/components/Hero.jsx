@@ -1,8 +1,8 @@
-import { useEffect, useRef, useCallback, memo } from 'react';
+import { useEffect, useRef, useCallback, useState, memo } from 'react';
 import molecule from '../assets/images/microbiome-molecule.webp';
 import capsule from '../assets/images/green-capsule.webp';
 import HeroMascot3D from './HeroMascot3D.jsx';
-import { SoapBubbleButton, SoapBubbleMaterial, SoapBubbleSurface } from './soap-bubble';
+import MascotSpeechBubble from './MascotSpeechBubble.jsx';
 
 const MOLECULE_PATH =
   'M 240,724 C 275,725 350,650 420,500 C 455,430 480,418 520,418 C 580,418 640,465 720,545 C 780,600 890,670 980,676 C 1040,676 1090,640 1140,530 C 1180,440 1230,375 1285,350 C 1340,325 1410,295 1500,296';
@@ -12,37 +12,29 @@ function Hero() {
   const capsuleRef = useRef(null);
   const moleculeRef = useRef(null);
   const svgRef = useRef(null);
+  const [showMascotQuote, setShowMascotQuote] = useState(false);
 
-  // Synchronized capsule glow triggered by mascot touch
+  const handleWalkComplete = useCallback(() => {
+    setShowMascotQuote(true);
+  }, []);
+
+  const handleReplayStart = useCallback(() => {
+    setShowMascotQuote(false);
+  }, []);
+
+  // Synchronized capsule micro-reaction triggered by mascot touch (without green glow)
   const triggerCapsuleGlow = useCallback(async () => {
     const cap = capsuleRef.current;
     if (!cap) return;
     const { gsap } = await import('gsap');
-    const glow = cap.querySelector('.capsule-glow');
     const sweep = cap.querySelector('.capsule-light-sweep');
 
     const touchTl = gsap.timeline();
-    // 1. Instant high-energy flash & glow explosion on contact
     touchTl.to(cap, {
-      filter:
-        'drop-shadow(0 0 50px rgba(140, 255, 75, 1)) drop-shadow(0 0 95px rgba(95, 250, 50, 0.9)) brightness(1.65) saturate(1.45)',
-      scale: 1.08,
-      duration: 0.12,
+      scale: 1.05,
+      duration: 0.14,
       ease: 'power4.out',
     });
-    if (glow) {
-      touchTl.to(
-        glow,
-        {
-          opacity: 1,
-          scale: 1.45,
-          filter: 'blur(30px)',
-          duration: 0.12,
-          ease: 'power4.out',
-        },
-        '<'
-      );
-    }
     if (sweep) {
       touchTl.fromTo(
         sweep,
@@ -51,60 +43,30 @@ function Hero() {
         '<'
       );
     }
-    // 2. Micro-dip in brightness (creates the energetic "blink" pulse)
     touchTl.to(cap, {
-      filter:
-        'drop-shadow(0 0 25px rgba(120, 235, 60, 0.7)) drop-shadow(0 0 45px rgba(85, 220, 40, 0.5)) brightness(1.22) saturate(1.15)',
-      scale: 1.03,
-      duration: 0.10,
-      ease: 'power2.inOut',
-    });
-    // 3. Second radiant shimmer burst
-    touchTl.to(cap, {
-      filter:
-        'drop-shadow(0 0 40px rgba(135, 255, 70, 0.9)) drop-shadow(0 0 70px rgba(90, 245, 45, 0.75)) brightness(1.45) saturate(1.30)',
-      scale: 1.05,
-      duration: 0.16,
-      ease: 'power2.out',
-    });
-    // 4. Smooth settling back to resting floating glow
-    touchTl.to(cap, {
-      filter:
-        'drop-shadow(0 0 16px rgba(120, 215, 60, 0.35)) drop-shadow(0 8px 22px rgba(20, 45, 15, 0.2)) brightness(1) saturate(1)',
       scale: 1,
-      duration: 0.65,
+      duration: 0.55,
       ease: 'power2.inOut',
     });
-    if (glow) {
-      touchTl.to(
-        glow,
-        {
-          opacity: 0.5,
-          scale: 1,
-          filter: 'blur(18px)',
-          duration: 0.65,
-          ease: 'power2.inOut',
-        },
-        '<'
-      );
-    }
   }, []);
 
   const isSwitchingRef = useRef(false);
 
   // Tactile switch animation on button click: completes switch animation BEFORE redirect
   const handleSwitchButtonClick = useCallback(async (event, targetSelector) => {
+    event.preventDefault();
+    event.stopPropagation();
     if (isSwitchingRef.current) return;
     isSwitchingRef.current = true;
 
     const buttonEl = event.currentTarget;
     const orb = buttonEl?.querySelector('.button-orb');
-    const label = buttonEl?.querySelector('span:first-child');
+    const label = buttonEl?.querySelector('.button-label');
     const { gsap } = await import('gsap');
 
     buttonEl.classList.add('is-switched');
 
-    // Tactile toggle switch timeline: that ball moves to left side with smooth animation
+    // Tactile toggle switch timeline: orb moves from left to right side with smooth animation
     const tl = gsap.timeline({
       onComplete: () => {
         // Once switch animation completes, smoothly redirect to the target section
@@ -121,7 +83,7 @@ function Hero() {
           document.body.appendChild(dummyAnchor);
           dummyAnchor.click();
           dummyAnchor.remove();
-        } catch {}
+        } catch { }
 
         // Reset state smoothly after user has observed switch activation and scroll starts
         setTimeout(() => {
@@ -162,17 +124,17 @@ function Hero() {
       ease: 'power2.out',
     });
 
-    // 2. Bubble Orb Switch Toggle Motion: moves fully across from right to left
+    // 2. Bubble Orb Switch Toggle Motion: moves fully across from left to right
     if (orb && buttonEl) {
       const buttonRect = buttonEl.getBoundingClientRect();
       const orbRect = orb.getBoundingClientRect();
 
-      // Symmetrical padding: distance from button's right edge to orb's right edge
-      const rightPadding = Math.max(buttonRect.right - orbRect.right, 8);
-      // Target position places orb with equal padding on the left curve of the capsule
-      const targetLeft = buttonRect.left + rightPadding;
-      const targetTravel = Math.max(orbRect.left - targetLeft, 40);
-      const targetX = -targetTravel; // full travel distance to the left
+      // Symmetrical padding: distance from button's left edge to orb's left edge
+      const leftPadding = Math.max(orbRect.left - buttonRect.left, 8);
+      // Target position places orb with equal padding on the right curve of the capsule
+      const targetRight = buttonRect.right - leftPadding;
+      const targetTravel = Math.max(targetRight - orbRect.right, 40);
+      const targetX = targetTravel; // full travel distance to the right
       const midX = Math.round(targetX * 0.55);
 
       tl.to(
@@ -194,9 +156,9 @@ function Hero() {
           ease: 'back.out(1.15)',
         });
 
-      // 3. Label text switches places, smoothly shifting right to make room
+      // 3. Label text switches places, smoothly shifting left to make room
       if (label) {
-        const labelTargetX = Math.round(orbRect.width + 10);
+        const labelTargetX = -Math.round(orbRect.width + 10);
         tl.to(
           label,
           {
@@ -235,11 +197,12 @@ function Hero() {
       const desc = hero.querySelector('.hero-desc');
       const btn1 = hero.querySelector('.hero-btn-1');
       const btn2 = hero.querySelector('.hero-btn-2');
+      const microPills = hero.querySelector('.hero-stats');
 
       const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       if (prefersReducedMotion) {
         if (cap) gsap.set(cap, { opacity: 1, scale: 1, y: 0, rotation: 0 });
-        if (line1) gsap.set([line1, line2, line3, subtitle, desc, btn1, btn2], { opacity: 1, y: 0, scale: 1 });
+        if (line1) gsap.set([line1, line2, line3, subtitle, desc, btn1, btn2, microPills], { opacity: 1, y: 0, scale: 1 });
         return;
       }
 
@@ -248,7 +211,7 @@ function Hero() {
         const textTl = gsap.timeline({
           delay: 0.18,
           onComplete: () => {
-            gsap.set([line1, line2, line3, subtitle, desc, btn1, btn2], {
+            gsap.set([line1, line2, line3, subtitle, desc, btn1, btn2, microPills], {
               opacity: 1,
               y: 0,
               scale: 1,
@@ -326,6 +289,16 @@ function Hero() {
           );
         }
 
+        // 8. Minimal frosted micro-pills – Fade in softly below CTA buttons
+        if (microPills) {
+          textTl.fromTo(
+            microPills,
+            { opacity: 0, y: 18 },
+            { opacity: 1, y: 0, duration: 1.1, ease: 'power3.out' },
+            '-=1.05'
+          );
+        }
+
         // Initial state for green capsule
         gsap.set(cap, {
           opacity: 0,
@@ -353,22 +326,16 @@ function Hero() {
           ease: 'power3.out',
         });
 
-        // 2. Glossy 3D Highlight & light reflection effect
+        // 2. Subtle resting drop shadow (no green glow)
         tl.to(
           cap,
           {
-            filter: 'drop-shadow(0 0 28px rgba(135, 230, 80, 0.7)) drop-shadow(0 8px 24px rgba(20, 50, 15, 0.25)) brightness(1.22) saturate(1.15)',
+            filter: 'drop-shadow(0 8px 22px rgba(20, 45, 15, 0.18))',
             duration: 0.45,
             ease: 'sine.out',
           },
           '-=0.45'
         );
-
-        tl.to(cap, {
-          filter: 'drop-shadow(0 0 16px rgba(120, 215, 60, 0.35)) drop-shadow(0 8px 22px rgba(20, 45, 15, 0.2)) brightness(1) saturate(1)',
-          duration: 0.45,
-          ease: 'sine.inOut',
-        });
 
         // Continuous subtle organic breathing & living glow pulse on molecule
         let moleculeBreathe;
@@ -432,84 +399,43 @@ function Hero() {
           <span className="hero-title-line-2">knows</span>
           <span className="hero-title-line-3 accent">butyrate.</span>
         </h1>
-        <h2 className="hero-subtitle">It’s time you did too.</h2>
-        <p className="hero-desc">A small molecule with an important role in gut health — and the daily formulation designed around it.</p>
+        <h2 className="hero-subtitle">Meet Biome Balance.</h2>
+        <p className="hero-desc">A daily formulation designed around butyrate.</p>
         <div className="hero-actions">
-          <SoapBubbleMaterial
-            backdrop={heroRef}
-            glass={0.95}
-            iridescence={0.5}
-            filmScale={4.85}
-            oilOpacity={1}
-            oilCoverage={0.73}
-            oilEdge={18}
-            oilEdgeFade={2.33}
-            clearCenter={0.57}
-            thickness={480}
-            drainage={0.35}
-            swirl={0.5}
-            reflectivity={1.3}
-            refraction={0.15}
-            dispersion={1}
-            bevel={14}
-            windowLength={1.3}
-            windowMargin={0.85}
-            windowBend={0.75}
-            windowSize={0.75}
-            windowWidth={0.8}
-            windowGradient={0.96}
-            windowHead={0.7}
-            windowTail={0.6}
-            glintSize={1.65}
-            glintIntensity={0}
-            glintDistance={-0.45}
-            glintHeight={0.65}
-            windowIntensity={0.85}
-            windowTwin={false}
-            bottomShadeColor="#ffffff"
+          <a
+            className="button button-primary hero-btn-1"
+            href="#product"
+            onClick={(e) => handleSwitchButtonClick(e, '#product')}
+            aria-label="Meet Butyrate"
           >
-            <SoapBubbleButton
-              className="button hero-soap-bubble-btn hero-soap-bubble-primary hero-btn-1"
-              tint="#70A050"
-              opacity={0.92}
-              onClick={(e) => handleSwitchButtonClick(e, '#product')}
-              aria-label="Meet Butyrate"
-            >
-              <span>Meet Butyrate</span>
-              <SoapBubbleSurface
-                as="span"
-                radius={9999}
-                interactive={1.2}
-                glass={0.98}
-                iridescence={1.6}
-                oilCoverage={0.82}
-                reflectivity={1.7}
-                className="button-orb soap-bubble-orb"
-                aria-hidden="true"
-              />
-            </SoapBubbleButton>
-
-            <SoapBubbleButton
-              className="button hero-soap-bubble-btn hero-soap-bubble-secondary hero-btn-2"
-              tint="rgba(255, 255, 255, 0.85)"
-              opacity={0.38}
-              onClick={(e) => handleSwitchButtonClick(e, '#shop')}
-              aria-label="Shop Biome Balance"
-            >
-              <span>Shop Biome Balance</span>
-              <SoapBubbleSurface
-                as="span"
-                radius={9999}
-                interactive={1.2}
-                glass={0.98}
-                iridescence={1.6}
-                oilCoverage={0.82}
-                reflectivity={1.7}
-                className="button-orb soap-bubble-orb"
-                aria-hidden="true"
-              />
-            </SoapBubbleButton>
-          </SoapBubbleMaterial>
+            <span className="button-bg" aria-hidden="true" />
+            <span className="button-orb" aria-hidden="true" />
+            <span className="button-label">Meet Butyrate</span>
+          </a>
+          <a
+            className="button button-secondary hero-btn-2"
+            href="#shop"
+            onClick={(e) => handleSwitchButtonClick(e, '#shop')}
+            aria-label="Shop Biome Balance"
+          >
+            <span className="button-bg" aria-hidden="true" />
+            <span className="button-orb" aria-hidden="true" />
+            <span className="button-label">Shop Biome Balance</span>
+          </a>
+        </div>
+        <div className="hero-stats" aria-label="Key product facts">
+          <div className="hero-stat-item">
+            <strong className="hero-stat-value">1</strong>
+            <span className="hero-stat-label">ACTIVE INGREDIENT</span>
+          </div>
+          <div className="hero-stat-item">
+            <strong className="hero-stat-value">500 mg</strong>
+            <span className="hero-stat-label">PER CAPSULE</span>
+          </div>
+          <div className="hero-stat-item">
+            <strong className="hero-stat-value">Daily</strong>
+            <span className="hero-stat-label">SIMPLE ROUTINE</span>
+          </div>
         </div>
       </div>
       <div className="hero-art" aria-label="Meet your gut microbiome" role="img">
@@ -571,10 +497,18 @@ function Hero() {
             </circle>
           </svg>
         </div>
-        <HeroMascot3D onCapsuleTouch={triggerCapsuleGlow} />
+        <HeroMascot3D
+          onCapsuleTouch={triggerCapsuleGlow}
+          onWalkComplete={handleWalkComplete}
+          onReplayStart={handleReplayStart}
+        />
+        <MascotSpeechBubble
+          visible={showMascotQuote}
+          text={"Hi! I’m Tabby — ready to fuel\nyour gut with butyrate?"}
+          className="hero-speech"
+        />
         <div ref={capsuleRef} className="capsule-art">
           <div className="capsule-floater">
-            <div className="capsule-glow" aria-hidden="true" />
             <img className="capsule-image" src={capsule} alt="Third Biome GTB capsule" />
             <div
               className="capsule-light-sweep"

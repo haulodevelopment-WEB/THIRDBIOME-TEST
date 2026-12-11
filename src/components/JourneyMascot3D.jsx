@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, memo } from 'react';
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
+import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
 
 // Exact resting quaternions from Hero_Idle for clean, normal standing posture
@@ -263,7 +264,7 @@ function JourneyMascot3D({ targetPosRef }) {
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.02;
+      renderer.toneMappingExposure = 1.0;
       renderer.domElement.setAttribute('aria-label', 'Tabby Hero Left Arm 3D mascot');
       renderer.domElement.style.cursor = 'pointer';
       container.appendChild(renderer.domElement);
@@ -280,7 +281,7 @@ function JourneyMascot3D({ targetPosRef }) {
       const studio = new RoomEnvironment();
       envTexture = pmrem.fromScene(studio, 0.04).texture;
       scene.environment = envTexture;
-      scene.environmentIntensity = 0.8;
+      scene.environmentIntensity = 0.85;
       studio.dispose();
       pmrem.dispose();
     } catch (err) {
@@ -293,9 +294,11 @@ function JourneyMascot3D({ targetPosRef }) {
     scene.add(keyLight);
 
     // Fill Light (soft bounce from right)
-    const fillLight = new THREE.DirectionalLight(0xf0eaff, 0.8);
+    const fillLight = new THREE.DirectionalLight(0xf0eaff, 0.75);
     fillLight.position.set(4, 2, 2);
     scene.add(fillLight);
+
+    const mascotColors = createMascotTextureLoader();
 
     function updateCameraFraming() {
       if (!container || !camera || !renderer) return;
@@ -350,28 +353,13 @@ function JourneyMascot3D({ targetPosRef }) {
             if (!child.isMesh) return;
             child.frustumCulled = false;
 
-            if (child.material) {
-              const materials = Array.isArray(child.material) ? child.material : [child.material];
-              for (const mat of materials) {
-                if (
-                  mat.name.startsWith('Milky_Pink_Outer_Coating') ||
-                  mat.name.includes('Outer_Coating') ||
-                  child.name.includes('Pink_Resin') ||
-                  child.name.includes('Outer_Shell')
-                ) {
-                  mat.depthWrite = false;
-                  mat.side = THREE.FrontSide;
-                  child.renderOrder = 1;
-                }
-                mat.needsUpdate = true;
-              }
-            }
-
             // Collect all meshes that have morph targets (Look_Right, Look_Up, Blink, Smile, Eyes_Wide, Brows_Raised, Ear_Follow)
             if (child.morphTargetDictionary && child.morphTargetInfluences) {
               morphMeshes.push(child);
             }
           });
+
+          mascotColors.applyToModel(mascotModel);
 
           if (headBone) {
             baseHeadRotX = headBone.rotation.x;
@@ -505,7 +493,6 @@ function JourneyMascot3D({ targetPosRef }) {
         explorerState.idleGazeTimer = 4.0; // Puts in visitor glance window
       }
     };
-    container.addEventListener('click', handleClick);
 
     // 8. Handle Resizing
     const handleResize = () => {
@@ -535,24 +522,29 @@ function JourneyMascot3D({ targetPosRef }) {
       clock.stop();
     };
 
+    let lastRunId = targetPosRef?.current?.runId || 0;
+    const resetExplorerStoryline = () => {
+      explorerState.phase = 'arriving';
+      explorerState.timer = 0;
+      explorerState.hasArrived = false;
+      explorerState.leanBlend = 0;
+      explorerState.visitorBlend = 0;
+      explorerState.isBouncing = false;
+      if (walkAction && idleAction) {
+        idleAction.stop();
+        walkAction.reset();
+        walkAction.play();
+        currentAction = walkAction;
+      }
+    };
+
     const visibilityObserver = new IntersectionObserver(
       (entries) => {
         entries.forEach((entry) => {
           if (entry.isIntersecting) {
             // Replay the arrival and discovery storyline when scrolling into Section 03
             if (!prefersReducedMotion && explorerState.hasArrived && (targetPosRef?.current?.phase === 'entering' || targetPosRef?.current?.phase === 'resting')) {
-              explorerState.phase = 'arriving';
-              explorerState.timer = 0;
-              explorerState.hasArrived = false;
-              explorerState.leanBlend = 0;
-              explorerState.visitorBlend = 0;
-              explorerState.isBouncing = false;
-              if (walkAction && idleAction) {
-                idleAction.stop();
-                walkAction.reset();
-                walkAction.play();
-                currentAction = walkAction;
-              }
+              resetExplorerStoryline();
             }
             startLoop();
           } else {
@@ -580,6 +572,13 @@ function JourneyMascot3D({ targetPosRef }) {
       mouse.y += (mouse.targetY - mouse.y) * 0.07;
 
       if (!prefersReducedMotion) {
+        const currentRunId = targetPosRef?.current?.runId || 0;
+        if (currentRunId && currentRunId !== lastRunId) {
+          lastRunId = currentRunId;
+          if (explorerState.timer > 0.2 || explorerState.hasArrived) {
+            resetExplorerStoryline();
+          }
+        }
         explorerState.timer += delta;
       }
 
@@ -676,6 +675,7 @@ function JourneyMascot3D({ targetPosRef }) {
 
       // Check if green balls are traveling down to transit outlet (Phase 04/05)
       const isBallsTraveling = targetPosRef?.current?.isTraveling || targetPosRef?.current?.phase === 'balls_traveling';
+      const isLookingAtVisitor = Boolean(targetPosRef?.current?.lookAtVisitor);
 
       if (isBallsTraveling && targetPosRef?.current?.active) {
         // Real-time tracking of traveling green balls through the lower stomach outlet
@@ -699,6 +699,17 @@ function JourneyMascot3D({ targetPosRef }) {
         targetBrows = 0.50;
         targetSmile = 0.74;
         targetEarFollow = 0.28;
+      } else if (isLookingAtVisitor) {
+        targetGroupYaw = settledBodyYaw - 0.24;
+        targetChestYaw = baseChestRotY - 0.08;
+        targetHeadYaw = baseHeadRotY - 0.04 + mouse.x * 0.14;
+        targetHeadPitch = baseHeadRotX - mouse.y * 0.10;
+        targetEyeRight = 0.50 + mouse.x * 0.08;
+        targetEyeUp = 0.28 - mouse.y * 0.10;
+        targetEyesWide = 0.52;
+        targetBrows = 0.48;
+        targetSmile = 0.78;
+        targetEarFollow = 0.24;
       } else {
         // Storyline phases for Section 03 Stomach Explorer Experience
         switch (explorerState.phase) {
@@ -937,7 +948,6 @@ function JourneyMascot3D({ targetPosRef }) {
       isDisposed = true;
       stopLoop();
       window.removeEventListener('mousemove', handleMouseMove);
-      container.removeEventListener('click', handleClick);
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
 
@@ -954,6 +964,7 @@ function JourneyMascot3D({ targetPosRef }) {
       }
 
       if (envTexture) envTexture.dispose();
+      mascotColors.dispose();
     };
   }, [targetPosRef]);
 

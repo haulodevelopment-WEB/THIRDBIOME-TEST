@@ -1,6 +1,8 @@
-import { useEffect, useRef, Suspense, lazy, memo } from 'react';
+import { useEffect, useRef, useState, useCallback, Suspense, lazy, memo } from 'react';
 import transitPath from '../assets/images/intestinal-transit.webp';
+import transitPathMobile from '../assets/images/intestinal-transit-mobile.png';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
+import MascotSpeechBubble from './MascotSpeechBubble.jsx';
 
 const TransitMascot3D = lazy(() => import('./TransitMascot3D.jsx'));
 
@@ -78,82 +80,138 @@ const TRANSIT_PATH = [
   { x: 955.0, y: 610.0, r: -8.1 },
   { x: 990.0, y: 605.0, r: -8.1 },
   { x: 1025.0, y: 600.0, r: -10.5 },
-  { x: 1060.0, y: 592.0, r: -1.6 },
-  { x: 1095.0, y: 591.0, r: 18.9 },
-  { x: 1130.0, y: 603.0, r: 49.2 },
-  { x: 1155.0, y: 632.0, r: 70.0 },
-  { x: 1167.0, y: 665.0, r: 90.0 },
-  { x: 1167.0, y: 700.0, r: 105.3 },
-  { x: 1158.0, y: 733.0, r: 124.6 },
-  { x: 1138.0, y: 762.0, r: 146.3 },
-  { x: 1105.0, y: 784.0, r: 168.7 },
-  { x: 1065.0, y: 792.0, r: -174.9 },
-  { x: 1020.0, y: 788.0, r: -171.2 },
-  { x: 975.0, y: 781.0, r: -173.7 },
-  { x: 930.0, y: 776.0, r: 180.0 },
-  { x: 885.0, y: 776.0, r: 165.1 },
-  { x: 840.0, y: 788.0, r: 153.4 },
-  { x: 800.0, y: 808.0, r: 135.0 },
-  { x: 770.0, y: 838.0, r: 113.8 },
-  { x: 755.0, y: 872.0, r: 104.7 },
-  { x: 745.0, y: 910.0, r: 101.3 },
-  { x: 738.0, y: 945.0, r: 121.0 },
-  { x: 720.0, y: 975.0, r: 152.8 },
-  { x: 685.0, y: 993.0, r: 180.0 },
-  { x: 650.0, y: 993.0, r: -161.0 },
-  { x: 618.0, y: 982.0, r: -141.5 },
-  { x: 595.6, y: 964.2, r: -141.5 },
+  { x: 1055.0, y: 598.0, r: 8.0 },
+  { x: 1085.0, y: 610.0, r: 34.0 },
+  { x: 1108.0, y: 634.0, r: 64.0 },
+  { x: 1118.0, y: 665.0, r: 88.0 },
+  { x: 1116.0, y: 700.0, r: 104.0 },
+  { x: 1094.0, y: 734.0, r: 126.0 },
+  { x: 1056.0, y: 760.0, r: 152.0 },
+  { x: 1012.0, y: 774.0, r: 170.0 },
+  { x: 965.0, y: 776.0, r: 180.0 },
+  { x: 915.0, y: 774.0, r: 176.0 },
+  { x: 870.0, y: 774.0, r: 172.0 },
+  { x: 841.5, y: 775.6, r: 168.0 },
+  { x: 786.1, y: 788.2, r: 170.0 },
+  { x: 723.0, y: 799.9, r: 169.0 },
+  { x: 655.8, y: 813.4, r: 166.0 },
+  { x: 588.6, y: 831.9, r: 160.0 },
+  { x: 529.8, y: 857.1, r: 150.0 },
+  { x: 483.6, y: 886.5, r: 135.0 },
+  { x: 458.4, y: 920.1, r: 110.0 },
+  { x: 454.2, y: 953.7, r: 85.0 },
+  { x: 472.6, y: 987.3, r: 52.0 },
+  { x: 506.3, y: 1018.4, r: 38.0 },
+  { x: 550.8, y: 1048.6, r: 36.0 },
+  { x: 586.9, y: 1079.7, r: 52.0 },
+  { x: 603.7, y: 1109.1, r: 74.0 },
+  { x: 609.6, y: 1142.8, r: 88.0 },
 ];
 
-const IT_W = 1536;
-const IT_H = 1152;
+const TRANSIT_PATH_MOBILE = [
+  { x: 360, y: -20, r: 63 },
+  { x: 366, y: 60, r: 62 },
+  { x: 364, y: 135, r: 64 },
+  { x: 331, y: 225, r: 77 },
+  { x: 275, y: 290, r: 90 },
+  { x: 210, y: 355, r: 105 },
+  { x: 145, y: 425, r: 112 },
+  { x: 105, y: 505, r: 95 },
+  { x: 130, y: 560, r: 85 },
+  { x: 220, y: 520, r: 95 },
+  { x: 340, y: 470, r: 100 },
+  { x: 470, y: 445, r: 100 },
+  { x: 590, y: 475, r: 90 },
+  { x: 624, y: 540, r: 87 },
+  { x: 585, y: 610, r: 95 },
+  { x: 470, y: 665, r: 105 },
+  { x: 340, y: 705, r: 105 },
+  { x: 210, y: 750, r: 100 },
+  { x: 128, y: 845, r: 95 },
+  { x: 170, y: 910, r: 95 },
+  { x: 280, y: 915, r: 100 },
+  { x: 420, y: 905, r: 100 },
+  { x: 560, y: 920, r: 95 },
+  { x: 630, y: 970, r: 88 },
+  { x: 590, y: 1035, r: 95 },
+  { x: 470, y: 1090, r: 105 },
+  { x: 340, y: 1140, r: 105 },
+  { x: 210, y: 1200, r: 100 },
+  { x: 165, y: 1295, r: 95 },
+  { x: 220, y: 1370, r: 95 },
+  { x: 340, y: 1410, r: 100 },
+  { x: 470, y: 1455, r: 98 },
+  { x: 549, y: 1530, r: 98 },
+  { x: 509, y: 1595, r: 95 },
+  { x: 410, y: 1645, r: 95 },
+  { x: 290, y: 1695, r: 95 },
+  { x: 175, y: 1755, r: 90 },
+  { x: 131, y: 1835, r: 87 },
+  { x: 163, y: 1900, r: 95 },
+  { x: 245, y: 1955, r: 100 },
+  { x: 345, y: 2020, r: 95 },
+  { x: 415, y: 2085, r: 90 },
+  { x: 440, y: 2170, r: 80 },
+];
 
-// Calculate segment lengths and total curve distance
-const SEGMENT_LENS = [];
-let TOTAL_DIST = 0;
-for (let i = 0; i < TRANSIT_PATH.length - 1; i++) {
-  const p0 = TRANSIT_PATH[i];
-  const p1 = TRANSIT_PATH[i + 1];
-  const d = Math.hypot(p1.x - p0.x, p1.y - p0.y);
-  SEGMENT_LENS.push(d);
-  TOTAL_DIST += d;
+function buildPathMetrics(pathPoints, stopIdx) {
+  const segmentLens = [];
+  let totalDist = 0;
+  for (let i = 0; i < pathPoints.length - 1; i++) {
+    const p0 = pathPoints[i];
+    const p1 = pathPoints[i + 1];
+    const d = Math.hypot(p1.x - p0.x, p1.y - p0.y);
+    segmentLens.push(d);
+    totalDist += d;
+  }
+
+  const redMarkDist = segmentLens.slice(0, stopIdx).reduce((a, b) => a + b, 0);
+
+  function getPointAtDist(dist, lat = 0) {
+    const cd = Math.max(0, Math.min(dist, totalDist));
+    let acc = 0;
+    let sIdx = 0;
+    let sFrac = 0;
+
+    for (let i = 0; i < segmentLens.length; i++) {
+      const l = segmentLens[i];
+      if (acc + l >= cd || i === segmentLens.length - 1) {
+        sIdx = i;
+        sFrac = l > 0 ? (cd - acc) / l : 0;
+        break;
+      }
+      acc += l;
+    }
+
+    const p0 = pathPoints[sIdx];
+    const p1 = pathPoints[sIdx + 1] || p0;
+
+    let x = p0.x + (p1.x - p0.x) * sFrac;
+    let y = p0.y + (p1.y - p0.y) * sFrac;
+    const r = p0.r + (p1.r - p0.r) * sFrac;
+
+    if (lat !== 0) {
+      const rad = ((r + 90) * Math.PI) / 180;
+      x += Math.cos(rad) * lat;
+      y += Math.sin(rad) * lat;
+    }
+
+    return { x, y, r };
+  }
+
+  return { totalDist, redMarkDist, getPointAtDist };
 }
 
-// Exact distance along path to Point 52 (x: 718, y: 696) - the red-marked resting position
-const RED_MARK_DIST = SEGMENT_LENS.slice(0, 52).reduce((a, b) => a + b, 0);
+const DESKTOP_METRICS = buildPathMetrics(TRANSIT_PATH, 52);
+const MOBILE_METRICS = buildPathMetrics(TRANSIT_PATH_MOBILE, 26);
 
-// Distance along path is measured from entrance (pt 0 at top neck: 650, 55) to endpoint
-
-function getPointAtDist(dist, lat = 0) {
-  const cd = Math.max(0, Math.min(dist, TOTAL_DIST));
-  let acc = 0;
-  let sIdx = 0;
-  let sFrac = 0;
-
-  for (let i = 0; i < SEGMENT_LENS.length; i++) {
-    const l = SEGMENT_LENS[i];
-    if (acc + l >= cd || i === SEGMENT_LENS.length - 1) {
-      sIdx = i;
-      sFrac = l > 0 ? (cd - acc) / l : 0;
-      break;
-    }
-    acc += l;
-  }
-
-  const p0 = TRANSIT_PATH[sIdx];
-  const p1 = TRANSIT_PATH[sIdx + 1] || p0;
-
-  let x = p0.x + (p1.x - p0.x) * sFrac;
-  let y = p0.y + (p1.y - p0.y) * sFrac;
-  const r = p0.r + (p1.r - p0.r) * sFrac;
-
-  if (lat !== 0) {
-    const rad = ((r + 90) * Math.PI) / 180;
-    x += Math.cos(rad) * lat;
-    y += Math.sin(rad) * lat;
-  }
-
-  return { x, y, r };
+function isMobileTransitViewport() {
+  if (typeof window === 'undefined' || !window.matchMedia) return false;
+  const isBaseMobile = window.matchMedia('(max-width: 1024px), (max-width: 1366px) and (pointer: coarse)').matches;
+  const isLandscapeTablet = window.matchMedia(
+    '(min-width: 700px) and (max-width: 1024px) and (orientation: landscape), (min-width: 700px) and (max-width: 1366px) and (pointer: coarse) and (orientation: landscape)'
+  ).matches;
+  return isBaseMobile && !isLandscapeTablet;
 }
 
 // Complete Multi-Tier Green Particle System (21 particles total)
@@ -233,6 +291,34 @@ function TransitSection() {
   const floatOffsetsRef = useRef(PARTICLES.map(() => ({ x: 0, y: 0 })));
   const floatTweensRef = useRef([]);
 
+  const [speechVisible, setSpeechVisible] = useState(false);
+  const [isJumping, setIsJumping] = useState(false);
+  const [isMobileView, setIsMobileView] = useState(isMobileTransitViewport);
+  const speechTimerRef = useRef(null);
+  const jumpTimerRef = useRef(null);
+
+  useEffect(() => {
+    const syncViewport = () => setIsMobileView(isMobileTransitViewport());
+    window.addEventListener('resize', syncViewport);
+    window.addEventListener('orientationchange', syncViewport);
+    return () => {
+      window.removeEventListener('resize', syncViewport);
+      window.removeEventListener('orientationchange', syncViewport);
+    };
+  }, []);
+
+  const handleMascotClick = useCallback(() => {
+    if (!speechVisible) return;
+    if (jumpTimerRef.current) window.clearTimeout(jumpTimerRef.current);
+    setIsJumping(false);
+    requestAnimationFrame(() => {
+      setIsJumping(true);
+    });
+    jumpTimerRef.current = window.setTimeout(() => {
+      setIsJumping(false);
+    }, 620);
+  }, [speechVisible]);
+
   // Dynamic tracking reference for 3D mascot eye tracking & action synchronization
   const transitTrackingRef = useRef({
     x: 0.65,
@@ -240,7 +326,37 @@ function TransitSection() {
     phase: 'unstarted',
     dist: 0,
     activeCount: 0,
+    lookAtVisitor: false,
   });
+
+  const handleReplayClick = useCallback(() => {
+    sectionRef.current?._replayAnim?.();
+  }, []);
+
+  const handleContinueClick = useCallback(() => {
+    const section = sectionRef.current;
+    const goToNext = () => {
+      const nextSection = document.querySelector('#colon');
+      if (nextSection) {
+        nextSection.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    if (section && typeof section._handleNextAction === 'function') {
+      const handled = section._handleNextAction(goToNext);
+      if (handled) return;
+    }
+    goToNext();
+  }, []);
+
+  const handleStageSelect = useCallback((stageIndex) => {
+    if (stageIndex === 0) {
+      document.querySelector('#how-it-works')?.scrollIntoView({ behavior: 'smooth' });
+    } else if (stageIndex === 1) {
+      handleReplayClick();
+    } else if (stageIndex === 2) {
+      handleContinueClick();
+    }
+  }, [handleReplayClick, handleContinueClick]);
 
   useEffect(() => {
     let ctx;
@@ -255,6 +371,13 @@ function TransitSection() {
       const section = sectionRef.current;
       const art = artRef.current;
       if (!section || !art) return;
+
+      const activeMetrics = isMobileView ? MOBILE_METRICS : DESKTOP_METRICS;
+      const IT_W = isMobileView ? 724 : 1536;
+      const IT_H = isMobileView ? 2172 : 1152;
+      const TOTAL_DIST = activeMetrics.totalDist;
+      const RED_MARK_DIST = activeMetrics.redMarkDist;
+      const getPointAtDist = activeMetrics.getPointAtDist;
 
       let cachedLayout = null;
       const updateLayout = () => {
@@ -275,7 +398,8 @@ function TransitSection() {
         };
       };
 
-      const PARTICLE_SIZES = PARTICLES.map((p) => Math.round(48 * p.scale));
+      const baseBallSize = isMobileView ? 56 : 48;
+      const PARTICLE_SIZES = PARTICLES.map((p) => Math.round(baseBallSize * p.scale));
 
       // Central render function
       const render = () => {
@@ -426,6 +550,13 @@ function TransitSection() {
 
         render();
 
+        if (speechTimerRef.current) {
+          window.clearTimeout(speechTimerRef.current);
+          speechTimerRef.current = null;
+        }
+        setSpeechVisible(false);
+        setIsJumping(false);
+        transitTrackingRef.current.lookAtVisitor = false;
         transitPhaseRef.current = 'entering';
         queueRemainingTravelOnEntryRef.current = false;
         pendingNextCallbackRef.current = null;
@@ -434,21 +565,20 @@ function TransitSection() {
           paused: true,
           onUpdate: render,
           onComplete: () => {
-            transitPhaseRef.current = 'resting';
-            startFloating();
-            if (queueRemainingTravelOnEntryRef.current) {
-              const cb = pendingNextCallbackRef.current;
-              queueRemainingTravelOnEntryRef.current = false;
-              playRemainingTravel(cb);
-            }
+            transitPhaseRef.current = 'completed';
+            transitTrackingRef.current.lookAtVisitor = true;
+            if (speechTimerRef.current) window.clearTimeout(speechTimerRef.current);
+            speechTimerRef.current = window.setTimeout(() => {
+              setSpeechVisible(true);
+            }, 420);
           },
         });
 
         PARTICLES.forEach((p, i) => {
           const st = particleStatesRef.current[i];
           const enterTime = 0.08 + p.delay;
-          const stopDist1 = Math.max(0, RED_MARK_DIST - (p.stopOffset - BASE_STOP_OFFSET));
-          const travelDuration = Math.max(1.1, stopDist1 / SPEED);
+          const totalTravelDist = TOTAL_DIST + 45;
+          const travelDuration = Math.max(1.8, totalTravelDist / SPEED);
 
           tl.set(st, { dist: 0, opacity: 0, scale: 0, rot: 0 }, 0);
 
@@ -464,16 +594,26 @@ function TransitSection() {
             enterTime
           );
 
-          // Travel smoothly along the intestinal path to the red mark resting position
+          // Travel smoothly and continuously through the entire intestinal path to the bottom exit
           tl.to(
             st,
             {
-              dist: stopDist1,
-              rot: (i % 2 === 0 ? 1 : -1) * (720 + i * 45),
+              dist: totalTravelDist,
+              rot: (i % 2 === 0 ? 1 : -1) * (1440 + i * 90),
               duration: travelDuration,
-              ease: 'power1.inOut',
+              ease: 'none',
             },
             enterTime
+          );
+
+          tl.to(
+            st,
+            {
+              opacity: 0,
+              duration: 0.35,
+              ease: 'power2.in',
+            },
+            enterTime + travelDuration - 0.35
           );
         });
 
@@ -539,25 +679,9 @@ function TransitSection() {
         tl.restart();
       };
 
-      // Expose scroll interceptor for fullpage navigation controller in App.jsx
-      section._handleNextAction = (onComplete) => {
-        if (transitPhaseRef.current === 'resting') {
-          playRemainingTravel(onComplete);
-          return true; // Intercepted: complete remaining travel before advancing to Section 05
-        }
-        if (transitPhaseRef.current === 'traveling_remaining') {
-          if (onComplete) pendingNextCallbackRef.current = onComplete;
-          return true; // Still animating: don't skip ahead
-        }
-        if (transitPhaseRef.current === 'entering') {
-          pendingNextCallbackRef.current = onComplete;
-          if (entryTimelineRef.current) entryTimelineRef.current.timeScale(2.2);
-          queueRemainingTravelOnEntryRef.current = true;
-          return true;
-        }
-        // If already completed, allow normal scrolling into Section 05
-        return false;
-      };
+      // Expose replay & allow direct scroll navigation to next section
+      section._replayAnim = playEntryAnimation;
+      section._handleNextAction = null;
 
       const handleResize = () => {
         cachedLayout = null;
@@ -591,7 +715,7 @@ function TransitSection() {
         // Initial render for proper alignment
         render();
 
-        // "04 / IN TRANSIT" kicker animation
+        // "05 / IN TRANSIT" kicker animation
         if (kickerRef.current) {
           const kickerAnim = gsap.fromTo(
             kickerRef.current,
@@ -670,6 +794,7 @@ function TransitSection() {
           if (entryTimelineRef.current) entryTimelineRef.current.kill();
           if (remainingTimelineRef.current) remainingTimelineRef.current.kill();
           stopFloating();
+          section._replayAnim = null;
           section._handleNextAction = null;
           ctx.revert();
           window.removeEventListener('resize', handleResize);
@@ -683,7 +808,7 @@ function TransitSection() {
     return () => {
       if (gsapCtxRef.current) gsapCtxRef.current.revert();
     };
-  }, []);
+  }, [isMobileView]);
 
   return (
     <section
@@ -693,32 +818,52 @@ function TransitSection() {
       aria-labelledby="transit-title"
     >
       <div className="journey-copy transit-copy">
-        <p ref={kickerRef} className="section-kicker">04 / IN TRANSIT</p>
+        <p ref={kickerRef} className="section-kicker">05 / IN TRANSIT</p>
         <h2 id="transit-title">
           A little further<br />along.
         </h2>
         <p className="journey-description">
           The journey continues through your digestive system, with GTB™ formulated for delivery further along the gut.
         </p>
-        <div className="journey-progress" aria-label="Journey progress: transit, step 2 of 3">
-          <div className="journey-progress-heading">
-            <strong>Follow the journey</strong>
-            <span>02 / 03</span>
+        <div className={`journey-progress journey-stepper-card${speechVisible ? ' is-popup-visible' : ''}`} aria-label="Journey progress: transit, step 2 of 3">
+          <div className="journey-stepper-track" role="tablist" aria-label="Digestive journey stages">
+            {['Stomach', 'Transit', 'Colon'].map((name, index) => {
+              const isCompleted = index < 1;
+              const isCurrent = index === 1;
+              return (
+                <button
+                  key={name}
+                  type="button"
+                  role="tab"
+                  aria-selected={isCurrent}
+                  className={`journey-stepper-step${isCurrent ? ' is-active' : ''}${isCompleted ? ' is-complete' : ''}`}
+                  onClick={() => handleStageSelect(index)}
+                >
+                  <span className="journey-stepper-node" aria-hidden="true" />
+                  <span className="journey-stepper-label">{name}</span>
+                </button>
+              );
+            })}
+            <span className="journey-stepper-line journey-stepper-line-1 is-filled" aria-hidden="true" />
+            <span className="journey-stepper-line journey-stepper-line-2 is-partial" aria-hidden="true" />
           </div>
-          <div className="journey-progress-bars" aria-hidden="true">
-            <span className="is-active" />
-            <span className="is-active" />
-            <span />
-          </div>
-          <div className="journey-stops">
-            <span>Stomach</span>
-            <span className="is-active">Transit</span>
-            <span>Colon</span>
+          <div className="journey-stepper-actions">
+            <button type="button" className="journey-replay-btn" onClick={handleReplayClick}>
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+                <path d="M3 3v5h5" />
+              </svg>
+              <span>Replay</span>
+            </button>
+            <button type="button" className="journey-continue-btn" onClick={handleContinueClick}>
+              <span>Reach the Colon</span>
+              <span className="journey-continue-arrow" aria-hidden="true">→</span>
+            </button>
           </div>
         </div>
       </div>
       <div ref={artRef} className="transit-art" aria-hidden="true">
-        <img className="transit-system-art" src={transitPath} alt="" />
+        <img className="transit-system-art" src={isMobileView ? transitPathMobile : transitPath} alt="" />
 
         {/* 21 Green Particles entering directly from top neck and traveling along the intestine */}
         {PARTICLES.map((p, i) => (
@@ -733,15 +878,22 @@ function TransitSection() {
           />
         ))}
 
-        <div className="transit-mascot">
+        <div
+          className={`transit-mascot${isJumping ? ' is-jumping' : ''}`}
+          onClick={handleMascotClick}
+          style={{ cursor: speechVisible ? 'pointer' : 'default' }}
+        >
           <Suspense fallback={null}>
             <TransitMascot3D targetPosRef={transitTrackingRef} />
           </Suspense>
           <div className="transit-mascot-shadow" aria-hidden="true" />
         </div>
-        <div className="transit-speech">
-          Quite the journey,<br />isn't it?
-        </div>
+        <MascotSpeechBubble
+          visible={speechVisible}
+          text={"Quite the journey,\nisn't it?"}
+          className="transit-speech"
+          jumping={isJumping}
+        />
       </div>
     </section>
   );

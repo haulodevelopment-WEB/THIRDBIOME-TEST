@@ -1,0 +1,35 @@
+.t3b-club-section { min-height: 100svh; padding: clamp(72px, 8.2vh, 88px) 5.2vw clamp(18px, 2.5vh, 30px); box-sizing: border-box; display: flex; align-items: center; background: radial-gradient(ellipse at 14% 55%, #f0e6f780, transparent 60%), radial-gradient(ellipse at 85% 20%, #f2eafa70, transparent 58%), #fcfbfd; color: #242128; }
+@media (min-width: 901px) { .t3b-club-section { height: 100svh; max-height: 100svh; overflow: hidden; } }
+.t3b-club-inner { max-width: 1280px; width: 100%; margin: 0 auto; }
+.t3b-club-heading { margin-bottom: clamp(14px, 2.2vh, 24px); }
+.t3b-club-heading .section-kicker { margin: 0 0 6px; font-size: clamp(12px, 1vw, 15px); }
+.t3b-club-heading h2 { margin: 0 0 6px; font-size: clamp(34px, 3.6vw, 52px); line-height: 1.06; letter-spacing: -.05em; }
+.t3b-club-heading h2 span { color: #607e35; }
+.t3b-club-heading .section-description { max-width: 660px; margin: 0; color: #646b5e; font-size: clamp(14.5px, 1.15vw, 17px); line-height: 1.5; }
+.t3b-club-layout { display: grid; grid-template-columns: 0.92fr 1.08fr; align-items: stretch; gap: 0; background: linear-gradient(145deg, #f8f3fc 0%, #ffffff 55%, #f4f7ef 100%); border: 1px solid #e7def1; border-radius: 26px; box-shadow: 0 14px 40px rgba(64, 38, 92, 0.06); overflow: hidden; }
+.t3b-club-visual { min-width: 0; position: relative; display: flex; align-items: center; justify-content: center; padding: clamp(44px, 4.8vh, 56px) clamp(22px, 2.2vw, 32px) clamp(80px, 8.8vh, 96px); border-right: 1px solid #ece5f3; background: linear-gradient(180deg, rgba(242, 234, 250, 0.28) 0%, rgba(255, 255, 255, 0) 100%); isolation: isolate; }
+.t3b-club-visual-label { position: absolute; top: clamp(18px, 2.2vh, 26px); left: clamp(22px, 2.2vw, 32px); font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #6b5386; }
+.t3b-club-pack { width: min(86%, 335px); max-height: clamp(250px, 33vh, 335px); object-fit: contain; filter: drop-shadow(0 24px 24px rgba(64, 38, 92, 0.14)); transition: transform .5s ease; }
+.t3b-club-checkin { position: absolute; bottom: clamp(16px, 2vh, 24px); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 36px); display: flex; align-items: center; gap: 12px; padding: 11px 18px; border: 1px solid #e7def1; border-radius: 18px; background: #ffffff; box-shadow: 0 10px 24px rgba(64, 38, 92, 0.06); }
+.t3b-club-checkin svg { width: 32px; height: 32px; flex-shrink: 0; color: #8354a6; }
+.t3b-club-checkin strong { display: block; font-size: 14px; font-weight: 600; color: #17151c; }
+.t3b-club-checkin span { display: block; margin-top: 4px; font-size: 12px; color: #68616d; }
+.t3b-club-card { display: flex; flex-direction: column; justify-content: center; padding: clamp(18px, 2.2vh, 26px) clamp(24px, 2.4vw, 34px); }
+.t3b-club-card-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.t3b-club-eyebrow { font-size: 10px; font-weight: 700; letter-spacing: .14em; color: #6b5386; }
+.t3b-club-duration { padding: 7px 12px; border-radius: 18px; background: #f2eafa; border: 1px solid #e7def1; color: #765194; font-size: 11px; font-weight: 600; }
+.t3b-club-benefits { list-style: none; margin: 14px 0; padding: 0; }
+.t3b-club-benefits li { display: flex; align-items: flex-start; gap: 14px; padding: 9px 0; }
+.t3b-club-benefits li + li { border-top: 1px solid #ece5f3; }
+.t3b-club-number { font-size: 11px; font-weight: 600; color: #8354a6; padding-top: 5px; }
+.t3b-club-benefits h3 { margin: 0 0 3px; font-size: 16px; font-weight: 600; letter-spacing: -.02em; color: #17151c; }
+.t3b-club-benefits p { margin: 0; font-size: 13px; line-height: 1.5; color: #68616d; }
+.t3b-club-primary { display: flex; justify-content: space-between; align-items: center; gap: 20px; min-height: 44px; padding: 10px 20px; background: linear-gradient(135deg, #628333 0%, #537126 100%); border-radius: 30px; color: white; font-size: 14.5px; font-weight: 600; box-shadow: 0 4px 14px rgba(83, 113, 38, 0.28); transition: transform .2s ease, filter .2s ease, box-shadow .2s ease; }
+.t3b-club-primary span { font-size: 20px; }
+.t3b-club-actions > p { font-size: 11px; line-height: 1.45; color: #68616d; margin: 8px 0 6px; text-align: center; }
+.t3b-club-secondary { display: flex; justify-content: center; align-items: center; gap: 10px; min-height: 32px; font-size: 12px; font-weight: 600; color: #765194; text-decoration: underline; text-underline-offset: 4px; }
+.t3b-club-section a:focus-visible { outline: 3px solid #8354a6; outline-offset: 5px; }
+@media (hover: hover) { .t3b-club-visual:hover .t3b-club-pack { transform: translateY(-5px) rotate(-2deg); } .t3b-club-primary:hover { box-shadow: 0 6px 18px #526f2c35; } }
+@media (max-width: 800px) { .t3b-club-layout { grid-template-columns: 1fr; } .t3b-club-visual { border-right: 0; border-bottom: 1px solid #ece5f3; min-height: 320px; } .t3b-club-pack { max-height: 220px; } .t3b-club-card { width: 100%; margin: 0; } }
+@media (max-width: 480px) { .t3b-club-section { padding: 100px 6vw 40px; } .t3b-club-visual { min-height: 320px; } .t3b-club-pack { max-height: 210px; } .t3b-club-card { padding: 22px; border-radius: 24px; } .t3b-club-card-top { flex-wrap: wrap; } .t3b-club-checkin { padding: 14px 16px; } }
+@media (prefers-reduced-motion: reduce) { .t3b-club-pack, .t3b-club-primary { transition: none; } .t3b-club-visual:hover .t3b-club-pack { transform: none; } }
