@@ -1,6 +1,4 @@
 
-# Deploy Third Biome React + Vite website to GitHub Pages
-
 name: Deploy Third Biome to GitHub Pages
 
 on:
@@ -29,30 +27,37 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Build production website
+      - name: Build Vite application
         run: npm run build
+
+      - name: Verify production output
+        run: |
+          test -f dist/index.html
+          test -d dist/assets
+          test -d dist/mascot-model
+          ls -lah dist
 
       - name: Setup GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Upload production build
+      - name: Upload production artifact
         uses: actions/upload-pages-artifact@v3
         with:
           path: ./dist
 
   deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
-    runs-on: ubuntu-latest
-    needs: build
 
     steps:
       - name: Deploy to GitHub Pages
