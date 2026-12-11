@@ -2,8 +2,6 @@ import { useState, useEffect, useRef, memo } from 'react';
 import brandLogo from '../assets/images/Brand-LOGO.webp';
 import {
   loadSharedMascotModel,
-  loadTransitMascotModel,
-  loadColonMascotModel,
   onLoadingProgress,
   onModelRenderProgress,
   areAllModelsRendered,
@@ -69,23 +67,21 @@ function LoadingScreen() {
     // Subscribe to real-time model downloading and GPU render progress
     const unsubscribeProgress = onLoadingProgress((calculatedProgress, renderedCount) => {
       setTargetProgress((prev) => Math.max(prev, calculatedProgress));
-      if (areAllModelsRendered() || renderedCount >= 4) {
+      if (areAllModelsRendered() || renderedCount >= 1) {
         setTargetProgress(100);
         setIsReadyToFinish(true);
       }
     });
 
     const unsubscribeRender = onModelRenderProgress((renderedCount) => {
-      if (areAllModelsRendered() || renderedCount >= 4) {
+      if (areAllModelsRendered() || renderedCount >= 1) {
         setTargetProgress(100);
         setIsReadyToFinish(true);
       }
     });
 
-    // Preload shared, transit, and colon mascot models in parallel
+    // Preload only the shared Hero mascot model upfront; below-the-fold models load lazily near viewport
     loadSharedMascotModel().catch(() => {});
-    loadTransitMascotModel().catch(() => {});
-    loadColonMascotModel().catch(() => {});
 
     // Safety fallback (25s) so page never hangs indefinitely in offline/restricted environments
     const safetyTimeout = setTimeout(() => {

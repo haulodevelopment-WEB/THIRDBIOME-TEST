@@ -3,6 +3,7 @@ import transitPath from '../assets/images/intestinal-transit.webp';
 import transitPathMobile from '../assets/images/intestinal-transit-mobile.png';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
 import MascotSpeechBubble from './MascotSpeechBubble.jsx';
+import { useNearViewport } from '../utils/useNearViewport.js';
 
 const TransitMascot3D = lazy(() => import('./TransitMascot3D.jsx'));
 
@@ -294,6 +295,7 @@ function TransitSection() {
   const [speechVisible, setSpeechVisible] = useState(false);
   const [isJumping, setIsJumping] = useState(false);
   const [isMobileView, setIsMobileView] = useState(isMobileTransitViewport);
+  const isNearViewport = useNearViewport(sectionRef);
   const speechTimerRef = useRef(null);
   const jumpTimerRef = useRef(null);
 
@@ -884,7 +886,7 @@ function TransitSection() {
           style={{ cursor: speechVisible ? 'pointer' : 'default' }}
         >
           <Suspense fallback={null}>
-            <TransitMascot3D targetPosRef={transitTrackingRef} />
+            {isNearViewport && <TransitMascot3D targetPosRef={transitTrackingRef} />}
           </Suspense>
           <div className="transit-mascot-shadow" aria-hidden="true" />
         </div>

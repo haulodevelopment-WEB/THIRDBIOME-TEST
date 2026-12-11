@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef, useMemo, useCallback, Suspense, lazy, memo } from 'react';
 import molecule from '../assets/images/7th-Section-Molecule.webp';
+import { useNearViewport } from '../utils/useNearViewport.js';
 
 const ColonMascot3D = lazy(() => import('./ColonMascot3D.jsx'));
 
@@ -38,6 +39,7 @@ function ScienceSection() {
     setActive(index);
   }, []);
   const sectionRef = useRef(null);
+  const isNearViewport = useNearViewport(sectionRef);
   const numberRef = useRef(null);
   const kickerRef = useRef(null);
   const artRef = useRef(null);
@@ -197,7 +199,7 @@ function ScienceSection() {
             title="Click Tabby to jump"
           >
             <Suspense fallback={null}>
-              <ColonMascot3D staticFacingLeft />
+              {isNearViewport && <ColonMascot3D staticFacingLeft />}
             </Suspense>
           </div>
           <div className={`science-speech${isJumping ? ' is-jumping' : ''}`}>Let’s look a<br />little closer.</div>

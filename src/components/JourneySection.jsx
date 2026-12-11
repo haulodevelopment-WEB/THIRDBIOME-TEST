@@ -3,6 +3,7 @@ import digestiveJourney from '../assets/images/digestive-journey.webp';
 import capsule from '../assets/images/green-capsule-remove-shadow.webp';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
 import MascotSpeechBubble from './MascotSpeechBubble.jsx';
+import { useNearViewport } from '../utils/useNearViewport.js';
 
 const JourneyMascot3D = lazy(() => import('./JourneyMascot3D.jsx'));
 
@@ -187,6 +188,7 @@ function JourneySection() {
   const speechTimerRef = useRef(null);
   const jumpTimerRef = useRef(null);
   const sectionRef = useRef(null);
+  const isNearViewport = useNearViewport(sectionRef);
 
   const handleMascotClick = useCallback(() => {
     if (!speechVisible) return;
@@ -1118,7 +1120,7 @@ function JourneySection() {
           style={{ cursor: speechVisible ? 'pointer' : 'default' }}
         >
           <Suspense fallback={null}>
-            <JourneyMascot3D targetPosRef={capsuleScreenPosRef} />
+            {isNearViewport && <JourneyMascot3D targetPosRef={capsuleScreenPosRef} />}
           </Suspense>
           <div className="journey-mascot-shadow" aria-hidden="true" />
         </div>

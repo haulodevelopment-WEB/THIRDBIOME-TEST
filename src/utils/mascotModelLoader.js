@@ -22,8 +22,8 @@ let cachedColonGltfPromise = null;
 // Estimated model file sizes (in bytes) for accurate proportional download tracking
 const MODEL_SIZES = {
   shared: 4.52 * 1024 * 1024,
-  transit: 58.96 * 1024 * 1024,
-  colon: 58.95 * 1024 * 1024,
+  transit: 3.52 * 1024 * 1024,
+  colon: 3.51 * 1024 * 1024,
 };
 
 const modelBytesLoaded = {
@@ -32,17 +32,17 @@ const modelBytesLoaded = {
   colon: 0,
 };
 
-const totalExpectedBytes = MODEL_SIZES.shared + MODEL_SIZES.transit + MODEL_SIZES.colon;
+const totalExpectedBytes = MODEL_SIZES.shared;
 
-// Track complete 3D model rendering across all sections
+// Track complete 3D model rendering for initial above-the-fold readiness
 const renderedSections = new Set();
 const renderListeners = new Set();
 const progressListeners = new Set();
 
-const ACTIVE_3D_SECTIONS = ['hero', 'journey', 'transit', 'colon'];
+const ACTIVE_3D_SECTIONS = ['hero'];
 
 function computeOverallProgress() {
-  const currentBytes = modelBytesLoaded.shared + modelBytesLoaded.transit + modelBytesLoaded.colon;
+  const currentBytes = modelBytesLoaded.shared;
   const downloadFraction = Math.min(1, currentBytes / totalExpectedBytes);
 
   // Download phase: maps 15% -> 80% (65% range)

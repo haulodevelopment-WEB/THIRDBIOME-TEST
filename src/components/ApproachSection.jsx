@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, useCallback, Suspense, lazy, memo } from 'react';
 import bacteria from '../assets/images/probiotic-bacteria.webp';
 import gtbCapsule from '../assets/images/gtb-glass-capsule.webp';
+import { useNearViewport } from '../utils/useNearViewport.js';
 
 const TransitMascot3D = lazy(() => import('./TransitMascot3D.jsx'));
 
@@ -16,6 +17,7 @@ const RowIcon = memo(function RowIcon({ children }) {
 
 function ApproachSection() {
   const sectionRef = useRef(null);
+  const isNearViewport = useNearViewport(sectionRef);
   const kickerRef = useRef(null);
   const mobileStepRef = useRef('top'); // 'top' | 'bottom'
   const approachGazeRef = useRef({ x: 0.55, y: 0.08, phase: 'completed' });
@@ -246,7 +248,7 @@ function ApproachSection() {
             title="Click Tabby to jump"
           >
             <Suspense fallback={null}>
-              <TransitMascot3D targetPosRef={approachGazeRef} />
+              {isNearViewport && <TransitMascot3D targetPosRef={approachGazeRef} />}
             </Suspense>
             <div className="mascot-ground-shadow approach-mascot-shadow" aria-hidden="true" />
           </div>

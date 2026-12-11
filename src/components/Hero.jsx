@@ -3,6 +3,7 @@ import molecule from '../assets/images/microbiome-molecule.webp';
 import capsule from '../assets/images/green-capsule.webp';
 import HeroMascot3D from './HeroMascot3D.jsx';
 import MascotSpeechBubble from './MascotSpeechBubble.jsx';
+import { useNearViewport } from '../utils/useNearViewport.js';
 
 const MOLECULE_PATH =
   'M 240,724 C 275,725 350,650 420,500 C 455,430 480,418 520,418 C 580,418 640,465 720,545 C 780,600 890,670 980,676 C 1040,676 1090,640 1140,530 C 1180,440 1230,375 1285,350 C 1340,325 1410,295 1500,296';
@@ -13,6 +14,7 @@ function Hero() {
   const moleculeRef = useRef(null);
   const svgRef = useRef(null);
   const [showMascotQuote, setShowMascotQuote] = useState(false);
+  const isNearViewport = useNearViewport(heroRef);
 
   const handleWalkComplete = useCallback(() => {
     setShowMascotQuote(true);
@@ -497,11 +499,13 @@ function Hero() {
             </circle>
           </svg>
         </div>
-        <HeroMascot3D
-          onCapsuleTouch={triggerCapsuleGlow}
-          onWalkComplete={handleWalkComplete}
-          onReplayStart={handleReplayStart}
-        />
+        {isNearViewport && (
+          <HeroMascot3D
+            onCapsuleTouch={triggerCapsuleGlow}
+            onWalkComplete={handleWalkComplete}
+            onReplayStart={handleReplayStart}
+          />
+        )}
         <MascotSpeechBubble
           visible={showMascotQuote}
           text={"Hi! I’m Tabby — ready to fuel\nyour gut with butyrate?"}

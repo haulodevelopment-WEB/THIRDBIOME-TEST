@@ -1,10 +1,13 @@
 import { memo, useRef, Suspense, lazy } from 'react';
 import packImage from '../assets/images/biome-balance-pack.webp';
 import './closing-section.css';
+import { useNearViewport } from '../utils/useNearViewport.js';
 
 const TransitMascot3D = lazy(() => import('./TransitMascot3D.jsx'));
 
 function ClosingSection() {
+  const sectionRef = useRef(null);
+  const isNearViewport = useNearViewport(sectionRef);
   const mascotTargetRef = useRef({
     x: 0.3,
     y: 0.52,
@@ -14,7 +17,7 @@ function ClosingSection() {
   });
 
   return (
-    <section className="closing-section" id="shop" aria-labelledby="closing-title">
+    <section ref={sectionRef} className="closing-section" id="shop" aria-labelledby="closing-title">
       <div className="closing-inner">
         <div className="closing-visual">
           <div className="closing-pack-stage">
@@ -29,7 +32,7 @@ function ClosingSection() {
             </div>
             <div className="closing-mascot-3d" aria-hidden="true">
               <Suspense fallback={null}>
-                <TransitMascot3D targetPosRef={mascotTargetRef} faceFront />
+                {isNearViewport && <TransitMascot3D targetPosRef={mascotTargetRef} faceFront />}
               </Suspense>
               <span className="transit-mascot-shadow closing-mascot-shadow" aria-hidden="true" />
             </div>

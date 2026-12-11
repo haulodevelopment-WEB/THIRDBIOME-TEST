@@ -3,6 +3,7 @@ import colon from '../assets/images/colon-section-art-clean.webp';
 import colonMobile from '../assets/images/colon-section-art-mobile.png';
 import capsule from '../assets/images/capsule-green-ball.webp';
 import MascotSpeechBubble from './MascotSpeechBubble.jsx';
+import { useNearViewport } from '../utils/useNearViewport.js';
 
 const ColonMascot3D = lazy(() => import('./ColonMascot3D.jsx'));
 
@@ -159,6 +160,7 @@ function ColonSection() {
   const [speechVisible, setSpeechVisible] = useState(false);
   const [isJumping, setIsJumping] = useState(false);
   const [isMobileView, setIsMobileView] = useState(isMobileColonViewport);
+  const isNearViewport = useNearViewport(sectionRef);
   const speechTimerRef = useRef(null);
   const jumpTimerRef = useRef(null);
 
@@ -828,7 +830,7 @@ function ColonSection() {
           title={speechVisible ? 'Click Tabby to jump' : 'Click Tabby to replay animation'}
         >
           <Suspense fallback={null}>
-            <ColonMascot3D targetPosRef={colonTrackingRef} />
+            {isNearViewport && <ColonMascot3D targetPosRef={colonTrackingRef} />}
           </Suspense>
           <div className="colon-mascot-shadow" aria-hidden="true" />
         </div>

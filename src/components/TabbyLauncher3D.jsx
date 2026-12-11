@@ -1,6 +1,7 @@
 import { memo, useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import face from '../assets/images/tabby-face.webp';
 
@@ -148,7 +149,9 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
       const light = new THREE.DirectionalLight(0xffffff, 2);
       light.position.set(2, 3, 5); scene.add(light);
       resize();
-      new GLTFLoader().load('/mascot-model/Dobby_Circle_Peek_Wink.glb', (gltf) => {
+      const gltfLoader = new GLTFLoader();
+      gltfLoader.setMeshoptDecoder(MeshoptDecoder);
+      gltfLoader.load('/mascot-model/Dobby_Circle_Peek_Wink.glb', (gltf) => {
         if (disposed) { disposeModel(gltf.scene); return; }
         model = gltf.scene;
         // Match the pink resin and violet headband in the launcher reference.
