@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
 import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
+import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
 
 // Exact resting quaternions from Hero_Idle for clean, normal standing posture
 const REST_ARM_L_QUAT = new THREE.Quaternion(0.8693197, 0.2560808, 0.4054994, -0.1194494);
@@ -253,13 +254,13 @@ function JourneyMascot3D({ targetPosRef }) {
 
     // 3. Renderer setup matching Three.js studio specifications
     try {
+      const isMobile = isMobileViewport();
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isMobile,
         alpha: true,
         powerPreference: 'high-performance',
       });
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
+      renderer.setPixelRatio(getEffectiveDpr(isMobile));
       renderer.setSize(width, height);
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -462,7 +463,7 @@ function JourneyMascot3D({ targetPosRef }) {
 
           // Pre-compile shaders and perform an initial render
           renderer.compile(scene, camera);
-          renderer.render(scene, camera);
+          if (!document.hidden) renderer.render(scene, camera);
 
           setModelLoaded(true);
           notifyModelRendered('journey');
@@ -941,7 +942,7 @@ function JourneyMascot3D({ targetPosRef }) {
         if (dict['Blink'] !== undefined) infl[dict['Blink']] = currentBlinkWeight;
       }
 
-      renderer.render(scene, camera);
+      if (!document.hidden) renderer.render(scene, camera);
     };
 
     return () => {

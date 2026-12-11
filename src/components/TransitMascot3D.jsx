@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { loadTransitMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
 import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
+import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
 
 // Action sequence states matching user specification:
 // SITTING CROSS-LEGGED -> WATCH GREEN PARTICLES -> UNCROSS LEGS -> STAND UP -> POINT TOWARDS PARTICLES -> CURIOUS EXPLORATION -> HAPPY LITTLE JUMP -> FINAL STANDING POSE
@@ -122,13 +123,13 @@ function TransitMascot3D({ targetPosRef, faceFront = false }) {
 
     // 3. Renderer setup
     try {
+      const isMobile = isMobileViewport();
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isMobile,
         alpha: true,
         powerPreference: 'high-performance',
       });
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
+      renderer.setPixelRatio(getEffectiveDpr(isMobile));
       renderer.setSize(width, height);
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -298,7 +299,7 @@ function TransitMascot3D({ targetPosRef, faceFront = false }) {
 
           // Pre-compile shaders and perform an initial render so GPU buffers and materials are fully warm
           renderer.compile(scene, camera);
-          renderer.render(scene, camera);
+          if (!document.hidden) renderer.render(scene, camera);
 
           notifyModelRendered('transit');
         })
@@ -928,7 +929,7 @@ function TransitMascot3D({ targetPosRef, faceFront = false }) {
         if (dict['Ear_Follow'] !== undefined) infl[dict['Ear_Follow']] = THREE.MathUtils.clamp(exprState.currentEarFollow, 0, 1);
       }
 
-      renderer.render(scene, camera);
+      if (!document.hidden) renderer.render(scene, camera);
     };
 
     return () => {

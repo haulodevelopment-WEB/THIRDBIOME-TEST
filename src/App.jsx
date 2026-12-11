@@ -19,6 +19,7 @@ import GutQuizSection from './components/GutQuizSection.jsx';
 import ClosingSection from './components/ClosingSection.jsx';
 import Footer from './components/Footer.jsx';
 import TabbyChatWidget from './components/TabbyChatWidget.jsx';
+import PerfOverlay from './components/PerfOverlay.jsx';
 
 export default function App() {
   const isAnimatingRef = useRef(false);
@@ -567,6 +568,7 @@ export default function App() {
         <Footer />
       </div>
       <TabbyChatWidget />
+      <PerfOverlay />
     </main>
   );
 }

@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import face from '../assets/images/tabby-face.webp';
+import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
 
 const TURN_DURATION = 0.65;
 const END_TIME = 2.5 + TURN_DURATION;
@@ -61,10 +61,19 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
         });
       }
     };
+    const isMobileEnv = isMobileViewport();
+    let lastIdleDraw = 0;
     const tick = (now) => {
       if (disposed || document.hidden || !host.clientWidth || !host.clientHeight) { last = 0; return; }
-      elapsed += last ? Math.min((now - last) / 1000, .05) : 0;
+      const dt = last ? Math.min((now - last) / 1000, .05) : 0;
+      elapsed += dt;
       last = now;
+      // Throttle idle sway on mobile to ~24 fps so Sections 4-6 get full GPU headroom
+      if (isMobileEnv && elapsed >= END_TIME && now - lastIdleDraw < 40) {
+        frame = requestAnimationFrame(tick);
+        return;
+      }
+      lastIdleDraw = now;
       applyPose(elapsed);
       render();
       host.dataset.animationTime = elapsed.toFixed(2);
@@ -132,22 +141,55 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
     observer.observe(host);
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('thirdbiome-loading-done', loadingDone);
+    let onContextLost = null;
+    let onContextRestored = null;
     try {
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'low-power' });
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+      const isMobile = isMobileViewport();
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile, powerPreference: 'high-performance' });
+      renderer.setPixelRatio(getEffectiveDpr(isMobile));
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = 1.0;
       renderer.setClearColor(0, 0);
+      const buildEnvironment = () => {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const room = new RoomEnvironment();
+        const nextEnv = pmrem.fromScene(room, 0.04).texture;
+        room.dispose();
+        pmrem.dispose();
+        if (environment) environment.dispose();
+        environment = nextEnv;
+        scene.environment = environment;
+        scene.environmentIntensity = 0.85;
+      };
+      onContextLost = (e) => {
+        e.preventDefault();
+        cancelAnimationFrame(frame);
+        last = 0;
+        setReady(false);
+      };
+      onContextRestored = () => {
+        if (disposed || !model) return;
+        buildEnvironment();
+        setReady(true);
+        applyPose(elapsed);
+        render();
+        if (!document.hidden && !reducedMotion.matches) {
+          cancelAnimationFrame(frame);
+          last = 0;
+          frame = requestAnimationFrame(tick);
+        }
+      };
+      renderer.domElement.addEventListener('webglcontextlost', onContextLost);
+      renderer.domElement.addEventListener('webglcontextrestored', onContextRestored);
       host.appendChild(renderer.domElement);
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const room = new RoomEnvironment();
-      environment = pmrem.fromScene(room);
-      scene.environment = environment.texture;
-      room.dispose(); pmrem.dispose();
-      scene.add(new THREE.HemisphereLight(0xffffff, 0xc5b4d5, 1.2));
-      const light = new THREE.DirectionalLight(0xffffff, 2);
-      light.position.set(2, 3, 5); scene.add(light);
+      buildEnvironment();
+      const keyLight = new THREE.DirectionalLight(0xfff5fa, 1.8);
+      keyLight.position.set(-3, 5, 4);
+      scene.add(keyLight);
+      const fillLight = new THREE.DirectionalLight(0xf0eaff, 0.75);
+      fillLight.position.set(4, 2, 2);
+      scene.add(fillLight);
       resize();
       const gltfLoader = new GLTFLoader();
       gltfLoader.setMeshoptDecoder(MeshoptDecoder);
@@ -161,17 +203,19 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
           materials.forEach(material => {
             if (material.name.includes('Outer_Coating')) {
               material.color.setRGB(0.9568627450980393, 0.49411764705882355, 0.6823529411764706);
-              material.transparent = true;
-              material.opacity = 0.45;
               material.side = THREE.FrontSide;
               material.depthWrite = false;
-              material.roughness = 0.22;
               object.renderOrder = 1;
             } else if (['Original_Character_Colours', 'Soft_Pink_Inner_Core'].includes(material.name)) {
               material.color.setRGB(0.9568627450980393, 0.49411764705882355, 0.6823529411764706);
-              material.roughness = 0.28;
+            } else if (material.name === 'tripo_mat_21a432b4') {
+              material.color.setRGB(0.596078431372549, 0.38823529411764707, 0.7725490196078432);
             }
-            material.envMapIntensity = 0.8;
+            if (isMobile) {
+              if ('clearcoat' in material) material.clearcoat = 0;
+              if ('normalMap' in material && material.normalMap) material.normalMap = null;
+              material.needsUpdate = true;
+            }
           });
         });
         scene.add(model);
@@ -210,6 +254,10 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
       disposed = true; replayFnRef.current = null; cancelAnimationFrame(frame); observer.disconnect();
       window.removeEventListener('thirdbiome-loading-done', loadingDone);
       document.removeEventListener('visibilitychange', visibility);
+      if (renderer?.domElement) {
+        if (onContextLost) renderer.domElement.removeEventListener('webglcontextlost', onContextLost);
+        if (onContextRestored) renderer.domElement.removeEventListener('webglcontextrestored', onContextRestored);
+      }
       mixer?.stopAllAction();
       if (model) { mixer?.uncacheRoot(model); disposeModel(model); }
       environment?.dispose(); renderer?.dispose(); renderer?.domElement.remove();
@@ -221,7 +269,6 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
   }, [replayTrigger]);
 
   return <span className={`tabby-launcher-model${ready ? ' is-ready' : ''}`} aria-hidden="true">
-    <img className="tabby-launcher-fallback" src={face} alt="" />
     <span className="tabby-launcher-canvas" ref={mountRef} />
   </span>;
 }

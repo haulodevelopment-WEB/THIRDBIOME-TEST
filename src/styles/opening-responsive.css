@@ -420,6 +420,10 @@
     transform: scaleY(1.06);
   }
 
+  :is(#how-it-works .stomach-particle, #transit .transit-capsule, #colon .colon-capsule) {
+    filter: none !important;
+  }
+
   #transit .transit-system-art {
     top: 0;
     bottom: 0;

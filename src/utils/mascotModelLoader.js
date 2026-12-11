@@ -21,9 +21,9 @@ let cachedColonGltfPromise = null;
 
 // Estimated model file sizes (in bytes) for accurate proportional download tracking
 const MODEL_SIZES = {
-  shared: 4.52 * 1024 * 1024,
-  transit: 3.52 * 1024 * 1024,
-  colon: 3.51 * 1024 * 1024,
+  shared: 1.75 * 1024 * 1024,
+  transit: 2.3 * 1024 * 1024,
+  colon: 2.3 * 1024 * 1024,
 };
 
 const modelBytesLoaded = {

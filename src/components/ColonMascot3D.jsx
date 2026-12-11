@@ -4,6 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { loadColonMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
 import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
+import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
 
 // Action sequence states for Section 05:
 // CONFIDENT WALK → ENERGETIC WALKING JUMP → CUSHIONED LANDING → CELL DISCOVERY → POINT AT CELLS → MICROSCOPIC INSPECTION → ENERGY DISCOVERY → PROUD THUMBS-UP → FINAL RELAXED IDLE
@@ -259,13 +260,13 @@ function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
 
     // 3. Renderer setup
     try {
+      const isMobile = isMobileViewport();
       renderer = new THREE.WebGLRenderer({
-        antialias: true,
+        antialias: !isMobile,
         alpha: true,
         powerPreference: 'high-performance',
       });
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
+      renderer.setPixelRatio(getEffectiveDpr(isMobile));
       renderer.setSize(width, height);
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
@@ -455,7 +456,7 @@ function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
           updateCameraFraming();
 
           renderer.compile(scene, camera);
-          renderer.render(scene, camera);
+          if (!document.hidden) renderer.render(scene, camera);
 
           notifyModelRendered('colon');
 
@@ -1149,7 +1150,7 @@ function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
         if (dict['Ear_Follow'] !== undefined) infl[dict['Ear_Follow']] = THREE.MathUtils.clamp(exprState.currentEarFollow, 0, 1);
       }
 
-      renderer.render(scene, camera);
+      if (!document.hidden) renderer.render(scene, camera);
     };
 
     return () => {

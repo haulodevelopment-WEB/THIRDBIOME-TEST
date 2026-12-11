@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
+import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
 
 // High-contrast silicone toy textures
 const VEST_TEXTURE_PATH = '/mascot-model/vest_recolored_v3.jpg';
@@ -285,13 +286,13 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
 
     // 3. Renderer setup matching Tabby Three.js viewer specifications
     try {
+      const isMobile = isMobileViewport();
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: true,
+        antialias: !isMobile,
         powerPreference: 'high-performance',
       });
-      const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, isMobile ? 1.25 : 1.5));
+      renderer.setPixelRatio(getEffectiveDpr(isMobile));
       renderer.setClearColor(0x000000, 0);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -542,7 +543,7 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
           updateCameraFraming();
 
           renderer.compile(scene, camera);
-          renderer.render(scene, camera);
+          if (!document.hidden) renderer.render(scene, camera);
 
           notifyModelRendered('hero');
         })
@@ -1233,7 +1234,7 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
         }
       }
 
-      renderer.render(scene, camera);
+      if (!document.hidden) renderer.render(scene, camera);
     };
 
     // Cleanup

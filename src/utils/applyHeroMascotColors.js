@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { isMobileViewport } from './perfConfig.js';
 
 const VEST_TEXTURE_PATH = '/mascot-model/vest_recolored_v3.jpg';
 const SHOE_TEXTURE_PATH = '/mascot-model/shoe_recolored_v3.jpg';
@@ -24,6 +25,7 @@ export function createMascotTextureLoader() {
     shoeTexture,
     applyToModel(model) {
       if (!model) return;
+      const mobile = isMobileViewport();
       model.traverse((object) => {
         if (!object.isMesh || !object.material) return;
         const materials = Array.isArray(object.material) ? object.material : [object.material];
@@ -71,6 +73,12 @@ export function createMascotTextureLoader() {
             material.map = shoeTexture;
             material.roughness = 0.12;
             material.metalness = 0.0;
+          }
+          if (mobile) {
+            if ('clearcoat' in material) material.clearcoat = 0;
+            if ('clearcoatNormalMap' in material && material.clearcoatNormalMap) material.clearcoatNormalMap = null;
+            if ('normalMap' in material && material.normalMap) material.normalMap = null;
+            if ('roughnessMap' in material && material.roughnessMap) material.roughnessMap = null;
           }
           material.needsUpdate = true;
         }
