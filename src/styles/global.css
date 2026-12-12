@@ -3627,14 +3627,6 @@ section[id] {
   display: block;
   position: relative;
   z-index: 2;
-  -webkit-box-reflect: below -20px linear-gradient(to bottom,
-      transparent 0px,
-      transparent 8px,
-      rgba(0, 0, 0, 0.38) 11px,
-      rgba(0, 0, 0, 0.20) 24px,
-      rgba(0, 0, 0, 0.05) 45px,
-      transparent 65px,
-      transparent 100%);
 }
 
 .transit-speech {

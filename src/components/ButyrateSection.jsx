@@ -1,4 +1,5 @@
 import { useEffect, useRef, memo } from 'react';
+import { ArrowRightIcon, ArrowUpRightIcon } from './ArrowIcon.jsx';
 import molecule from '../assets/images/microbiome-molecule-grounded.webp';
 import capsule from '../assets/images/green-capsule.webp';
 import cellularEnergy from '../assets/images/feature-cellular-energy.webp';
@@ -144,7 +145,7 @@ function ButyrateSection() {
           <p className="section-description">Made naturally by your gut microbes when they break down dietary fibre, butyrate helps keep your colon healthy.</p>
           <a href="#science" className="butyrate-science-link">
             <span>Explore the science</span>
-            <span className="butyrate-science-arrow" aria-hidden="true">↗</span>
+            <span className="butyrate-science-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
           </a>
         </div>
         <div className="butyrate-visual" aria-hidden="true">
@@ -170,7 +171,7 @@ function ButyrateSection() {
             <h3>{feature.title}</h3>
             <p>{feature.description}</p>
             <span className="feature-arrow-btn" aria-hidden="true">
-              →
+              <ArrowRightIcon />
             </span>
           </a>
         ))}

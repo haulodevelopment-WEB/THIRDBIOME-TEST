@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { ArrowRightIcon } from './ArrowIcon.jsx';
 import './gut-quiz-section.css';
 
 function GutQuizSection() {
@@ -27,7 +28,7 @@ function GutQuizSection() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Take the gut quiz <span aria-hidden="true">→</span>
+                Take the gut quiz <span aria-hidden="true"><ArrowRightIcon /></span>
               </a>
               <p className="gut-quiz-note">An educational self-check, not a medical diagnosis.</p>
             </div>

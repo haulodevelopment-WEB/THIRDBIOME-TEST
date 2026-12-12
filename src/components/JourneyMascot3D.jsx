@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
 import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
-import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
+import { bindWebGLContextRecovery, bindZoomAwareDpr, getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
 
 // Exact resting quaternions from Hero_Idle for clean, normal standing posture
 const REST_ARM_L_QUAT = new THREE.Quaternion(0.8693197, 0.2560808, 0.4054994, -0.1194494);
@@ -256,7 +256,7 @@ function JourneyMascot3D({ targetPosRef }) {
     try {
       const isMobile = isMobileViewport();
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile,
+        antialias: true,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -277,17 +277,25 @@ function JourneyMascot3D({ targetPosRef }) {
 
     // 4. Studio Environment & Lighting (Balanced to prevent white light wash-out)
     let envTexture = null;
-    try {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const studio = new RoomEnvironment();
-      envTexture = pmrem.fromScene(studio, 0.04).texture;
-      scene.environment = envTexture;
-      scene.environmentIntensity = 0.85;
-      studio.dispose();
-      pmrem.dispose();
-    } catch (err) {
-      console.warn('[JourneyMascot3D] RoomEnvironment setup failed:', err);
-    }
+    const buildEnvironment = () => {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const studio = new RoomEnvironment();
+        const nextEnv = pmrem.fromScene(studio, 0.04).texture;
+        studio.dispose();
+        pmrem.dispose();
+        if (envTexture) envTexture.dispose();
+        envTexture = nextEnv;
+        scene.environment = envTexture;
+        scene.environmentIntensity = 0.85;
+      } catch (err) {
+        console.warn('[JourneyMascot3D] RoomEnvironment setup failed:', err);
+      }
+    };
+    buildEnvironment();
+    const unbindContextRecovery = bindWebGLContextRecovery(renderer, scene, buildEnvironment, () => {
+      if (mascotModel && camera) renderer.render(scene, camera);
+    });
 
     // Key Light (warm soft white from top-front-left)
     const keyLight = new THREE.DirectionalLight(0xfff5fa, 1.8);
@@ -502,6 +510,7 @@ function JourneyMascot3D({ targetPosRef }) {
 
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
+    const unbindZoomDpr = bindZoomAwareDpr(renderer, container, isMobileViewport(), updateCameraFraming);
 
     // 9. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
     let isRunning = false;
@@ -950,6 +959,8 @@ function JourneyMascot3D({ targetPosRef }) {
       stopLoop();
       window.removeEventListener('mousemove', handleMouseMove);
       resizeObserver.disconnect();
+      unbindZoomDpr();
+      unbindContextRecovery();
       visibilityObserver.disconnect();
 
       if (mixer) {

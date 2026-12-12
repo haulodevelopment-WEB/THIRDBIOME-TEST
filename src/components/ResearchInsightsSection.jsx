@@ -1,4 +1,5 @@
 import { memo, useCallback, useRef } from 'react';
+import { ArrowUpRightIcon } from './ArrowIcon.jsx';
 import frostedBg from '../assets/images/research-insights/gtb-frosted-bg-purple.jpg';
 import stewardship from '../assets/images/research-insights/rweStewardship.jpg';
 import calmer from '../assets/images/research-insights/rweCalmer.jpg';
@@ -30,9 +31,9 @@ function PanelContent({ frosted = false }) {
         <div className="research-insights-stat"><span>GTB ARM</span><p>Reported stool butyrate<br /><small>Change from baseline over 45 days</small></p><strong>+74%</strong></div>
         <p className="research-insights-meta">CTRI/2025/09/094597 · No placebo arm</p>
         {frosted ? (
-          <span className="research-insights-cta">View the study <span aria-hidden="true">↗</span></span>
+          <span className="research-insights-cta">View the study <span aria-hidden="true"><ArrowUpRightIcon /></span></span>
         ) : (
-          <a className="research-insights-cta" href="https://thirdbiome.com/evidence">View the study <span aria-hidden="true">↗</span></a>
+          <a className="research-insights-cta" href="https://thirdbiome.com/evidence">View the study <span aria-hidden="true"><ArrowUpRightIcon /></span></a>
         )}
       </div>
     </>

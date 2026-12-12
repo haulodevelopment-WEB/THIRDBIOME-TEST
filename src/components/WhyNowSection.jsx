@@ -1,4 +1,5 @@
 import { memo, useEffect, useRef } from 'react';
+import { ArrowRightIcon } from './ArrowIcon.jsx';
 import gutVideo from '../assets/videos/why-now.mp4';
 import './why-now.css';
 
@@ -27,7 +28,7 @@ function WhyNowSection() {
           <p className="section-kicker">03 / WHY NOW</p>
           <h2 id="why-now-title">Gut care <span>evolves</span><br />with each<br />generation.</h2>
           <p className="section-description">You don’t eat like your grandparents did, the diet, the pace, the food groups, it’s all changed. But your gut still runs on ancient wiring. It needs a modern, measurable tool to keep up.</p>
-          <a className="why-now-cta" href="#how-it-works">See how it works <span aria-hidden="true">→</span></a>
+          <a className="why-now-cta" href="#how-it-works">See how it works <span aria-hidden="true"><ArrowRightIcon /></span></a>
         </div>
         <div className="why-now-media">
           <video ref={videoRef} src={gutVideo} muted loop playsInline preload="metadata" aria-label="Translucent human torso with a glowing digestive system" />

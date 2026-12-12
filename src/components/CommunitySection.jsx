@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react';
+import { ArrowLeftIcon, ArrowRightIcon } from './ArrowIcon.jsx';
 
 import poojaPoster from '../assets/images/community/pooja-gowda.jpg';
 import chakradharPoster from '../assets/images/community/chakradhar.jpg';
@@ -174,7 +175,7 @@ function CommunitySection() {
               disabled={!canScrollPrev}
               aria-label="Previous community stories"
             >
-              <span aria-hidden="true">←</span>
+              <span aria-hidden="true"><ArrowLeftIcon /></span>
             </button>
             <button
               type="button"
@@ -183,7 +184,7 @@ function CommunitySection() {
               disabled={!canScrollNext}
               aria-label="Next community stories"
             >
-              <span aria-hidden="true">→</span>
+              <span aria-hidden="true"><ArrowRightIcon /></span>
             </button>
           </div>
         </div>

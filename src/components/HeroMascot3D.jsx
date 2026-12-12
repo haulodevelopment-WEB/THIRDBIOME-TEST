@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { loadSharedMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
-import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
+import { bindWebGLContextRecovery, bindZoomAwareDpr, getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
+import { applyCleanEyeShader } from '../utils/applyHeroMascotColors.js';
 
 // High-contrast silicone toy textures
 const VEST_TEXTURE_PATH = '/mascot-model/vest_recolored_v3.jpg';
@@ -292,7 +293,7 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
       const isMobile = isMobileViewport();
       renderer = new THREE.WebGLRenderer({
         alpha: true,
-        antialias: !isMobile,
+        antialias: true,
         powerPreference: 'high-performance',
       });
       renderer.setPixelRatio(getEffectiveDpr(isMobile));
@@ -310,17 +311,25 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
     }
 
     // 4. Studio Environment & Lighting (Balanced to prevent white wash-out)
-    try {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const studio = new RoomEnvironment();
-      envTexture = pmrem.fromScene(studio, 0.04).texture;
-      scene.environment = envTexture;
-      scene.environmentIntensity = 0.85;
-      studio.dispose();
-      pmrem.dispose();
-    } catch (err) {
-      console.warn('[HeroMascot3D] RoomEnvironment failed, using fallback lighting:', err);
-    }
+    const buildEnvironment = () => {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const studio = new RoomEnvironment();
+        const nextEnv = pmrem.fromScene(studio, 0.04).texture;
+        studio.dispose();
+        pmrem.dispose();
+        if (envTexture) envTexture.dispose();
+        envTexture = nextEnv;
+        scene.environment = envTexture;
+        scene.environmentIntensity = 0.85;
+      } catch (err) {
+        console.warn('[HeroMascot3D] RoomEnvironment failed, using fallback lighting:', err);
+      }
+    };
+    buildEnvironment();
+    const unbindContextRecovery = bindWebGLContextRecovery(renderer, scene, buildEnvironment, () => {
+      if (mascotModel && camera) renderer.render(scene, camera);
+    });
 
     // Key Light (warm soft white from top-front-left)
     const keyLight = new THREE.DirectionalLight(0xfff5fa, 1.8);
@@ -334,13 +343,37 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
 
     // 5. Load GLB Model & Texture Maps
     const textureLoader = new THREE.TextureLoader();
-    vestTexture = textureLoader.load(VEST_TEXTURE_PATH);
+    const maxAnisotropy = renderer.capabilities.getMaxAnisotropy() || 1;
+    let vestLoaded = false;
+    let shoeLoaded = false;
+    const pendingVestMaterials = new Set();
+    const pendingShoeMaterials = new Set();
+
+    vestTexture = textureLoader.load(VEST_TEXTURE_PATH, () => {
+      vestLoaded = true;
+      vestTexture.needsUpdate = true;
+      for (const mat of pendingVestMaterials) {
+        mat.map = vestTexture;
+        mat.needsUpdate = true;
+      }
+      pendingVestMaterials.clear();
+    });
     vestTexture.colorSpace = THREE.SRGBColorSpace;
     vestTexture.flipY = false;
+    vestTexture.anisotropy = maxAnisotropy;
 
-    shoeTexture = textureLoader.load(SHOE_TEXTURE_PATH);
+    shoeTexture = textureLoader.load(SHOE_TEXTURE_PATH, () => {
+      shoeLoaded = true;
+      shoeTexture.needsUpdate = true;
+      for (const mat of pendingShoeMaterials) {
+        mat.map = shoeTexture;
+        mat.needsUpdate = true;
+      }
+      pendingShoeMaterials.clear();
+    });
     shoeTexture.colorSpace = THREE.SRGBColorSpace;
     shoeTexture.flipY = false;
+    shoeTexture.anisotropy = maxAnisotropy;
 
     let modelRadius = 1;
     let modelCenter = new THREE.Vector3(0, 0.85, 0);
@@ -403,6 +436,11 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
             const materials = Array.isArray(object.material) ? object.material : [object.material];
 
             for (const material of materials) {
+              for (const mapKey of ['map', 'normalMap', 'roughnessMap', 'clearcoatNormalMap']) {
+                if (material[mapKey]) {
+                  material[mapKey].anisotropy = maxAnisotropy;
+                }
+              }
               if (
                 material.name.startsWith('Milky_Pink_Outer_Coating') ||
                 material.name.includes('Outer_Coating') ||
@@ -410,14 +448,23 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
                 object.name.includes('Pink_Resin')
               ) {
                 material.depthWrite = false;
+                material.transparent = true;
+                material.opacity = Math.min(material.opacity ?? 1, 0.25);
                 material.side = THREE.FrontSide;
                 object.renderOrder = 1;
+                material.needsUpdate = true;
+              } else if (material.name === 'Original_Character_Colours') {
+                applyCleanEyeShader(material, object);
               } else if (
                 material.name === 'tripo_mat_932834f6' ||
                 object.name === 'Vest' ||
                 object.name.includes('932834f6')
               ) {
-                material.map = vestTexture;
+                if (vestLoaded) {
+                  material.map = vestTexture;
+                } else {
+                  pendingVestMaterials.add(material);
+                }
                 material.roughness = 0.18;
                 material.metalness = 0.0;
                 material.needsUpdate = true;
@@ -435,7 +482,11 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
                 object.name.includes('Shoe') ||
                 object.name.includes('3fc78d8b')
               ) {
-                material.map = shoeTexture;
+                if (shoeLoaded) {
+                  material.map = shoeTexture;
+                } else {
+                  pendingShoeMaterials.add(material);
+                }
                 material.roughness = 0.12;
                 material.metalness = 0.0;
                 material.needsUpdate = true;
@@ -649,6 +700,7 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
 
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
+    const unbindZoomDpr = bindZoomAwareDpr(renderer, container, isMobileViewport(), updateCameraFraming);
 
     // 9. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
     let isVisible = false;
@@ -957,13 +1009,13 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
             const dur = DURATIONS[PHASES.JUMP];
             const p = Math.min(phaseTimer / dur, 1.0);
 
-            targetBodyTurn = THREE.MathUtils.lerp(0.25, -0.62, Math.min(p * 1.4, 1.0));
+            targetBodyTurn = THREE.MathUtils.lerp(0.25, 0.0, Math.min(p * 1.4, 1.0));
             targetReachBlend = 0;
             targetLookCapsuleBlend = 0;
             targetJumpBlend = Math.sin(p * Math.PI);
 
             if (mascotPivot && modelCenter) {
-              const jumpOffset = targetJumpBlend * 0.32;
+              const jumpOffset = targetJumpBlend * 0.18;
               mascotPivot.position.x = modelCenter.x;
               mascotPivot.position.y = modelCenter.y + jumpOffset;
               mascotPivot.position.z = modelCenter.z;
@@ -989,7 +1041,7 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
             const dur = DURATIONS[PHASES.LAND];
             const p = Math.min(phaseTimer / dur, 1.0);
 
-            targetBodyTurn = THREE.MathUtils.lerp(0.25, -0.62, Math.min(p * 1.4, 1.0));
+            targetBodyTurn = THREE.MathUtils.lerp(0.25, 0.0, Math.min(p * 1.4, 1.0));
             targetReachBlend = 0;
             targetLookCapsuleBlend = 0;
             const bounce = -0.05 * Math.exp(-4.5 * p) * Math.sin(p * Math.PI * 1.5);
@@ -1015,7 +1067,7 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
           // PHASE 11: Continuous Normal Standing Idle
           case PHASES.IDLE:
           default: {
-            targetBodyTurn = -0.62;
+            targetBodyTurn = 0.0;
             targetReachBlend = 0;
             targetLookCapsuleBlend = 0;
             targetJumpBlend = 0;
@@ -1198,10 +1250,10 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
       }
       currentBlinkWeight = THREE.MathUtils.clamp(currentBlinkWeight, 0, 1.0);
 
-      // Eye & Expression Calculations during Idle (eyeball pupils pointed down towards green capsule)
+      // Eye & Expression Calculations during Idle (keep pupils symmetrically centered)
       if (currentPhase === PHASES.IDLE || prefersReducedMotion) {
-        targetEyeRight = THREE.MathUtils.clamp(0.98 + mouse.x * 0.02, 0.92, 1.0);
-        targetEyeUp = THREE.MathUtils.clamp(0.0 - mouse.y * 0.02, 0.0, 0.04);
+        targetEyeRight = THREE.MathUtils.clamp(0.50 + mouse.x * 0.08, 0.40, 0.62);
+        targetEyeUp = THREE.MathUtils.clamp(0.48 - mouse.y * 0.08, 0.36, 0.60);
         targetBrows = THREE.MathUtils.clamp(Math.max(0, -mouse.y * 0.5), 0.0, 0.4);
         targetSmile = 0.22 + 0.08 * Math.sin(elapsedTime * 2.0); // Natural resting smile
         targetEyesWide = THREE.MathUtils.clamp(Math.abs(mouse.x) * 0.4, 0.0, 0.25);
@@ -1251,7 +1303,11 @@ function HeroMascot3D({ onCapsuleTouch, onWalkComplete, onReplayStart }) {
       clearTimeout(loaderFallbackTimer);
       container.removeEventListener('click', handleClick);
       resizeObserver.disconnect();
+      unbindZoomDpr();
+      unbindContextRecovery();
       visibilityObserver.disconnect();
+      pendingVestMaterials.clear();
+      pendingShoeMaterials.clear();
 
       if (mixer) {
         mixer.stopAllAction();

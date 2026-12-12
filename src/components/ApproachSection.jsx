@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, useCallback, Suspense, lazy, memo } from 'react';
+import { ArrowUpRightIcon } from './ArrowIcon.jsx';
 import bacteria from '../assets/images/probiotic-bacteria.webp';
 import gtbCapsule from '../assets/images/gtb-glass-capsule.webp';
 import { useNearViewport } from '../utils/useNearViewport.js';
@@ -257,7 +258,7 @@ function ApproachSection() {
           <span className="approach-speech-question">Want to see the research?</span>
           <a className="research-link" href="#science">
             <span>Explore the evidence</span>
-            <span className="research-arrow" aria-hidden="true">↗</span>
+            <span className="research-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
           </a>
         </div>
       </div>

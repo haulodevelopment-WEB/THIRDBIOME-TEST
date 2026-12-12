@@ -1,4 +1,5 @@
 import { memo, useState, useCallback } from 'react';
+import { ArrowRightIcon } from './ArrowIcon.jsx';
 import tabbyFaceImg from '../assets/images/tabby-face.webp';
 import capsuleBallImg from '../assets/images/capsule-green-ball.webp';
 import './faq-section.css';
@@ -81,7 +82,7 @@ function FaqSection() {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                Contact the team <span aria-hidden="true">→</span>
+                Contact the team <span aria-hidden="true"><ArrowRightIcon /></span>
               </a>
             </div>
           </div>

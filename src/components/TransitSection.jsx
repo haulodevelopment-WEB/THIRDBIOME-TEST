@@ -3,6 +3,7 @@ import transitPath from '../assets/images/intestinal-transit.webp';
 import transitPathMobile from '../assets/images/intestinal-transit-mobile.png';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
 import MascotSpeechBubble from './MascotSpeechBubble.jsx';
+import { ArrowRightIcon } from './ArrowIcon.jsx';
 import { useNearViewport } from '../utils/useNearViewport.js';
 
 const TransitMascot3D = lazy(() => import('./TransitMascot3D.jsx'));
@@ -859,7 +860,7 @@ function TransitSection() {
             </button>
             <button type="button" className="journey-continue-btn" onClick={handleContinueClick}>
               <span>Reach the Colon</span>
-              <span className="journey-continue-arrow" aria-hidden="true">→</span>
+              <span className="journey-continue-arrow" aria-hidden="true"><ArrowRightIcon /></span>
             </button>
           </div>
         </div>

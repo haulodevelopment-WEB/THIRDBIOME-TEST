@@ -12,14 +12,14 @@
     overflow: hidden;
   }
 
-  /* Lock snap sections (4-6) to 100dvh so tall iPhones (e.g. iPhone 17 Pro Max) stay full-screen when Safari's bar collapses */
+  /* Lock snap sections (4-6) to 100lvh so mobile URL bar show/hide never shrinks or shifts alignment */
   :is(#how-it-works, #transit, #colon) {
     height: 100vh;
-    height: 100dvh;
+    height: 100lvh;
     min-height: 100vh;
-    min-height: 100dvh;
+    min-height: 100lvh;
     max-height: 100vh;
-    max-height: 100dvh;
+    max-height: 100lvh;
   }
 
   #home {
@@ -293,7 +293,7 @@
   }
 
   :is(#how-it-works, #transit, #colon) {
-    --opening-art-height: clamp(270px, 41dvh, 520px);
+    --opening-art-height: clamp(270px, 41lvh, 520px);
     display: flex;
     flex-direction: column;
     justify-content: flex-start;
@@ -370,7 +370,7 @@
   }
 
   #how-it-works .journey-progress {
-    top: clamp(248px, 30dvh, 330px);
+    top: clamp(248px, 30lvh, 330px);
     bottom: auto;
   }
 
@@ -415,7 +415,7 @@
     right: clamp(-10px, -1vw, 18px);
     bottom: -68px;
     width: min(100vw, 560px);
-    height: clamp(425px, 65dvh, 720px);
+    height: clamp(425px, 65lvh, 720px);
     clip-path: none;
     display: flex;
     justify-content: flex-end;
@@ -458,7 +458,7 @@
     bottom: auto;
     left: 49%;
     right: auto;
-    width: min(92vw, calc(100dvh * 0.53));
+    width: min(92vw, calc(100lvh * 0.53));
     height: auto !important;
     max-height: 92% !important;
     max-width: none !important;
@@ -519,6 +519,10 @@
     width: clamp(166px, 34vw, 256px);
   }
 
+  #transit .transit-mascot canvas {
+    -webkit-box-reflect: none !important;
+  }
+
   :is(#transit, #colon) :is(.transit-speech, .colon-speech) {
     left: clamp(12px, 4vw, 28px);
     bottom: calc(clamp(166px, 34vw, 256px) * .9 + clamp(192px, 25svh, 238px));
@@ -536,7 +540,7 @@
 
   #colon .colon-speech {
     left: clamp(8px, 3vw, 22px);
-    bottom: calc(clamp(192px, 39vw, 286px) * .9 + clamp(192px, 25svh, 238px));
+    bottom: calc(clamp(192px, 39vw, 286px) * .9 + clamp(192px, 25svh, 238px) - 24px);
   }
 }
 

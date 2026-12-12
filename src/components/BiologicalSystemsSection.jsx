@@ -1,4 +1,5 @@
 import { memo } from 'react';
+import { ArrowRightIcon, ArrowUpRightIcon } from './ArrowIcon.jsx';
 import digestion from '../assets/images/biological-systems/digestion.jpg';
 import gutBrain from '../assets/images/biological-systems/gut-brain.jpg';
 import defence from '../assets/images/biological-systems/defence.jpg';
@@ -25,7 +26,7 @@ function BiologicalSystemsSection() {
           </div>
           <div className="biological-systems-intro">
             <p className="section-description">Foundational postbiotic support, calibrated to the systems that shape long-term gut health.</p>
-            <a href={productUrl}>Explore Biome Balance <span aria-hidden="true">↗</span></a>
+            <a href={productUrl}>Explore Biome Balance <span aria-hidden="true"><ArrowUpRightIcon /></span></a>
           </div>
         </div>
         <div className="biological-systems-grid">
@@ -38,7 +39,7 @@ function BiologicalSystemsSection() {
               <div className="biological-system-copy">
                 <h3 id={`biological-system-${index}`}>{system.title}</h3>
                 <p>{system.description}</p>
-                <span className="biological-system-action">Biome Balance <span className="biological-system-arrow" aria-hidden="true">→</span></span>
+                <span className="biological-system-action">Biome Balance <span className="biological-system-arrow" aria-hidden="true"><ArrowRightIcon /></span></span>
               </div>
             </a>
           ))}

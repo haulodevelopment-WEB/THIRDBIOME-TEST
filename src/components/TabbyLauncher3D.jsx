@@ -3,7 +3,8 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
-import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
+import { bindZoomAwareDpr, getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
+import { applyCleanEyeShader } from '../utils/applyHeroMascotColors.js';
 
 const TURN_DURATION = 0.65;
 const END_TIME = 2.5 + TURN_DURATION;
@@ -13,10 +14,13 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
   const mountRef = useRef(null);
   const replayFnRef = useRef(null);
   const [ready, setReady] = useState(false);
+  const [recoverNonce, setRecoverNonce] = useState(0);
 
   useEffect(() => {
     const host = mountRef.current;
     let disposed = false, renderer, environment, mixer, model, frame = 0, elapsed = 0, last = 0;
+    let contextLostTimer = 0;
+    let loaderFallbackTimer = 0;
     let started = false;
     let cameraTarget, frontPosition, restingPosition, headBone, headRest;
     const facialMeshes = [];
@@ -64,7 +68,12 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
     const isMobileEnv = isMobileViewport();
     let lastIdleDraw = 0;
     const tick = (now) => {
-      if (disposed || document.hidden || !host.clientWidth || !host.clientHeight) { last = 0; return; }
+      if (disposed || document.hidden) { last = 0; return; }
+      if (!host.clientWidth || !host.clientHeight) {
+        last = 0;
+        frame = requestAnimationFrame(tick);
+        return;
+      }
       const dt = last ? Math.min((now - last) / 1000, .05) : 0;
       elapsed += dt;
       last = now;
@@ -140,13 +149,16 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
     const observer = new ResizeObserver(resize);
     observer.observe(host);
     document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('thirdbiome-loading-fading', loadingDone);
     window.addEventListener('thirdbiome-loading-done', loadingDone);
+    loaderFallbackTimer = window.setTimeout(loadingDone, 1500);
     let onContextLost = null;
     let onContextRestored = null;
+    let unbindZoomDpr = () => {};
     try {
       const isMobile = isMobileViewport();
-      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: !isMobile, powerPreference: 'high-performance' });
-      renderer.setPixelRatio(getEffectiveDpr(isMobile));
+      renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
+      unbindZoomDpr = bindZoomAwareDpr(renderer, host, isMobile, resize);
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = 1.0;
@@ -166,9 +178,13 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
         e.preventDefault();
         cancelAnimationFrame(frame);
         last = 0;
-        setReady(false);
+        clearTimeout(contextLostTimer);
+        contextLostTimer = window.setTimeout(() => {
+          if (!disposed) setRecoverNonce((n) => n + 1);
+        }, 600);
       };
       onContextRestored = () => {
+        clearTimeout(contextLostTimer);
         if (disposed || !model) return;
         buildEnvironment();
         setReady(true);
@@ -205,16 +221,17 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
               material.color.setRGB(0.9568627450980393, 0.49411764705882355, 0.6823529411764706);
               material.side = THREE.FrontSide;
               material.depthWrite = false;
+              material.transparent = true;
+              material.opacity = Math.min(material.opacity ?? 1, 0.25);
               object.renderOrder = 1;
+              material.needsUpdate = true;
             } else if (['Original_Character_Colours', 'Soft_Pink_Inner_Core'].includes(material.name)) {
               material.color.setRGB(0.9568627450980393, 0.49411764705882355, 0.6823529411764706);
+              if (material.name === 'Original_Character_Colours') {
+                applyCleanEyeShader(material);
+              }
             } else if (material.name === 'tripo_mat_21a432b4') {
               material.color.setRGB(0.596078431372549, 0.38823529411764707, 0.7725490196078432);
-            }
-            if (isMobile) {
-              if ('clearcoat' in material) material.clearcoat = 0;
-              if ('normalMap' in material && material.normalMap) material.normalMap = null;
-              material.needsUpdate = true;
             }
           });
         });
@@ -247,11 +264,15 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
         camera.updateProjectionMatrix();
         mixer.setTime(0);
         render();
+        setReady(true);
         begin();
       }, undefined, (error) => { host.dataset.error = String(error); });
     } catch (error) { host.dataset.error = String(error); }
     return () => {
-      disposed = true; replayFnRef.current = null; cancelAnimationFrame(frame); observer.disconnect();
+      disposed = true; replayFnRef.current = null; cancelAnimationFrame(frame); observer.disconnect(); unbindZoomDpr();
+      clearTimeout(contextLostTimer);
+      clearTimeout(loaderFallbackTimer);
+      window.removeEventListener('thirdbiome-loading-fading', loadingDone);
       window.removeEventListener('thirdbiome-loading-done', loadingDone);
       document.removeEventListener('visibilitychange', visibility);
       if (renderer?.domElement) {
@@ -262,7 +283,7 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
       if (model) { mixer?.uncacheRoot(model); disposeModel(model); }
       environment?.dispose(); renderer?.dispose(); renderer?.domElement.remove();
     };
-  }, []);
+  }, [recoverNonce]);
 
   useEffect(() => {
     if (replayTrigger > 0) replayFnRef.current?.();

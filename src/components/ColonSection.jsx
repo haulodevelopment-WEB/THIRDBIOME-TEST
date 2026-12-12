@@ -3,6 +3,7 @@ import colon from '../assets/images/colon-section-art-clean.webp';
 import colonMobile from '../assets/images/colon-section-art-mobile.png';
 import capsule from '../assets/images/capsule-green-ball.webp';
 import MascotSpeechBubble from './MascotSpeechBubble.jsx';
+import { ArrowRightIcon } from './ArrowIcon.jsx';
 import { useNearViewport } from '../utils/useNearViewport.js';
 
 const ColonMascot3D = lazy(() => import('./ColonMascot3D.jsx'));
@@ -807,7 +808,7 @@ function ColonSection() {
             </button>
             <button type="button" className="journey-continue-btn" onClick={handleContinueClick}>
               <span>See Our Approach</span>
-              <span className="journey-continue-arrow" aria-hidden="true">→</span>
+              <span className="journey-continue-arrow" aria-hidden="true"><ArrowRightIcon /></span>
             </button>
           </div>
         </div>

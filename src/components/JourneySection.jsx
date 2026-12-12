@@ -3,6 +3,7 @@ import digestiveJourney from '../assets/images/digestive-journey.webp';
 import capsule from '../assets/images/green-capsule-remove-shadow.webp';
 import beadCapsule from '../assets/images/capsule-green-ball.webp';
 import MascotSpeechBubble from './MascotSpeechBubble.jsx';
+import { ArrowRightIcon } from './ArrowIcon.jsx';
 import { useNearViewport } from '../utils/useNearViewport.js';
 
 const JourneyMascot3D = lazy(() => import('./JourneyMascot3D.jsx'));
@@ -1020,7 +1021,7 @@ function JourneySection() {
             </button>
             <button type="button" className="journey-continue-btn" onClick={handleContinueClick}>
               <span>Follow Transit</span>
-              <span className="journey-continue-arrow" aria-hidden="true">→</span>
+              <span className="journey-continue-arrow" aria-hidden="true"><ArrowRightIcon /></span>
             </button>
           </div>
         </div>

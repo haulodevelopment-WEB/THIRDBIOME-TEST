@@ -1,4 +1,5 @@
 import { memo, useRef, Suspense, lazy } from 'react';
+import { ArrowRightIcon, ArrowUpRightIcon } from './ArrowIcon.jsx';
 import packImage from '../assets/images/biome-balance-pack.webp';
 import './closing-section.css';
 import { useNearViewport } from '../utils/useNearViewport.js';
@@ -47,10 +48,10 @@ function ClosingSection() {
           </p>
           <div className="closing-actions">
             <a className="closing-primary-btn" href="#product">
-              Explore Biome Balance <span aria-hidden="true">→</span>
+              Explore Biome Balance <span aria-hidden="true"><ArrowRightIcon /></span>
             </a>
             <a className="closing-secondary-link" href="#approach">
-              Learn about Third Biome <span aria-hidden="true">↗</span>
+              Learn about Third Biome <span aria-hidden="true"><ArrowUpRightIcon /></span>
             </a>
           </div>
         </div>

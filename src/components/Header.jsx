@@ -1,4 +1,5 @@
 import { memo, useState, useEffect, useCallback } from 'react';
+import { ArrowRightIcon } from './ArrowIcon.jsx';
 import brandLogo from '../assets/images/Brand-LOGO.webp';
 import { SoapBubbleButton, SoapBubbleMaterial } from './soap-bubble';
 
@@ -180,7 +181,7 @@ function Header() {
           <a href="#shop" className="mobile-nav-cta" onClick={closeMenu}>
             <div className="mobile-nav-cta-text">
               <span>Explore Biome Balance</span>
-              <strong>Shop Now &rarr;</strong>
+              <strong>Shop Now <ArrowRightIcon /></strong>
             </div>
           </a>
         </nav>

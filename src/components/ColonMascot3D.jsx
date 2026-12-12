@@ -4,7 +4,7 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { loadColonMascotModel, notifyModelRendered } from '../utils/mascotModelLoader.js';
 import { createMascotTextureLoader } from '../utils/applyHeroMascotColors.js';
 import { AnimationTimer } from '../utils/animationTimer.js';
-import { getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
+import { bindWebGLContextRecovery, bindZoomAwareDpr, getEffectiveDpr, isMobileViewport } from '../utils/perfConfig.js';
 
 // Action sequence states for Section 05:
 // CONFIDENT WALK → ENERGETIC WALKING JUMP → CUSHIONED LANDING → CELL DISCOVERY → POINT AT CELLS → MICROSCOPIC INSPECTION → ENERGY DISCOVERY → PROUD THUMBS-UP → FINAL RELAXED IDLE
@@ -262,7 +262,7 @@ function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
     try {
       const isMobile = isMobileViewport();
       renderer = new THREE.WebGLRenderer({
-        antialias: !isMobile,
+        antialias: true,
         alpha: true,
         powerPreference: 'high-performance',
       });
@@ -282,17 +282,25 @@ function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
 
     // 4. Studio Environment & Lighting
     let envTexture = null;
-    try {
-      const pmrem = new THREE.PMREMGenerator(renderer);
-      const studio = new RoomEnvironment();
-      envTexture = pmrem.fromScene(studio, 0.04).texture;
-      scene.environment = envTexture;
-      scene.environmentIntensity = 0.85;
-      studio.dispose();
-      pmrem.dispose();
-    } catch (err) {
-      console.warn('[ColonMascot3D] RoomEnvironment setup failed:', err);
-    }
+    const buildEnvironment = () => {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const studio = new RoomEnvironment();
+        const nextEnv = pmrem.fromScene(studio, 0.04).texture;
+        studio.dispose();
+        pmrem.dispose();
+        if (envTexture) envTexture.dispose();
+        envTexture = nextEnv;
+        scene.environment = envTexture;
+        scene.environmentIntensity = 0.85;
+      } catch (err) {
+        console.warn('[ColonMascot3D] RoomEnvironment setup failed:', err);
+      }
+    };
+    buildEnvironment();
+    const unbindContextRecovery = bindWebGLContextRecovery(renderer, scene, buildEnvironment, () => {
+      if (mascotModel && camera) renderer.render(scene, camera);
+    });
 
     const keyLight = new THREE.DirectionalLight(0xfff5fa, 1.8);
     keyLight.position.set(-3, 5, 4);
@@ -523,6 +531,7 @@ function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
 
     const resizeObserver = new ResizeObserver(handleResize);
     resizeObserver.observe(container);
+    const unbindZoomDpr = bindZoomAwareDpr(renderer, container, isMobileViewport(), updateCameraFraming);
 
     // 8. Visibility Optimization: 0% CPU/GPU overhead when scrolled out of view
     let isRunning = false;
@@ -1159,6 +1168,8 @@ function ColonMascot3D({ targetPosRef, staticFacingLeft = false }) {
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('replay-colon-mascot', replayMascot);
       resizeObserver.disconnect();
+      unbindZoomDpr();
+      unbindContextRecovery();
       visibilityObserver.disconnect();
 
       if (mixer) {
