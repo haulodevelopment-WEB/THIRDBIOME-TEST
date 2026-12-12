@@ -3,7 +3,7 @@ import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.j
 import * as SkeletonUtils from 'three/examples/jsm/utils/SkeletonUtils.js';
 
 const MODEL_PATHS = [
-  '/mascot-model/mascot-journey-page.glb',
+  '/mascot-model/mascot-journey-page-light (1).glb',
 ];
 
 const TRANSIT_MODEL_PATHS = [

@@ -412,13 +412,15 @@
   #how-it-works .shared-digestive-art {
     position: absolute;
     top: auto;
-    right: clamp(-10px, -1vw, 18px);
-    bottom: -68px;
+    left: 50%;
+    right: auto;
+    bottom: clamp(-112px, -11lvh, -76px);
     width: min(100vw, 560px);
     height: clamp(425px, 65lvh, 720px);
     clip-path: none;
     display: flex;
-    justify-content: flex-end;
+    justify-content: center;
+    transform: translateX(-50%);
   }
 
   #how-it-works .shared-digestive-image {

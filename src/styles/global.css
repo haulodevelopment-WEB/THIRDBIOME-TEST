@@ -6123,7 +6123,7 @@ section[id] {
   .science-mascot {
     position: absolute;
     right: clamp(8px, 4vw, 20px);
-    bottom: 2px;
+    bottom: -12px;
     width: clamp(112px, 27vw, 150px);
     height: auto;
     z-index: 2;
