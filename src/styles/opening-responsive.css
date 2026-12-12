@@ -440,10 +440,10 @@
     bottom: 0;
     left: 46%;
     right: auto;
-    width: auto;
-    height: calc(100% + 12px) !important;
+    width: min(92vw, calc((100lvh + 12px) * 0.33333));
+    height: auto !important;
     max-height: none !important;
-    max-width: 92vw !important;
+    max-width: none !important;
     aspect-ratio: 724 / 2172;
     object-fit: contain;
     transform: translateX(-50%);
