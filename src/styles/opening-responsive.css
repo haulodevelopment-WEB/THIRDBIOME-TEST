@@ -414,9 +414,9 @@
     top: auto;
     left: 50%;
     right: auto;
-    bottom: clamp(-112px, -11lvh, -76px);
+    bottom: -10px;
     width: min(100vw, 560px);
-    height: clamp(425px, 65lvh, 720px);
+    height: auto;
     clip-path: none;
     display: flex;
     justify-content: center;
@@ -424,9 +424,10 @@
   }
 
   #how-it-works .shared-digestive-image {
-    width: auto;
-    height: 100%;
+    width: 100%;
+    height: auto;
     max-width: 100%;
+    display: block;
     object-fit: contain;
   }
 
@@ -435,12 +436,12 @@
   }
 
   #transit .transit-system-art {
-    top: 0;
+    top: -12px;
     bottom: 0;
     left: 46%;
     right: auto;
     width: auto;
-    height: 100% !important;
+    height: calc(100% + 12px) !important;
     max-height: none !important;
     max-width: 92vw !important;
     aspect-ratio: 724 / 2172;
