@@ -416,7 +416,7 @@ function Hero() {
           </a>
           <a
             className="button button-secondary hero-btn-2"
-            href="#shop"
+            href="/products/biome-balance"
             onClick={(e) => handleSwitchButtonClick(e, '#shop')}
             aria-label="Shop Biome Balance"
           >

@@ -40,7 +40,7 @@ function T3BClubSection() {
             <div className="t3b-club-actions">
               <a className="t3b-club-primary" href="https://thirdbiome.com/t3b-club">Explore T3B Club <span aria-hidden="true"><ArrowRightIcon /></span></a>
               <p>View current plans, pricing and membership details.</p>
-              <a className="t3b-club-secondary" href="https://thirdbiome.com/products/biome-balance">Prefer a one-time purchase? <span aria-hidden="true"><ArrowUpRightIcon /></span></a>
+              <a className="t3b-club-secondary" href="/products/biome-balance">Prefer a one-time purchase? <span aria-hidden="true"><ArrowUpRightIcon /></span></a>
             </div>
           </div>
         </div>

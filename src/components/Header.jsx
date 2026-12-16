@@ -2,8 +2,27 @@ import { memo, useState, useEffect, useCallback } from 'react';
 import { ArrowRightIcon } from './ArrowIcon.jsx';
 import brandLogo from '../assets/images/Brand-LOGO.webp';
 import { SoapBubbleButton, SoapBubbleMaterial } from './soap-bubble';
+import CartDrawer from './CartDrawer.jsx';
+import { openCartDrawer, useCart } from '../utils/cartStore.js';
 
-function Header() {
+function CartIcon() {
+  return (
+    <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <circle cx="9" cy="20" r="1.5" />
+      <circle cx="17" cy="20" r="1.5" />
+      <path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.4-1.1L21 7H6.2" />
+    </svg>
+  );
+}
+
+function Header({ shopPage = false }) {
+  const currentPath =
+    typeof window !== 'undefined' ? window.location.pathname.replace(/\/$/, '') : '';
+  const isAbout = currentPath === '/about';
+  const isJournal = currentPath === '/journal';
+  const isGutScore = currentPath === '/gut-score';
+  const homeLink = (hash) => (shopPage || isAbout || isJournal || isGutScore ? `/${hash}` : hash);
+  const { totalItems } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
 
   const toggleMenu = useCallback(() => {
@@ -24,9 +43,10 @@ function Header() {
   }, [menuOpen, closeMenu]);
 
   return (
+    <>
     <header className={`site-header-wrapper ${menuOpen ? 'menu-open' : ''}`} data-theme="light">
       <div className="site-header">
-        <a className="brand" href="#home" aria-label="Third Biome home" onClick={closeMenu}>
+        <a className="brand" href={homeLink("#home")} aria-label="Third Biome home" onClick={closeMenu}>
           <img className="brand-logo" src={brandLogo} alt="" aria-hidden="true" />
           <span>THIRD BIOME</span>
         </a>
@@ -68,42 +88,95 @@ function Header() {
           <nav className="main-nav desktop-nav" aria-label="Main navigation">
             <SoapBubbleButton
               as="a"
-              href="#product"
-              className="header-nav-bubble-btn"
+              href="/products/biome-balance"
+              className={`header-nav-bubble-btn${shopPage ? ' is-active' : ''}`}
+              aria-current={shopPage ? 'page' : undefined}
               tint="rgba(255, 255, 255, 0.7)"
               opacity={0.35}
             >
-              Product
+              Shop
             </SoapBubbleButton>
             <SoapBubbleButton
               as="a"
-              href="#how-it-works"
-              className="header-nav-bubble-btn"
-              tint="rgba(255, 255, 255, 0.7)"
-              opacity={0.35}
-            >
-              How It Works
-            </SoapBubbleButton>
-            <SoapBubbleButton
-              as="a"
-              href="#science"
+              href="#"
+              onClick={(e) => e.preventDefault()}
               className="header-nav-bubble-btn"
               tint="rgba(255, 255, 255, 0.7)"
               opacity={0.35}
             >
               Science
             </SoapBubbleButton>
-            <a className="nav-shop" href="#shop">
-              Shop
-            </a>
+            <SoapBubbleButton
+              as="a"
+              href="/about"
+              className={`header-nav-bubble-btn${isAbout ? ' is-active' : ''}`}
+              tint={isAbout ? '#8b5cc2' : 'rgba(255, 255, 255, 0.7)'}
+              opacity={isAbout ? 0.92 : 0.35}
+              aria-current={isAbout ? 'page' : undefined}
+            >
+              About
+            </SoapBubbleButton>
+            <SoapBubbleButton
+              as="a"
+              href="/journal"
+              className={`header-nav-bubble-btn${isJournal ? ' is-active' : ''}`}
+              tint={isJournal ? '#8b5cc2' : 'rgba(255, 255, 255, 0.7)'}
+              opacity={isJournal ? 0.92 : 0.35}
+              aria-current={isJournal ? 'page' : undefined}
+            >
+              Journal
+            </SoapBubbleButton>
+            <SoapBubbleButton
+              as="a"
+              href="#"
+              onClick={(e) => e.preventDefault()}
+              className="header-nav-bubble-btn"
+              tint="rgba(255, 255, 255, 0.7)"
+              opacity={0.35}
+            >
+              Evidence
+            </SoapBubbleButton>
+            <SoapBubbleButton
+              as="a"
+              href="/gut-score"
+              className={`header-nav-bubble-btn${isGutScore ? ' is-active' : ''}`}
+              tint={isGutScore ? '#8b5cc2' : 'rgba(255, 255, 255, 0.7)'}
+              opacity={isGutScore ? 0.92 : 0.35}
+              aria-current={isGutScore ? 'page' : undefined}
+            >
+              Gut Score
+            </SoapBubbleButton>
+            <SoapBubbleButton
+              as="button"
+              type="button"
+              onClick={openCartDrawer}
+              className="nav-shop header-nav-shop-bubble nav-cart"
+              tint="rgba(98, 131, 51, 0.7)"
+              opacity={0.45}
+              aria-label={`Open cart (${totalItems} items)`}
+            >
+              <CartIcon />
+              <span>Cart</span>
+              {totalItems > 0 && <span className="nav-cart-badge">{totalItems}</span>}
+            </SoapBubbleButton>
           </nav>
         </SoapBubbleMaterial>
 
         {/* Mobile Header Actions */}
         <div className="mobile-header-actions">
-          <a className="nav-shop mobile-nav-shop" href="#shop" onClick={closeMenu}>
-            Shop
-          </a>
+          <button
+            type="button"
+            className="nav-shop mobile-nav-shop nav-cart"
+            onClick={() => {
+              closeMenu();
+              openCartDrawer();
+            }}
+            aria-label={`Open cart (${totalItems} items)`}
+          >
+            <CartIcon />
+            <span>Cart</span>
+            {totalItems > 0 && <span className="nav-cart-badge">{totalItems}</span>}
+          </button>
           <button
             type="button"
             className={`mobile-menu-toggle ${menuOpen ? 'is-active' : ''}`}
@@ -122,7 +195,7 @@ function Header() {
       <div className={`mobile-nav-drawer ${menuOpen ? 'is-open' : ''}`} aria-hidden={!menuOpen}>
         <div className="mobile-nav-backdrop" onClick={closeMenu} />
         <nav className="mobile-nav-content" aria-label="Mobile navigation">
-          <a href="#home" className="mobile-nav-link" onClick={closeMenu}>
+          <a href={homeLink("#home")} className="mobile-nav-link" onClick={closeMenu}>
             <span className="mobile-nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M3 10.5 12 3l9 7.5" />
@@ -132,30 +205,25 @@ function Header() {
             <span className="mobile-nav-title">Home</span>
             <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
-          <a href="#product" className="mobile-nav-link" onClick={closeMenu}>
+          <a href="/products/biome-balance" className={`mobile-nav-link mobile-nav-link--purple${shopPage ? ' is-active' : ''}`} aria-current={shopPage ? 'page' : undefined} onClick={closeMenu}>
             <span className="mobile-nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
-                <path d="m8.5 8.5 7 7" />
+                <circle cx="9" cy="20" r="1.5" />
+                <circle cx="17" cy="20" r="1.5" />
+                <path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.4-1.1L21 7H6.2" />
               </svg>
             </span>
-            <span className="mobile-nav-title">Product</span>
+            <span className="mobile-nav-title">Shop</span>
             <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
-          <a href="#how-it-works" className="mobile-nav-link" onClick={closeMenu}>
-            <span className="mobile-nav-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="6" cy="6" r="2.5" />
-                <circle cx="18" cy="12" r="2.5" />
-                <circle cx="7" cy="18" r="2.5" />
-                <path d="M8.3 7.2 15.7 10.8" />
-                <path d="M15.7 13.2 9.2 16.8" />
-              </svg>
-            </span>
-            <span className="mobile-nav-title">How It Works</span>
-            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
-          </a>
-          <a href="#science" className="mobile-nav-link mobile-nav-link--purple" onClick={closeMenu}>
+          <a
+            href="#"
+            className="mobile-nav-link mobile-nav-link--purple"
+            onClick={(e) => {
+              e.preventDefault();
+              closeMenu();
+            }}
+          >
             <span className="mobile-nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <path d="M9 3h6" />
@@ -166,19 +234,74 @@ function Header() {
             <span className="mobile-nav-title">Science</span>
             <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
-          <a href="#shop" className="mobile-nav-link mobile-nav-link--purple" onClick={closeMenu}>
+          <a
+            href="/about"
+            className={`mobile-nav-link mobile-nav-link--purple${isAbout ? ' is-active' : ''}`}
+            aria-current={isAbout ? 'page' : undefined}
+            onClick={closeMenu}
+          >
             <span className="mobile-nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <circle cx="9" cy="20" r="1.5" />
-                <circle cx="17" cy="20" r="1.5" />
-                <path d="M3 4h2.5l2.2 10.5a1.5 1.5 0 0 0 1.5 1.2h8.5a1.5 1.5 0 0 0 1.4-1.1L21 7H6.2" />
+                <path d="m10.5 20.5 10-10a4.95 4.95 0 1 0-7-7l-10 10a4.95 4.95 0 1 0 7 7Z" />
+                <path d="m8.5 8.5 7 7" />
               </svg>
             </span>
-            <span className="mobile-nav-title">Cart</span>
+            <span className="mobile-nav-title">About</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a
+            href="/journal"
+            className={`mobile-nav-link mobile-nav-link--purple${isJournal ? ' is-active' : ''}`}
+            aria-current={isJournal ? 'page' : undefined}
+            onClick={closeMenu}
+          >
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="6" cy="6" r="2.5" />
+                <circle cx="18" cy="12" r="2.5" />
+                <circle cx="7" cy="18" r="2.5" />
+                <path d="M8.3 7.2 15.7 10.8" />
+                <path d="M15.7 13.2 9.2 16.8" />
+              </svg>
+            </span>
+            <span className="mobile-nav-title">Journal</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a
+            href="#"
+            className="mobile-nav-link"
+            onClick={(e) => {
+              e.preventDefault();
+              closeMenu();
+            }}
+          >
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <path d="M9 11l3 3L22 4" />
+                <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+              </svg>
+            </span>
+            <span className="mobile-nav-title">Evidence</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
+          </a>
+          <a
+            href="/gut-score"
+            className={`mobile-nav-link mobile-nav-link--purple${isGutScore ? ' is-active' : ''}`}
+            aria-current={isGutScore ? 'page' : undefined}
+            onClick={closeMenu}
+          >
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 12l4-2.5" />
+                <path d="M8 15h8" />
+              </svg>
+            </span>
+            <span className="mobile-nav-title">Gut Score</span>
             <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
           <div className="mobile-nav-divider" />
-          <a href="#shop" className="mobile-nav-cta" onClick={closeMenu}>
+          <a href="/products/biome-balance" className="mobile-nav-cta" onClick={closeMenu}>
             <div className="mobile-nav-cta-text">
               <span>Explore Biome Balance</span>
               <strong>Shop Now <ArrowRightIcon /></strong>
@@ -187,6 +310,8 @@ function Header() {
         </nav>
       </div>
     </header>
+    <CartDrawer />
+    </>
   );
 }
 

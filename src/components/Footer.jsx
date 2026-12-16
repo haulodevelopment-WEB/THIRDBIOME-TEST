@@ -6,7 +6,7 @@ const FOOTER_GROUPS = [
   {
     heading: 'Explore',
     links: [
-      { label: 'Biome Balance', href: '#product' },
+      { label: 'Biome Balance', href: '/products/biome-balance' },
       { label: 'About Third Biome', href: '#approach' },
       { label: 'Customer stories', href: '#customer-stories' },
     ],

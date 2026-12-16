@@ -209,7 +209,7 @@ function TabbyLauncher3D({ replayTrigger = 0 }) {
       resize();
       const gltfLoader = new GLTFLoader();
       gltfLoader.setMeshoptDecoder(MeshoptDecoder);
-      gltfLoader.load('/mascot-model/Dobby_Circle_Peek_Wink.glb', (gltf) => {
+      gltfLoader.load('/mascot-model/Dobby_Peek_Wink_Smooth_500KB.glb', (gltf) => {
         if (disposed) { disposeModel(gltf.scene); return; }
         model = gltf.scene;
         // Match the pink resin and violet headband in the launcher reference.

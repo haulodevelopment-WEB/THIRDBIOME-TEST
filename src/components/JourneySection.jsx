@@ -153,15 +153,15 @@ function getS03PointAtDist(dist, lat = 0) {
 // 10 Varied Green Particles emerging from capsule with soft, luminous faded appearance (matching Section 04 transit beads)
 const PARTICLES_S03 = [
   { id: 0, scale: 0.96, delay: 0.05, lat: 0.0, speedFactor: 1.00, opacity: 0.82, tier: 'large' }, // Large
-  { id: 1, scale: 0.74, delay: 0.16, lat: -3.8, speedFactor: 1.04, opacity: 0.78, tier: 'medium' }, // Medium-large
-  { id: 2, scale: 0.52, delay: 0.28, lat: 3.5, speedFactor: 0.98, opacity: 0.75, tier: 'medium' }, // Medium
-  { id: 3, scale: 0.84, delay: 0.40, lat: -2.0, speedFactor: 1.02, opacity: 0.80, tier: 'large' }, // Large
-  { id: 4, scale: 0.38, delay: 0.52, lat: 4.5, speedFactor: 1.06, opacity: 0.72, tier: 'small' }, // Small
-  { id: 5, scale: 0.64, delay: 0.65, lat: -3.0, speedFactor: 0.97, opacity: 0.76, tier: 'medium' }, // Medium
-  { id: 6, scale: 0.30, delay: 0.78, lat: 3.8, speedFactor: 1.08, opacity: 0.70, tier: 'small' }, // Tiny
-  { id: 7, scale: 0.46, delay: 0.90, lat: -4.2, speedFactor: 1.03, opacity: 0.74, tier: 'small' }, // Small
-  { id: 8, scale: 0.60, delay: 1.04, lat: 2.0, speedFactor: 0.99, opacity: 0.76, tier: 'medium' }, // Medium
-  { id: 9, scale: 0.26, delay: 1.18, lat: -2.2, speedFactor: 1.10, opacity: 0.68, tier: 'small' }, // Tiny
+  { id: 1, scale: 0.74, delay: 0.16, lat: -1.8, speedFactor: 1.04, opacity: 0.78, tier: 'medium' }, // Medium-large
+  { id: 2, scale: 0.52, delay: 0.28, lat: 1.8, speedFactor: 0.98, opacity: 0.75, tier: 'medium' }, // Medium
+  { id: 3, scale: 0.84, delay: 0.40, lat: -1.0, speedFactor: 1.02, opacity: 0.80, tier: 'large' }, // Large
+  { id: 4, scale: 0.38, delay: 0.52, lat: 2.0, speedFactor: 1.06, opacity: 0.72, tier: 'small' }, // Small
+  { id: 5, scale: 0.64, delay: 0.65, lat: -1.5, speedFactor: 0.97, opacity: 0.76, tier: 'medium' }, // Medium
+  { id: 6, scale: 0.30, delay: 0.78, lat: 1.8, speedFactor: 1.08, opacity: 0.70, tier: 'small' }, // Tiny
+  { id: 7, scale: 0.46, delay: 0.90, lat: -2.0, speedFactor: 1.03, opacity: 0.74, tier: 'small' }, // Small
+  { id: 8, scale: 0.60, delay: 1.04, lat: 1.0, speedFactor: 0.99, opacity: 0.76, tier: 'medium' }, // Medium
+  { id: 9, scale: 0.26, delay: 1.18, lat: -1.0, speedFactor: 1.10, opacity: 0.68, tier: 'small' }, // Tiny
 ];
 
 function getCapsuleDimensions() {

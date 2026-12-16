@@ -152,7 +152,6 @@ function ScienceSection() {
         <div className="science-copy">
           <p ref={kickerRef} className="section-kicker">09 / THE SCIENCE, MADE SIMPLE</p>
           <h2 id="science-title">The science.<br />Made clearer.</h2>
-          <p className="science-intro">Understand what researchers measured, how they studied it, and where the evidence has limits.</p>
           <div className="study-card">
             <span className="study-eyebrow">UNDERSTANDING THE EVIDENCE</span>
             <div className="study-context-head">

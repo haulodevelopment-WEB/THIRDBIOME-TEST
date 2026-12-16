@@ -47,7 +47,7 @@ function ClosingSection() {
             Explore Biome Balance, its formulation, and how to use it.
           </p>
           <div className="closing-actions">
-            <a className="closing-primary-btn" href="#product">
+            <a className="closing-primary-btn" href="/products/biome-balance">
               Explore Biome Balance <span aria-hidden="true"><ArrowRightIcon /></span>
             </a>
             <a className="closing-secondary-link" href="#approach">

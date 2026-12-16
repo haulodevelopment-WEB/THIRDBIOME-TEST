@@ -13,7 +13,7 @@ const systems = [
   { category: 'Defence', title: 'Immunity & resilience', description: 'Support the gut lining that guards you', image: defence, tone: 'rose' },
   { category: 'Balance', title: 'Cravings & metabolic', description: 'Calmer cravings, steadier energy', image: balance, tone: 'sand' },
 ];
-const productUrl = 'https://thirdbiome.com/products/biome-balance';
+const productUrl = '/products/biome-balance';
 
 function BiologicalSystemsSection() {
   return (

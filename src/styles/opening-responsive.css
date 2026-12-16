@@ -307,7 +307,7 @@
     flex: none;
   }
 
-  :is(#how-it-works, #transit, #colon) .journey-copy > :not(.journey-progress) {
+  :is(#how-it-works, #transit, #colon) .journey-copy> :not(.journey-progress) {
     position: relative;
     z-index: 3;
   }
@@ -316,7 +316,7 @@
     max-width: 60%;
   }
 
-  #transit .journey-copy > :not(.journey-progress) {
+  #transit .journey-copy> :not(.journey-progress) {
     width: fit-content;
     padding: 3px 22px 4px 8px;
     margin-left: -8px;
@@ -325,7 +325,7 @@
     transform: translateY(-24px);
   }
 
-  #colon .journey-copy > :not(.journey-progress) {
+  #colon .journey-copy> :not(.journey-progress) {
     width: fit-content;
     padding: 3px 22px 4px 8px;
     margin-left: -8px;
@@ -412,7 +412,7 @@
   #how-it-works .shared-digestive-art {
     position: absolute;
     top: auto;
-    left: 50%;
+    left: 53%;
     right: auto;
     bottom: -10px;
     width: min(100vw, 560px);
@@ -436,12 +436,12 @@
   }
 
   #transit .transit-system-art {
-    top: -12px;
-    bottom: 0;
-    left: 46%;
+    top: -18px;
+    bottom: -14px;
+    left: 49%;
     right: auto;
-    width: min(92vw, calc((100lvh + 12px) * 0.33333));
-    height: auto !important;
+    width: min(94vw, calc((100lvh + 32px) * 0.33333));
+    height: calc(100% + 32px) !important;
     max-height: none !important;
     max-width: none !important;
     aspect-ratio: 724 / 2172;
@@ -536,6 +536,16 @@
     border-radius: 10px;
   }
 
+  #transit .transit-mascot {
+    left: clamp(-8px, -1vw, 6px);
+    bottom: clamp(152px, 19.5svh, 192px);
+  }
+
+  #transit .transit-speech {
+    left: clamp(18px, 5vw, 32px);
+    bottom: calc(clamp(166px, 34vw, 256px) * .9 + clamp(158px, 20.5svh, 198px));
+  }
+
   #colon .colon-mascot {
     left: clamp(18px, 6vw, 38px);
     width: clamp(192px, 39vw, 286px);
@@ -572,7 +582,7 @@
 
   #home .molecule-art {
     position: absolute;
-    top: 0;
+    top: max(10%, 76px);
     right: 0;
     left: auto;
     margin: 0;
