@@ -33,7 +33,7 @@ function PanelContent({ frosted = false }) {
         {frosted ? (
           <span className="research-insights-cta">View the study <span aria-hidden="true"><ArrowUpRightIcon /></span></span>
         ) : (
-          <a className="research-insights-cta" href="https://thirdbiome.com/evidence">View the study <span aria-hidden="true"><ArrowUpRightIcon /></span></a>
+          <a className="research-insights-cta" href="/evidence">View the study <span aria-hidden="true"><ArrowUpRightIcon /></span></a>
         )}
       </div>
     </>

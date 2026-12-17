@@ -20,7 +20,10 @@ function CartMascot3D({ mood = 'sad', jumpTrigger = 0, isOpen = false }) {
   const containerRef = useRef(null);
   const stateRef = useRef({
     mood,
-    jumpTime: -1,
+    phase: mood === 'happy' && isOpen ? 'walkRight' : 'idle',
+    phaseTime: 0,
+    posX: 0,
+    walkFromX: -1,
     sadIntroTime: 0,
     perkTime: -1,
   });
@@ -30,18 +33,33 @@ function CartMascot3D({ mood = 'sad', jumpTrigger = 0, isOpen = false }) {
     stateRef.current.mood = mood;
     if (mood === 'sad' && prevMood !== 'sad') {
       stateRef.current.sadIntroTime = 0;
+      stateRef.current.phase = 'idle';
+      stateRef.current.phaseTime = 0;
+      stateRef.current.posX = 0;
+    } else if (mood === 'happy' && prevMood !== 'happy') {
+      stateRef.current.phase = 'walkRight';
+      stateRef.current.phaseTime = 0;
+      stateRef.current.walkFromX = -0.95;
     }
   }, [mood]);
 
   useEffect(() => {
     if (jumpTrigger > 0 && stateRef.current.mood === 'happy') {
-      stateRef.current.jumpTime = 0;
+      stateRef.current.phase = 'walkRight';
+      stateRef.current.phaseTime = 0;
+      stateRef.current.walkFromX = -0.95;
     }
   }, [jumpTrigger]);
 
   useEffect(() => {
-    if (isOpen && stateRef.current.mood === 'sad') {
-      stateRef.current.sadIntroTime = 0;
+    if (isOpen) {
+      if (stateRef.current.mood === 'sad') {
+        stateRef.current.sadIntroTime = 0;
+      } else if (stateRef.current.mood === 'happy') {
+        stateRef.current.phase = 'walkRight';
+        stateRef.current.phaseTime = 0;
+        stateRef.current.walkFromX = -0.95;
+      }
     }
   }, [isOpen]);
 
@@ -168,10 +186,10 @@ function CartMascot3D({ mood = 'sad', jumpTrigger = 0, isOpen = false }) {
 
       const vfov = THREE.MathUtils.degToRad(camera.fov);
       const hfov = 2 * Math.atan(Math.tan(vfov / 2) * aspect);
-      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.82;
+      const viewDistance = (modelRadius / Math.sin(Math.min(vfov, hfov) / 2)) * 0.78;
 
       const H_half = viewDistance * Math.tan(vfov / 2);
-      const yOffset = Math.max(0, H_half - modelSize.y * 0.5 - 0.14);
+      const yOffset = Math.max(0.08, H_half - modelSize.y * 0.5 - 0.04);
       const lookTarget = modelCenter.clone().add(new THREE.Vector3(0, yOffset, 0));
 
       camera.position.copy(lookTarget).add(
@@ -306,7 +324,9 @@ function CartMascot3D({ mood = 'sad', jumpTrigger = 0, isOpen = false }) {
 
     const onClick = () => {
       if (stateRef.current.mood === 'happy') {
-        stateRef.current.jumpTime = 0;
+        stateRef.current.phase = 'jump2';
+        stateRef.current.phaseTime = 0;
+        stateRef.current.posX = 0;
       } else {
         stateRef.current.perkTime = 0;
       }
@@ -394,46 +414,142 @@ function CartMascot3D({ mood = 'sad', jumpTrigger = 0, isOpen = false }) {
       targetSad = Math.max(0, targetSad * (1 - perkBlend * 0.95));
       expr.sadBlend += (targetSad - expr.sadBlend) * Math.min(1, dt * 5.0);
 
-      // Happy jump timeline (~1.05s total: 0.14 crouch -> 0.56 air jump -> 0.35 land)
+      // Repeating 4-phase choreography: walkRight -> jump1 -> walkLeft -> jump2 -> pause -> repeat
+      const WALK_RIGHT_DUR = 1.6;
+      const WALK_LEFT_DUR = 1.5;
+      const JUMP_DUR = 1.55;
+      const PAUSE_DUR = 0.9;
+
+      let walkBob = 0;
+      let walkBlend = 0;
+      let walkStride = 0;
+      let walkTurnYaw = 0;
+      let walkKneeL = 0;
+      let walkKneeR = 0;
       let jumpY = 0;
       let jumpAir = 0;
       let crouch = 0;
-      if (st.jumpTime >= 0) {
-        st.jumpTime += dt;
-        const t = st.jumpTime;
-        if (t < 0.14) {
-          crouch = Math.sin((t / 0.14) * Math.PI * 0.5);
-          jumpY = -0.05 * crouch;
-        } else if (t < 0.7) {
-          const p = (t - 0.14) / 0.56;
-          jumpAir = Math.sin(p * Math.PI);
-          jumpY = jumpAir * 0.32;
-        } else if (t < 1.05) {
-          const p = (t - 0.7) / 0.35;
-          const bounce = Math.sin(p * Math.PI) * (1 - p);
-          crouch = bounce * 0.45;
-          jumpY = -0.04 * crouch;
+
+      if (!isSad && st.phase !== 'idle') {
+        if (prefersReducedMotion) {
+          st.phase = 'idle';
+          st.phaseTime = 0;
+          st.posX = 0;
         } else {
-          st.jumpTime = -1;
+          st.phaseTime += dt;
+          if (st.phase === 'walkRight') {
+            const p = Math.min(st.phaseTime / WALK_RIGHT_DUR, 1);
+            const eased = p * p * (3 - 2 * p);
+            walkBlend =
+              Math.sin(Math.min(p / 0.15, 1) * Math.PI * 0.5) *
+              Math.sin(Math.min((1 - p) / 0.15, 1) * Math.PI * 0.5);
+            const cycle = st.phaseTime * 7.0;
+            const startX = modelSize.x * (st.walkFromX ?? -0.95);
+            st.posX = THREE.MathUtils.lerp(startX, modelSize.x * 0.35, eased);
+            walkBob = Math.abs(Math.sin(cycle)) * 0.055 * walkBlend;
+            if (p < 0.2 && st.walkFromX > -0.5) {
+              const tIn = p / 0.2;
+              walkTurnYaw = THREE.MathUtils.lerp(0, Math.PI * 0.5, tIn * tIn * (3 - 2 * tIn));
+            } else if (p > 0.72) {
+              const turnP = (p - 0.72) / 0.28;
+              walkTurnYaw = THREE.MathUtils.lerp(Math.PI * 0.5, 0, turnP * turnP * (3 - 2 * turnP));
+            } else {
+              walkTurnYaw = Math.PI * 0.5;
+            }
+            walkStride = Math.sin(cycle) * walkBlend;
+            walkKneeL =
+              walkStride >= 0 ? -walkStride * 0.28 : -walkStride * 0.85;
+            walkKneeR =
+              -walkStride >= 0 ? walkStride * 0.28 : walkStride * 0.85;
+            if (p >= 1) {
+              st.phase = 'jump1';
+              st.phaseTime = 0;
+            }
+          } else if (st.phase === 'walkLeft') {
+            const p = Math.min(st.phaseTime / WALK_LEFT_DUR, 1);
+            const eased = p * p * (3 - 2 * p);
+            walkBlend =
+              Math.sin(Math.min(p / 0.15, 1) * Math.PI * 0.5) *
+              Math.sin(Math.min((1 - p) / 0.15, 1) * Math.PI * 0.5);
+            const cycle = st.phaseTime * 7.0;
+            st.posX = THREE.MathUtils.lerp(modelSize.x * 0.35, -modelSize.x * 0.35, eased);
+            walkBob = Math.abs(Math.sin(cycle)) * 0.055 * walkBlend;
+            if (p < 0.22) {
+              const tIn = p / 0.22;
+              walkTurnYaw = THREE.MathUtils.lerp(0, -Math.PI * 0.5, tIn * tIn * (3 - 2 * tIn));
+            } else if (p > 0.72) {
+              const tOut = (p - 0.72) / 0.28;
+              walkTurnYaw = THREE.MathUtils.lerp(-Math.PI * 0.5, 0, tOut * tOut * (3 - 2 * tOut));
+            } else {
+              walkTurnYaw = -Math.PI * 0.5;
+            }
+            walkStride = Math.sin(cycle) * walkBlend;
+            walkKneeL =
+              walkStride >= 0 ? -walkStride * 0.28 : -walkStride * 0.85;
+            walkKneeR =
+              -walkStride >= 0 ? walkStride * 0.28 : walkStride * 0.85;
+            if (p >= 1) {
+              st.phase = 'jump2';
+              st.phaseTime = 0;
+            }
+          } else if (st.phase === 'jump1' || st.phase === 'jump2') {
+            const t = st.phaseTime;
+            if (t < 0.22) {
+              crouch = Math.sin((t / 0.22) * Math.PI * 0.5);
+              jumpY = -0.05 * crouch;
+            } else if (t < 1.05) {
+              const p = (t - 0.22) / 0.83;
+              jumpAir = Math.sin(p * Math.PI);
+              jumpY = jumpAir * 0.25;
+            } else if (t < JUMP_DUR) {
+              const p = (t - 1.05) / (JUMP_DUR - 1.05);
+              const bounce = Math.sin(p * Math.PI) * (1 - p);
+              crouch = bounce * 0.45;
+              jumpY = -0.04 * crouch;
+            } else {
+              if (st.phase === 'jump1') {
+                st.phase = 'walkLeft';
+                st.phaseTime = 0;
+              } else {
+                st.phase = 'pause';
+                st.phaseTime = 0;
+              }
+            }
+          } else if (st.phase === 'pause') {
+            if (st.phaseTime >= PAUSE_DUR) {
+              st.phase = 'walkRight';
+              st.phaseTime = 0;
+              st.walkFromX = -0.35;
+            }
+          }
         }
       }
 
-      // Whole-body pivot jump, breathing & straight front orientation (-0.75 rad)
+      const isWalking = st.phase === 'walkRight' || st.phase === 'walkLeft';
+
+      // Whole-body pivot walk-in, jump, breathing & straight front orientation (-0.75 rad)
       if (mascotPivot) {
         const breath = isSad
           ? Math.sin(elapsed * 1.4) * 0.008
           : Math.sin(elapsed * 2.4) * 0.012;
-        mascotPivot.position.y = modelCenter.y + jumpY + breath - expr.sadBlend * 0.02;
-        const targetYaw = -0.75 + (isSad ? 0 : pointer.x * 0.14);
-        mascotPivot.rotation.y += (targetYaw - mascotPivot.rotation.y) * Math.min(1, dt * 6);
+        mascotPivot.position.x = modelCenter.x + (isSad ? 0 : st.posX);
+        mascotPivot.position.y = modelCenter.y + jumpY + walkBob + breath - expr.sadBlend * 0.02;
+        const targetYaw = -0.75 + walkTurnYaw + (isSad || st.phase !== 'idle' ? 0 : pointer.x * 0.14);
+        if (isWalking) {
+          mascotPivot.rotation.y = targetYaw;
+        } else {
+          mascotPivot.rotation.y += (targetYaw - mascotPivot.rotation.y) * Math.min(1, dt * 8);
+        }
         const targetPitch = isSad ? 0 : pointer.y * 0.06;
         mascotPivot.rotation.x += (targetPitch - mascotPivot.rotation.x) * Math.min(1, dt * 6);
       }
 
-      // Chest lean: slumped slightly when sad, upright/bouncing when happy
+      // Chest lean: slumped slightly when sad, forward slightly when walking, upright/bouncing when happy
       if (chestBone && baseQuats[chestBone.name]) {
-        const chestPitch = expr.sadBlend * 0.16 - jumpAir * 0.08 + crouch * 0.1;
-        eTemp.set(chestPitch, 0, 0, 'YXZ');
+        const chestPitch =
+          expr.sadBlend * 0.16 - jumpAir * 0.08 + crouch * 0.1 + walkBlend * 0.08;
+        const chestYaw = walkStride * 0.16;
+        eTemp.set(chestPitch, chestYaw, 0, 'YXZ');
         qTemp.setFromEuler(eTemp);
         chestBone.quaternion.copy(baseQuats[chestBone.name]).multiply(qTemp);
       }
@@ -449,14 +565,15 @@ function CartMascot3D({ mood = 'sad', jumpTrigger = 0, isOpen = false }) {
         headBone.quaternion.copy(baseQuats[headBone.name]).multiply(qTemp);
       }
 
-      // Arms: raised happily during jump, relaxed resting otherwise
+      // Arms: swing naturally during walk, spread & wave outward left/right during jump
       if (upperArmLBone && upperArmRBone) {
-        const armRaise = jumpAir * 0.95;
-        eTemp.set(-armRaise * 0.6, 0, armRaise * 0.75, 'XYZ');
+        const armSwing = walkStride * 0.75;
+        const flap = jumpAir * 0.68 + Math.sin(st.phaseTime * 8.0) * 0.14 * jumpAir;
+        eTemp.set(-jumpAir * 0.32 + armSwing, -jumpAir * 0.18, -flap, 'XYZ');
         qTemp.setFromEuler(eTemp);
         upperArmLBone.quaternion.copy(REST_ARM_L_QUAT).multiply(qTemp);
 
-        eTemp.set(-armRaise * 0.6, 0, -armRaise * 0.75, 'XYZ');
+        eTemp.set(-jumpAir * 0.32 - armSwing, jumpAir * 0.18, flap, 'XYZ');
         qTemp.setFromEuler(eTemp);
         upperArmRBone.quaternion.copy(REST_ARM_R_QUAT).multiply(qTemp);
       }
@@ -465,20 +582,22 @@ function CartMascot3D({ mood = 'sad', jumpTrigger = 0, isOpen = false }) {
         forearmRBone.quaternion.copy(REST_FOREARM_R_QUAT);
       }
 
-      // Legs: subtle bend during crouch/jump
+      // Legs: clear front-and-back cartoon stride during walk, subtle bend during crouch/jump
       if (thighLBone && baseQuats[thighLBone.name] && thighRBone && baseQuats[thighRBone.name]) {
         const kneeBend = crouch * 0.35 + jumpAir * 0.25;
-        eTemp.set(-kneeBend, 0, 0, 'XYZ');
-        qTemp.setFromEuler(eTemp);
-        thighLBone.quaternion.copy(baseQuats[thighLBone.name]).multiply(qTemp);
-        thighRBone.quaternion.copy(baseQuats[thighRBone.name]).multiply(qTemp);
+        thighLBone.quaternion.copy(baseQuats[thighLBone.name]);
+        thighLBone.rotation.x += -kneeBend + walkStride * 0.95;
+
+        thighRBone.quaternion.copy(baseQuats[thighRBone.name]);
+        thighRBone.rotation.x += -kneeBend - walkStride * 0.95;
       }
       if (shinLBone && baseQuats[shinLBone.name] && shinRBone && baseQuats[shinRBone.name]) {
         const shinBend = crouch * 0.55 + jumpAir * 0.45;
-        eTemp.set(shinBend, 0, 0, 'XYZ');
-        qTemp.setFromEuler(eTemp);
-        shinLBone.quaternion.copy(baseQuats[shinLBone.name]).multiply(qTemp);
-        shinRBone.quaternion.copy(baseQuats[shinRBone.name]).multiply(qTemp);
+        shinLBone.quaternion.copy(baseQuats[shinLBone.name]);
+        shinLBone.rotation.x += shinBend + walkKneeL;
+
+        shinRBone.quaternion.copy(baseQuats[shinRBone.name]);
+        shinRBone.rotation.x += shinBend + walkKneeR;
       }
 
       // Facial expressions: look straight at us initially, invert mouth (-0.75) when head drops sad, bright smile when happy

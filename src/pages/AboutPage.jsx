@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from 'react';
 import Header from '../components/Header.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
 import logo from '../assets/images/Brand-LOGO.webp';
 import './about-page.css';
 
@@ -64,17 +65,17 @@ const RESEARCH_LINKS = [
   [
     'Scientific Publications',
     'Peer-reviewed case series and narrative reviews.',
-    'https://thirdbiome.com/scientific-publications',
+    '/scientific-publications',
   ],
   [
     'Clinical Evidence',
     'CTRI-registered trial and cohort disclosures.',
-    'https://thirdbiome.com/evidence',
+    '/evidence',
   ],
   [
     'Postbiotic Science',
     'How Thirdbiome GTB™ works in the gut.',
-    'https://thirdbiome.com/science',
+    '/science',
   ],
 ];
 
@@ -258,63 +259,7 @@ export default function AboutPage() {
         </section>
       </main>
 
-      <footer className="ab-footer">
-        <div className="ab-shell">
-          <div className="ab-footer-top">
-            <div>
-              <a href="/" className="ab-footer-logo">
-                <img src={logo} alt="" />
-                THIRD BIOME
-              </a>
-              <h2>
-                Trust the gut.
-                <br />
-                <em>Question the noise.</em>
-              </h2>
-              <p>
-                A considered approach to gut care.
-                <br />
-                Explore GTB™, the formulation and the evidence.
-              </p>
-            </div>
-            <nav aria-label="About footer navigation">
-              <div>
-                <h3>SHOP</h3>
-                <a href="/products/biome-balance">Biome Balance</a>
-                <a href="/#t3b-club">T3B Club</a>
-                <a href="/#gut-quiz">Find your starting point</a>
-              </div>
-              <div>
-                <h3>EXPLORE</h3>
-                <a href="/#how-it-works">How it works</a>
-                <a href="https://thirdbiome.com/evidence">The evidence</a>
-                <a href="https://thirdbiome.com/scientific-publications">Publications</a>
-              </div>
-              <div>
-                <h3>SUPPORT</h3>
-                <a href="https://thirdbiome.com/contact">Contact the team</a>
-                <a href="https://thirdbiome.com/account">Track your order</a>
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-tabby-chat'))}
-                >
-                  Ask Tabby
-                </button>
-              </div>
-            </nav>
-          </div>
-          <div className="ab-footer-bottom">
-            <span>© {new Date().getFullYear()} Third Biome</span>
-            <div>
-              <a href="https://thirdbiome.com/privacy-policy">Privacy</a>
-              <a href="https://thirdbiome.com/terms-of-service">Terms</a>
-              <a href="#about-top" className="ab-back-top">
-                Back to top ↑
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <Suspense fallback={null}>
         <TabbyChatWidget />

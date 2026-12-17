@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Header from '../components/Header.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
 import logo from '../assets/images/Brand-LOGO.webp';
 import { addToCart, openCartDrawer } from '../utils/cartStore.js';
 import './gut-score-page.css';
@@ -311,63 +312,7 @@ export default function GutScorePage() {
         </div>
       </main>
 
-      <footer className="gs-footer">
-        <div className="gs-footer-shell">
-          <div className="gs-footer-top">
-            <div>
-              <a href="/" className="gs-footer-logo">
-                <img src={logo} alt="" />
-                THIRD BIOME
-              </a>
-              <h2>
-                Trust the gut.
-                <br />
-                <em>Question the noise.</em>
-              </h2>
-              <p>
-                A considered approach to gut care.
-                <br />
-                Explore GTB™, the formulation and the evidence.
-              </p>
-            </div>
-            <nav aria-label="Gut Score footer navigation">
-              <div>
-                <h3>SHOP</h3>
-                <a href="/products/biome-balance">Biome Balance</a>
-                <a href="/#t3b-club">T3B Club</a>
-                <a href="/gut-score">Find your starting point</a>
-              </div>
-              <div>
-                <h3>EXPLORE</h3>
-                <a href="/about">About Third Biome</a>
-                <a href="/journal">Journal</a>
-                <a href="https://thirdbiome.com/evidence">The evidence</a>
-              </div>
-              <div>
-                <h3>SUPPORT</h3>
-                <a href="https://thirdbiome.com/contact">Contact the team</a>
-                <a href="https://thirdbiome.com/account">Track your order</a>
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-tabby-chat'))}
-                >
-                  Ask Tabby
-                </button>
-              </div>
-            </nav>
-          </div>
-          <div className="gs-footer-bottom">
-            <span>© {new Date().getFullYear()} Third Biome</span>
-            <div>
-              <a href="https://thirdbiome.com/privacy-policy">Privacy</a>
-              <a href="https://thirdbiome.com/terms-of-service">Terms</a>
-              <a href="#gut-score-top" className="gs-back-top">
-                Back to top ↑
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <Suspense fallback={null}>
         <TabbyChatWidget />

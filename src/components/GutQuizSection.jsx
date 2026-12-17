@@ -24,7 +24,7 @@ function GutQuizSection() {
             <div className="gut-quiz-actions">
               <a
                 className="gut-quiz-cta"
-                href="https://thirdbiome.com/quiz"
+                href="/gut-score"
                 target="_blank"
                 rel="noopener noreferrer"
               >

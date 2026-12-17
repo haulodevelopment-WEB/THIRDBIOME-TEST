@@ -1,0 +1,490 @@
+/* ── Interactive 3D-Feel Science Visual Deck (Third Biome UI) ── */
+.tb-science-nav-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.tb-science-mega {
+  position: fixed;
+  top: 94px;
+  left: 50%;
+  transform: translateX(-50%) translateY(10px) scale(0.985);
+  width: min(740px, calc(100vw - 48px));
+  padding: 20px;
+  border-radius: 30px;
+  background:
+    radial-gradient(circle at 14% 18%, rgba(133, 76, 180, 0.14), transparent 48%),
+    radial-gradient(circle at 86% 82%, rgba(92, 121, 45, 0.12), transparent 48%),
+    rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(24px) saturate(165%);
+  -webkit-backdrop-filter: blur(24px) saturate(165%);
+  border: 1px solid rgba(133, 76, 180, 0.22);
+  box-shadow:
+    0 30px 70px rgba(56, 30, 88, 0.18),
+    0 6px 18px rgba(56, 30, 88, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  z-index: 950;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    visibility 0.22s ease;
+}
+
+.tb-science-mega::before {
+  content: '';
+  position: absolute;
+  top: -22px;
+  left: 0;
+  right: 0;
+  height: 24px;
+}
+
+.tb-science-mega.is-open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateX(-50%) translateY(0) scale(1);
+}
+
+.tb-deck-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+  gap: 20px;
+  align-items: stretch;
+}
+
+/* ── Left: Segmented Switch + Interactive Pill Rows ── */
+.tb-deck-left {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 14px;
+}
+
+.tb-deck-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(240, 232, 249, 0.85);
+  border: 1px solid rgba(133, 76, 180, 0.16);
+}
+
+.tb-deck-tab-thumb {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 999px;
+  background: linear-gradient(120deg, #7b4aa8, #5c792d);
+  box-shadow: 0 6px 16px rgba(91, 53, 130, 0.26);
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.tb-deck-tab-thumb.is-second {
+  transform: translateX(100%);
+}
+
+.tb-deck-tab {
+  position: relative;
+  z-index: 1;
+  padding: 9px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: #5b5169;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.tb-deck-tab.is-active {
+  color: #ffffff;
+}
+
+.tb-deck-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tb-deck-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  border: 1px solid transparent;
+  background: rgba(250, 247, 253, 0.55);
+  text-decoration: none;
+  color: #1d211c;
+  transition:
+    transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.22s ease;
+}
+
+.tb-deck-item.is-featured {
+  background: linear-gradient(135deg, rgba(133, 76, 180, 0.12), rgba(92, 121, 45, 0.08));
+  border-color: rgba(133, 76, 180, 0.34);
+  box-shadow: 0 8px 22px rgba(123, 74, 168, 0.1);
+}
+
+.tb-deck-item.is-featured .tb-deck-num {
+  background: linear-gradient(135deg, #7b4aa8, #5c792d);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.tb-deck-item.is-featured strong {
+  font-weight: 700;
+  color: #361d52;
+}
+
+.tb-deck-item.is-featured .tb-deck-arrow {
+  opacity: 0.9;
+}
+
+.tb-deck-item.is-active,
+.tb-deck-item:hover {
+  transform: translateX(5px);
+  background: #ffffff;
+  border-color: rgba(133, 76, 180, 0.28);
+  box-shadow: 0 10px 24px rgba(72, 43, 107, 0.09);
+}
+
+.tb-deck-item.is-featured.is-active,
+.tb-deck-item.is-featured:hover {
+  background: linear-gradient(135deg, rgba(246, 239, 255, 0.98), rgba(244, 249, 238, 0.98));
+  border-color: rgba(133, 76, 180, 0.45);
+  box-shadow: 0 12px 26px rgba(123, 74, 168, 0.16);
+}
+
+.tb-deck-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7b4aa8, #5c792d);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.tb-deck-item-left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.tb-deck-num {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #7b4aa8;
+  background: rgba(243, 235, 251, 0.9);
+  border: 1px solid rgba(133, 76, 180, 0.18);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.tb-deck-item.is-active .tb-deck-num,
+.tb-deck-item:hover .tb-deck-num {
+  background: linear-gradient(135deg, #7b4aa8, #5c792d);
+  color: #ffffff;
+  border-color: transparent;
+  transform: scale(1.06);
+}
+
+.tb-deck-item strong {
+  font-size: 15px;
+  font-weight: 600;
+  color: #1d211c;
+}
+
+.tb-deck-arrow {
+  font-size: 16px;
+  font-weight: 600;
+  color: #7b4aa8;
+  opacity: 0.45;
+  transform: translateX(-3px);
+  transition: opacity 0.2s ease, transform 0.22s ease;
+}
+
+.tb-deck-item.is-active .tb-deck-arrow,
+.tb-deck-item:hover .tb-deck-arrow {
+  opacity: 1;
+  transform: translateX(2px);
+}
+
+/* ── Right: 3D-Perspective Live Morphing Stage ── */
+.tb-deck-stage {
+  position: relative;
+  perspective: 900px;
+  display: flex;
+  align-items: stretch;
+}
+
+.tb-deck-card3d {
+  position: relative;
+  width: 100%;
+  min-height: 238px;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 1px solid rgba(133, 76, 180, 0.22);
+  background:
+    radial-gradient(circle at 20% 18%, rgba(133, 76, 180, 0.18), transparent 55%),
+    radial-gradient(circle at 84% 82%, rgba(92, 121, 45, 0.16), transparent 55%),
+    #f7f3fc;
+  box-shadow: 0 18px 40px rgba(56, 30, 88, 0.14);
+  transform-style: preserve-3d;
+  transition: transform 0.18s ease-out, box-shadow 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-decoration: none;
+  animation: tbDeckSwap 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes tbDeckSwap {
+  0% {
+    opacity: 0.45;
+    transform: rotateY(-12deg) rotateX(6deg) scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: rotateY(0deg) rotateX(0deg) scale(1);
+  }
+}
+
+.tb-deck-card3d img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center 35%;
+  padding: 10px 10px 68px;
+  box-sizing: border-box;
+  display: block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tb-deck-card3d.is-research img {
+  object-fit: cover;
+  object-position: center 44%;
+  padding: 0;
+}
+
+.tb-deck-card3d:hover img {
+  transform: scale(1.04);
+}
+
+.tb-deck-card-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(247, 243, 252, 0) 58%,
+    rgba(243, 236, 252, 0.88) 100%
+  );
+  pointer-events: none;
+}
+
+.tb-deck-card-bar {
+  position: relative;
+  z-index: 2;
+  margin: 14px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  transform: translateZ(24px);
+  box-shadow: 0 10px 24px rgba(20, 12, 34, 0.18);
+}
+
+.tb-deck-card-bar strong {
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #1d211c;
+}
+
+.tb-deck-card-bar span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5c792d;
+}
+
+/* ── Mobile Science Expandable Dropdown ── */
+.tb-mobile-science-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.tb-mobile-science-trigger {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tb-mobile-science-trigger.is-active {
+  background: linear-gradient(135deg, #9873c4 0%, #7d57aa 100%);
+  color: #ffffff;
+  box-shadow: 0 5px 14px rgba(125, 87, 170, 0.2);
+}
+
+.tb-mobile-science-trigger.is-active .mobile-nav-icon {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #ffffff;
+}
+
+.tb-mobile-science-trigger .mobile-nav-arrow {
+  transition: transform 0.2s ease;
+}
+
+.tb-mobile-science-trigger.is-open .mobile-nav-arrow {
+  transform: rotate(90deg);
+}
+
+.tb-mobile-science-sub {
+  margin: 4px 8px 10px;
+  padding: 12px;
+  border-radius: 20px;
+  background: rgba(248, 244, 253, 0.94);
+  border: 1px solid rgba(133, 76, 180, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tb-mobile-science-link {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(133, 76, 180, 0.12);
+  text-decoration: none;
+  color: #1d211c;
+}
+
+.tb-mobile-science-link.is-featured {
+  background: linear-gradient(135deg, rgba(133, 76, 180, 0.12), rgba(92, 121, 45, 0.08));
+  border-color: rgba(133, 76, 180, 0.34);
+  box-shadow: 0 6px 16px rgba(123, 74, 168, 0.1);
+}
+
+.tb-mobile-science-link.is-featured strong {
+  color: #361d52;
+  font-weight: 700;
+}
+
+.tb-mobile-science-link-left {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  flex: 1;
+}
+
+.tb-mobile-science-text {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  min-width: 0;
+}
+
+.tb-mobile-science-link-left img {
+  width: 34px;
+  height: 34px;
+  border-radius: 9px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+
+.tb-mobile-science-link strong {
+  display: block;
+  font-size: 13px;
+  line-height: 1.25;
+  font-weight: 600;
+  color: #1d211c;
+}
+
+.tb-mobile-science-link .tb-deck-badge {
+  font-size: 9px;
+  padding: 2px 7px;
+}
+
+@media (max-width: 1024px) {
+  .tb-science-mega {
+    display: none;
+  }
+}
+
+.tb-mobile-legal-links {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 5px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.78);
+  border: 1px solid rgba(133, 76, 180, 0.16);
+  box-shadow: 0 6px 16px rgba(56, 30, 88, 0.05);
+}
+
+.tb-mobile-legal-sep {
+  width: 1px;
+  height: 18px;
+  background: rgba(133, 76, 180, 0.18);
+}
+
+.tb-mobile-legal-links a {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 9px 10px;
+  border-radius: 12px;
+  color: #4b2d6e;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.tb-mobile-legal-links a:hover {
+  background: linear-gradient(135deg, rgba(133, 76, 180, 0.1), rgba(92, 121, 45, 0.09));
+  color: #5c792d;
+}

@@ -154,13 +154,19 @@
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 18px 24px 24px;
+  padding: 12px 24px 24px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
+}
+
+.tb-cart-mascot-stage + .tb-cart-item {
+  margin-top: 6px;
 }
 
 .tb-cart-item {
+  position: relative;
+  z-index: 2;
   padding: 16px;
   border-radius: 22px;
   background: rgba(255, 255, 255, 0.92);
@@ -401,16 +407,16 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 10px 16px 10px 10px;
-  border-radius: 22px;
-  background: linear-gradient(135deg, rgba(246, 240, 253, 0.92), rgba(239, 246, 227, 0.9));
-  border: 1px solid #e2d7ee;
-  box-shadow: 0 8px 22px rgba(72, 43, 107, 0.05);
+  padding: 2px 4px 2px 34px;
+  background: transparent;
+  border: 0;
+  box-shadow: none;
 }
 
 .tb-cart-stage-canvas {
-  width: 96px;
-  height: 96px;
+  width: 144px;
+  height: 124px;
+  margin: -4px 0 0 -18px;
   background: transparent;
   border: 0;
   overflow: visible;
@@ -606,6 +612,21 @@
 
   .tb-cart-body {
     padding: 14px 18px 18px;
+  }
+
+  .tb-cart-mascot-stage {
+    padding: 4px 4px 4px 20px;
+    gap: 10px;
+  }
+
+  .tb-cart-stage-canvas {
+    width: 132px;
+    height: 116px;
+    margin: 0 0 0 -10px;
+  }
+
+  .tb-cart-mascot-stage + .tb-cart-item {
+    margin-top: 8px;
   }
 
   .tb-cart-footer {

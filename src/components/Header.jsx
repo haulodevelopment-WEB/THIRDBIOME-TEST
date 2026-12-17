@@ -1,9 +1,16 @@
-import { memo, useState, useEffect, useCallback } from 'react';
+import { memo, useState, useEffect, useCallback, useRef } from 'react';
 import { ArrowRightIcon } from './ArrowIcon.jsx';
 import brandLogo from '../assets/images/Brand-LOGO.webp';
+import sciMoleculeImg from '../assets/images/7th-Section-Molecule.webp';
+import sciCapsuleImg from '../assets/images/gtb-glass-capsule.webp';
+import sciLiningImg from '../assets/images/feature-gut-lining.webp';
+import sciSignallingImg from '../assets/images/science-menu/published-research.jpg';
+import sciClinicalImg from '../assets/images/science-menu/clinical-studies.jpg';
+import sciPublicationsImg from '../assets/images/science-menu/scientific-publications.jpg';
 import { SoapBubbleButton, SoapBubbleMaterial } from './soap-bubble';
 import CartDrawer from './CartDrawer.jsx';
 import { openCartDrawer, useCart } from '../utils/cartStore.js';
+import './header-mega-menu.css';
 
 function CartIcon() {
   return (
@@ -19,11 +26,86 @@ function Header({ shopPage = false }) {
   const currentPath =
     typeof window !== 'undefined' ? window.location.pathname.replace(/\/$/, '') : '';
   const isAbout = currentPath === '/about';
-  const isJournal = currentPath === '/journal';
+  const isScience =
+    currentPath === '/science' ||
+    currentPath === '/scientific-publications' ||
+    currentPath.startsWith('/scientific-publications/');
+  const isJournal = currentPath === '/journal' || currentPath.startsWith('/journal/');
+  const isEvidence = currentPath === '/evidence';
   const isGutScore = currentPath === '/gut-score';
-  const homeLink = (hash) => (shopPage || isAbout || isJournal || isGutScore ? `/${hash}` : hash);
+  const isContact = currentPath === '/contact';
+  const isPrivacyPolicy = currentPath === '/privacy-policy';
+  const isTerms = currentPath === '/terms-of-service' || currentPath === '/terms';
+  const isCareers = currentPath === '/careers';
+  const isAccount = ['/sign-in', '/sign-up', '/account', '/track-order'].includes(currentPath);
+  const homeLink = (hash) =>
+    shopPage ||
+    isAbout ||
+    isScience ||
+    isJournal ||
+    isEvidence ||
+    isGutScore ||
+    isContact ||
+    isPrivacyPolicy ||
+    isTerms ||
+    isCareers ||
+    isAccount
+      ? `/${hash}`
+      : hash;
   const { totalItems } = useCart();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [scienceOpen, setScienceOpen] = useState(false);
+  const [scienceTab, setScienceTab] = useState('research');
+  const [activeDeckIdx, setActiveDeckIdx] = useState(0);
+  const [deckTilt, setDeckTilt] = useState({ rx: 0, ry: 0 });
+  const [mobileScienceOpen, setMobileScienceOpen] = useState(false);
+  const scienceCloseTimerRef = useRef(null);
+
+  const researchItems = [
+    { num: '01', title: 'Scientific Publications', href: '/scientific-publications', image: sciPublicationsImg, featured: true },
+    { num: '02', title: 'Published Research', href: '/journal', image: sciSignallingImg },
+    { num: '03', title: 'Clinical Studies', href: '/evidence', image: sciClinicalImg },
+  ];
+
+  const scienceItems = [
+    { num: '01', title: 'Microbiome Science', href: '/science#postbiotic-science', image: sciMoleculeImg },
+    { num: '02', title: 'Our Technology', href: '/science#how-it-works', image: sciCapsuleImg },
+    { num: '03', title: 'Scientific Approach', href: '/science#study-summary', image: sciLiningImg },
+  ];
+
+  const activeDeckList = scienceTab === 'science' ? scienceItems : researchItems;
+  const activeDeckCard = activeDeckList[activeDeckIdx] || activeDeckList[0];
+
+  const openScienceMenu = useCallback(() => {
+    if (scienceCloseTimerRef.current) {
+      clearTimeout(scienceCloseTimerRef.current);
+      scienceCloseTimerRef.current = null;
+    }
+    setScienceOpen(true);
+  }, []);
+
+  const scheduleCloseScienceMenu = useCallback(() => {
+    if (scienceCloseTimerRef.current) clearTimeout(scienceCloseTimerRef.current);
+    scienceCloseTimerRef.current = setTimeout(() => {
+      setScienceOpen(false);
+      scienceCloseTimerRef.current = null;
+    }, 150);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (scienceCloseTimerRef.current) clearTimeout(scienceCloseTimerRef.current);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!scienceOpen) return;
+    const onKey = (e) => {
+      if (e.key === 'Escape') setScienceOpen(false);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [scienceOpen]);
 
   const toggleMenu = useCallback(() => {
     setMenuOpen((prev) => !prev);
@@ -31,6 +113,7 @@ function Header({ shopPage = false }) {
 
   const closeMenu = useCallback(() => {
     setMenuOpen(false);
+    setMobileScienceOpen(false);
   }, []);
 
   useEffect(() => {
@@ -96,16 +179,25 @@ function Header({ shopPage = false }) {
             >
               Shop
             </SoapBubbleButton>
-            <SoapBubbleButton
-              as="a"
-              href="#"
-              onClick={(e) => e.preventDefault()}
-              className="header-nav-bubble-btn"
-              tint="rgba(255, 255, 255, 0.7)"
-              opacity={0.35}
+            <div
+              className="tb-science-nav-wrap"
+              onMouseEnter={openScienceMenu}
+              onMouseLeave={scheduleCloseScienceMenu}
             >
-              Science
-            </SoapBubbleButton>
+              <SoapBubbleButton
+                as="a"
+                href="/science"
+                onClick={() => setScienceOpen(false)}
+                className={`header-nav-bubble-btn${scienceOpen || isScience ? ' is-active' : ''}`}
+                tint={scienceOpen || isScience ? '#8b5cc2' : 'rgba(255, 255, 255, 0.7)'}
+                opacity={scienceOpen || isScience ? 0.92 : 0.35}
+                aria-current={isScience ? 'page' : undefined}
+                aria-expanded={scienceOpen}
+                aria-haspopup="true"
+              >
+                Science
+              </SoapBubbleButton>
+            </div>
             <SoapBubbleButton
               as="a"
               href="/about"
@@ -128,11 +220,11 @@ function Header({ shopPage = false }) {
             </SoapBubbleButton>
             <SoapBubbleButton
               as="a"
-              href="#"
-              onClick={(e) => e.preventDefault()}
-              className="header-nav-bubble-btn"
-              tint="rgba(255, 255, 255, 0.7)"
-              opacity={0.35}
+              href="/evidence"
+              className={`header-nav-bubble-btn${isEvidence ? ' is-active' : ''}`}
+              tint={isEvidence ? '#8b5cc2' : 'rgba(255, 255, 255, 0.7)'}
+              opacity={isEvidence ? 0.92 : 0.35}
+              aria-current={isEvidence ? 'page' : undefined}
             >
               Evidence
             </SoapBubbleButton>
@@ -191,6 +283,118 @@ function Header({ shopPage = false }) {
         </div>
       </div>
 
+      {/* Desktop Interactive 3D Science Visual Deck */}
+      <div
+        className={`tb-science-mega${scienceOpen ? ' is-open' : ''}`}
+        onMouseEnter={openScienceMenu}
+        onMouseLeave={() => {
+          setDeckTilt({ rx: 0, ry: 0 });
+          scheduleCloseScienceMenu();
+        }}
+        role="region"
+        aria-label="Science and Research menu"
+        aria-hidden={!scienceOpen}
+      >
+        <div className="tb-deck-grid">
+          <div className="tb-deck-left">
+            <div className="tb-deck-tabs" role="tablist" aria-label="Science categories">
+              <div
+                className={`tb-deck-tab-thumb${scienceTab === 'science' ? ' is-second' : ''}`}
+                aria-hidden="true"
+              />
+              <button
+                type="button"
+                role="tab"
+                aria-selected={scienceTab === 'research'}
+                className={`tb-deck-tab${scienceTab === 'research' ? ' is-active' : ''}`}
+                onMouseEnter={() => {
+                  setScienceTab('research');
+                  setActiveDeckIdx(0);
+                }}
+                onClick={() => {
+                  setScienceTab('research');
+                  setActiveDeckIdx(0);
+                }}
+              >
+                Research
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={scienceTab === 'science'}
+                className={`tb-deck-tab${scienceTab === 'science' ? ' is-active' : ''}`}
+                onMouseEnter={() => {
+                  setScienceTab('science');
+                  setActiveDeckIdx(0);
+                }}
+                onClick={() => {
+                  setScienceTab('science');
+                  setActiveDeckIdx(0);
+                }}
+              >
+                Our Science
+              </button>
+            </div>
+
+            <div className="tb-deck-list">
+              {activeDeckList.map((item, idx) => (
+                <a
+                  key={item.title}
+                  href={item.href}
+                  className={`tb-deck-item${activeDeckIdx === idx ? ' is-active' : ''}${item.featured ? ' is-featured' : ''}`}
+                  onMouseEnter={() => setActiveDeckIdx(idx)}
+                  onFocus={() => setActiveDeckIdx(idx)}
+                  onClick={(e) => {
+                    if (item.href === '#') e.preventDefault();
+                    setScienceOpen(false);
+                  }}
+                >
+                  <div className="tb-deck-item-left">
+                    <span className="tb-deck-num">{item.num}</span>
+                    <strong>{item.title}</strong>
+                    {item.featured && <span className="tb-deck-badge">Featured</span>}
+                  </div>
+                  <span className="tb-deck-arrow" aria-hidden="true">
+                    →
+                  </span>
+                </a>
+              ))}
+            </div>
+          </div>
+
+          <div
+            className="tb-deck-stage"
+            onMouseMove={(e) => {
+              const rect = e.currentTarget.getBoundingClientRect();
+              const nx = (e.clientX - rect.left) / rect.width - 0.5;
+              const ny = (e.clientY - rect.top) / rect.height - 0.5;
+              setDeckTilt({ rx: -ny * 12, ry: nx * 14 });
+            }}
+            onMouseLeave={() => setDeckTilt({ rx: 0, ry: 0 })}
+          >
+            <a
+              key={`${scienceTab}-${activeDeckIdx}`}
+              href={activeDeckCard.href}
+              className={`tb-deck-card3d${scienceTab === 'research' ? ' is-research' : ''}`}
+              style={{
+                transform: `rotateX(${deckTilt.rx}deg) rotateY(${deckTilt.ry}deg)`,
+              }}
+              onClick={(e) => {
+                if (activeDeckCard.href === '#') e.preventDefault();
+                setScienceOpen(false);
+              }}
+            >
+              <img src={activeDeckCard.image} alt={activeDeckCard.title} />
+              <div className="tb-deck-card-scrim" aria-hidden="true" />
+              <div className="tb-deck-card-bar">
+                <strong>{activeDeckCard.title}</strong>
+                <span>Explore →</span>
+              </div>
+            </a>
+          </div>
+        </div>
+      </div>
+
       {/* Mobile Navigation Dropdown Drawer */}
       <div className={`mobile-nav-drawer ${menuOpen ? 'is-open' : ''}`} aria-hidden={!menuOpen}>
         <div className="mobile-nav-backdrop" onClick={closeMenu} />
@@ -216,24 +420,75 @@ function Header({ shopPage = false }) {
             <span className="mobile-nav-title">Shop</span>
             <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
-          <a
-            href="#"
-            className="mobile-nav-link mobile-nav-link--purple"
-            onClick={(e) => {
-              e.preventDefault();
-              closeMenu();
-            }}
-          >
-            <span className="mobile-nav-icon" aria-hidden="true">
-              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                <path d="M9 3h6" />
-                <path d="M10 3v5.5L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 8.5V3" />
-                <path d="M7.5 15h9" />
-              </svg>
-            </span>
-            <span className="mobile-nav-title">Science</span>
-            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
-          </a>
+          <div className="tb-mobile-science-group">
+            <button
+              type="button"
+              className={`mobile-nav-link mobile-nav-link--purple tb-mobile-science-trigger${
+                isScience ? ' is-active' : ''
+              }${mobileScienceOpen ? ' is-open' : ''}`}
+              aria-current={isScience ? 'page' : undefined}
+              aria-expanded={mobileScienceOpen}
+              onClick={() => setMobileScienceOpen((prev) => !prev)}
+            >
+              <span className="mobile-nav-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                  <path d="M9 3h6" />
+                  <path d="M10 3v5.5L4.8 18a2 2 0 0 0 1.7 3h11a2 2 0 0 0 1.7-3L14 8.5V3" />
+                  <path d="M7.5 15h9" />
+                </svg>
+              </span>
+              <span className="mobile-nav-title">Science</span>
+              <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
+            </button>
+            {mobileScienceOpen && (
+              <div className="tb-mobile-science-sub">
+                <div className="tb-deck-tabs" role="tablist" aria-label="Mobile science categories">
+                  <div
+                    className={`tb-deck-tab-thumb${scienceTab === 'science' ? ' is-second' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={scienceTab === 'research'}
+                    className={`tb-deck-tab${scienceTab === 'research' ? ' is-active' : ''}`}
+                    onClick={() => setScienceTab('research')}
+                  >
+                    Research
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={scienceTab === 'science'}
+                    className={`tb-deck-tab${scienceTab === 'science' ? ' is-active' : ''}`}
+                    onClick={() => setScienceTab('science')}
+                  >
+                    Our Science
+                  </button>
+                </div>
+                {activeDeckList.map((item) => (
+                  <a
+                    key={item.title}
+                    href={item.href}
+                    className={`tb-mobile-science-link${item.featured ? ' is-featured' : ''}`}
+                    onClick={(e) => {
+                      if (item.href === '#') e.preventDefault();
+                      closeMenu();
+                    }}
+                  >
+                    <div className="tb-mobile-science-link-left">
+                      <img src={item.image} alt="" />
+                      <div className="tb-mobile-science-text">
+                        <strong>{item.title}</strong>
+                        {item.featured && <span className="tb-deck-badge">Featured</span>}
+                      </div>
+                    </div>
+                    <span>→</span>
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
           <a
             href="/about"
             className={`mobile-nav-link mobile-nav-link--purple${isAbout ? ' is-active' : ''}`}
@@ -268,12 +523,10 @@ function Header({ shopPage = false }) {
             <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
           <a
-            href="#"
-            className="mobile-nav-link"
-            onClick={(e) => {
-              e.preventDefault();
-              closeMenu();
-            }}
+            href="/evidence"
+            className={`mobile-nav-link mobile-nav-link--purple${isEvidence ? ' is-active' : ''}`}
+            aria-current={isEvidence ? 'page' : undefined}
+            onClick={closeMenu}
           >
             <span className="mobile-nav-icon" aria-hidden="true">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -300,13 +553,38 @@ function Header({ shopPage = false }) {
             <span className="mobile-nav-title">Gut Score</span>
             <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
-          <div className="mobile-nav-divider" />
-          <a href="/products/biome-balance" className="mobile-nav-cta" onClick={closeMenu}>
-            <div className="mobile-nav-cta-text">
-              <span>Explore Biome Balance</span>
-              <strong>Shop Now <ArrowRightIcon /></strong>
-            </div>
+          <a
+            href="/account"
+            className={`mobile-nav-link mobile-nav-link--purple${isAccount ? ' is-active' : ''}`}
+            aria-current={isAccount ? 'page' : undefined}
+            onClick={closeMenu}
+          >
+            <span className="mobile-nav-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <circle cx="12" cy="8" r="4" />
+                <path d="M4 20c0-3.5 3.6-6 8-6s8 2.5 8 6" />
+              </svg>
+            </span>
+            <span className="mobile-nav-title">Account</span>
+            <span className="mobile-nav-arrow" aria-hidden="true">&rsaquo;</span>
           </a>
+          <div className="mobile-nav-divider" />
+          <div className="tb-mobile-legal-links" aria-label="Legal">
+            <a href="/privacy-policy" onClick={closeMenu}>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span>Privacy</span>
+            </a>
+            <span className="tb-mobile-legal-sep" aria-hidden="true" />
+            <a href="/terms-of-service" onClick={closeMenu}>
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                <path d="M14 2v6h6" />
+              </svg>
+              <span>Terms</span>
+            </a>
+          </div>
         </nav>
       </div>
     </header>

@@ -1,0 +1,570 @@
+.dos-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 3%, rgba(133, 76, 180, 0.08), transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(92, 121, 45, 0.08), transparent 32%),
+    #faf8f5;
+  color: #1d211c;
+  font-family: var(--font-sans, 'Plus Jakarta Sans', 'Inter', sans-serif);
+}
+
+.dos-main {
+  padding-top: 96px;
+}
+
+.dos-shell {
+  width: min(1140px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.dos-back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(133, 76, 180, 0.22);
+  color: #36254a;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  margin-bottom: 22px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dos-back-link:hover {
+  transform: translateX(-2px);
+  border-color: rgba(133, 76, 180, 0.45);
+}
+
+.dos-hero {
+  padding: 28px 0 46px;
+}
+
+.dos-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.dos-badge {
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  background: rgba(133, 76, 180, 0.11);
+  color: #6b3b97;
+}
+
+.dos-badge.is-green {
+  background: rgba(92, 121, 45, 0.12);
+  color: #4f6b24;
+}
+
+.dos-hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.75rem, 3.2vw, 2.75rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+  color: #1d211c;
+}
+
+.dos-subtitle {
+  margin: 0 0 18px;
+  font-size: 1.08rem;
+  font-weight: 600;
+  color: #6b3b97;
+}
+
+.dos-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  font-size: 13.5px;
+  color: #4e534c;
+  padding: 14px 18px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(133, 76, 180, 0.15);
+}
+
+.dos-meta-row strong {
+  color: #1d211c;
+}
+
+.dos-section {
+  padding: 44px 0;
+  border-top: 1px solid rgba(29, 33, 28, 0.08);
+}
+
+.dos-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7b4aa8;
+  margin-bottom: 10px;
+}
+
+.dos-eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7b4aa8, #5c792d);
+}
+
+.dos-section h2 {
+  margin: 0 0 18px;
+  font-size: clamp(1.5rem, 2.5vw, 2.1rem);
+  line-height: 1.15;
+  color: #1d211c;
+}
+
+/* ── Bibliographic + DOI Grid ── */
+.dos-bib-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.dos-card {
+  padding: 26px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(133, 76, 180, 0.16);
+  box-shadow: 0 14px 32px rgba(42, 26, 62, 0.05);
+}
+
+.dos-bib-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.dos-bib-table th,
+.dos-bib-table td {
+  padding: 11px 12px;
+  font-size: 13.5px;
+  text-align: left;
+  border-bottom: 1px solid rgba(29, 33, 28, 0.07);
+}
+
+.dos-bib-table tr:last-child th,
+.dos-bib-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.dos-bib-table th {
+  width: 38%;
+  font-weight: 600;
+  color: #626660;
+}
+
+.dos-bib-table td {
+  font-weight: 600;
+  color: #1d211c;
+}
+
+.dos-doi-box {
+  background: linear-gradient(135deg, rgba(133, 76, 180, 0.08), rgba(92, 121, 45, 0.07));
+  border-color: rgba(133, 76, 180, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.dos-doi-code {
+  display: block;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #ffffff;
+  border: 1px solid rgba(133, 76, 180, 0.2);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 13px;
+  font-weight: 700;
+  color: #361d52;
+  word-break: break-all;
+}
+
+.dos-doi-note {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.55;
+  color: #52564f;
+}
+
+.dos-btn-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dos-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid rgba(133, 76, 180, 0.26);
+  background: #ffffff;
+  color: #322147;
+  cursor: pointer;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.dos-btn:hover {
+  transform: translateY(-1px);
+  border-color: rgba(133, 76, 180, 0.5);
+}
+
+.dos-btn.is-primary {
+  background: linear-gradient(135deg, #7b4aa8 0%, #5c792d 100%);
+  color: #ffffff;
+  border-color: transparent;
+  box-shadow: 0 10px 22px rgba(92, 60, 128, 0.2);
+}
+
+/* ── Official Abstract ── */
+.dos-abstract-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dos-abstract-block {
+  padding: 20px 22px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 1px solid rgba(29, 33, 28, 0.08);
+}
+
+.dos-abstract-block h3 {
+  margin: 0 0 8px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #7b4aa8;
+}
+
+.dos-abstract-block p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.64;
+  color: #42463f;
+}
+
+/* ── Scientific Synthesis ── */
+.dos-synthesis-lead {
+  margin: 0 0 22px;
+  font-size: 15px;
+  line-height: 1.68;
+  color: #42463f;
+}
+
+.dos-takeaways-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dos-takeaway-card {
+  padding: 18px 20px;
+  border-radius: 18px;
+  background: #f9f6fd;
+  border: 1px solid rgba(133, 76, 180, 0.14);
+}
+
+.dos-takeaway-card strong {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14.5px;
+  color: #2c1b40;
+}
+
+.dos-takeaway-card p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.58;
+  color: #4b4f48;
+}
+
+/* ── Citation Box ── */
+.dos-citation-box {
+  padding: 26px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(133, 76, 180, 0.2);
+}
+
+.dos-citation-text {
+  margin: 12px 0 18px;
+  padding: 16px 18px;
+  border-radius: 14px;
+  background: #f8f6fb;
+  border: 1px solid rgba(133, 76, 180, 0.14);
+  font-size: 14px;
+  line-height: 1.6;
+  color: #262924;
+}
+
+.dos-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* ── Related Papers & Connected Research ── */
+.dos-related-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.dos-related-card {
+  padding: 24px;
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(133, 76, 180, 0.16);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.dos-related-card h3 {
+  margin: 0;
+  font-size: 1.06rem;
+  line-height: 1.38;
+  color: #1d211c;
+}
+
+.dos-related-card p {
+  margin: 0;
+  font-size: 13.8px;
+  line-height: 1.58;
+  color: #52564f;
+  flex: 1;
+}
+
+.dos-connected-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.dos-connected-card {
+  padding: 22px;
+  border-radius: 20px;
+  background: #ffffff;
+  border: 1px solid rgba(133, 76, 180, 0.16);
+  text-decoration: none;
+  color: inherit;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.dos-connected-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(133, 76, 180, 0.38);
+}
+
+.dos-connected-card h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  color: #1d211c;
+}
+
+.dos-connected-card p {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: #545952;
+  flex: 1;
+}
+
+.dos-connected-card span {
+  font-size: 13px;
+  font-weight: 700;
+  color: #5c792d;
+}
+
+/* ── Footer ── */
+.dos-footer {
+  margin-top: 24px;
+  padding: 50px 0 30px;
+  border-top: 1px solid rgba(29, 33, 28, 0.1);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.dos-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+  gap: 36px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(29, 33, 28, 0.08);
+}
+
+.dos-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #1d211c;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+
+.dos-footer-logo img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.dos-footer-top h2 {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+}
+
+.dos-footer-top h2 em {
+  color: #7b4aa8;
+  font-style: italic;
+}
+
+.dos-footer-top p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5b6058;
+}
+
+.dos-footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.dos-footer-nav h3 {
+  margin: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #7b4aa8;
+}
+
+.dos-footer-nav a,
+.dos-footer-nav button {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13.5px;
+  color: #343832;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.dos-footer-bottom {
+  padding-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: #676b64;
+}
+
+.dos-footer-bottom > div {
+  display: flex;
+  gap: 18px;
+}
+
+.dos-footer-bottom a {
+  color: #4f534c;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .dos-bib-grid,
+  .dos-abstract-grid,
+  .dos-takeaways-grid,
+  .dos-related-grid,
+  .dos-connected-grid,
+  .dos-footer-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .dos-main {
+    padding-top: 82px;
+  }
+
+  .dos-shell {
+    width: calc(100% - 28px);
+  }
+
+  .dos-section {
+    padding: 36px 0;
+  }
+
+  .dos-card,
+  .dos-citation-box {
+    padding: 20px 18px;
+  }
+
+  .dos-footer {
+    padding: 40px 0 24px;
+  }
+
+  .dos-footer-top {
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+
+  .dos-footer-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  .dos-footer-nav > div:last-child {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid rgba(29, 33, 28, 0.08);
+  }
+
+  .dos-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .dos-footer-bottom > div {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .dos-footer-nav {
+    grid-template-columns: 1fr;
+  }
+}

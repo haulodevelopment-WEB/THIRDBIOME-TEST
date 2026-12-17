@@ -2,7 +2,7 @@
 // /evidence, /about, /t3b-club and /scientific-publications.
 // The site's chatbot says 2 capsules; club content says 1. Do not choose a dose
 // until the product label is confirmed. Preserve the no-placebo study limitation.
-const link = (label, path) => `[${label}](https://thirdbiome.com${path})`;
+const link = (label, path) => `[${label}](${path})`;
 const papers = '/scientific-publications';
 
 export const PRESET_QA = [

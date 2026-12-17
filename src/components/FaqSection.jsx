@@ -78,7 +78,7 @@ function FaqSection() {
               </button>
               <a
                 className="faq-contact-link"
-                href="https://thirdbiome.com/contact"
+                href="/contact"
                 target="_blank"
                 rel="noopener noreferrer"
               >
