@@ -8,6 +8,7 @@ import {
   updateCartQty,
   useCart,
 } from '../utils/cartStore.js';
+import { getCurrentUser, saveOrder } from '../utils/accountStore.js';
 import './checkout-page.css';
 
 const CartMascot3D = lazy(() => import('../components/CartMascot3D.jsx'));
@@ -38,15 +39,18 @@ const INDIAN_STATES = [
 export default function CheckoutPage() {
   const { items, subtotal, savings } = useCart();
 
-  const [form, setForm] = useState({
-    fullName: '',
-    email: '',
-    phone: '',
-    address: '',
-    landmark: '',
-    city: '',
-    state: 'Karnataka',
-    pincode: '',
+  const [form, setForm] = useState(() => {
+    const saved = getCurrentUser();
+    return {
+      fullName: saved?.name || '',
+      email: saved?.email || '',
+      phone: saved?.phone || '',
+      address: saved?.address || '',
+      landmark: saved?.landmark || '',
+      city: saved?.city || '',
+      state: saved?.state || 'Karnataka',
+      pincode: saved?.pincode || '',
+    };
   });
   const [errors, setErrors] = useState({});
   const [delivery, setDelivery] = useState('standard');
@@ -113,12 +117,50 @@ export default function CheckoutPage() {
     if (items.length === 0 || !validate()) return;
 
     const orderId = `TB-${new Date().getFullYear()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const addressSummary = `${form.address.trim()}${form.landmark.trim() ? `, ${form.landmark.trim()}` : ''}, ${form.city.trim()}, ${form.state} ${form.pincode.trim()}`;
+    const eta = delivery === 'express' ? '1–2 business days' : '3–5 business days';
+    const nowLabel = new Date().toLocaleString('en-IN', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+
+    saveOrder({
+      id: orderId,
+      email: form.email.trim().toLowerCase(),
+      phone: form.phone.trim(),
+      customerName: form.fullName.trim(),
+      placedAt: nowLabel,
+      estimatedDelivery: eta,
+      statusIndex: 0,
+      statusLabel: 'Order Confirmed',
+      courier: delivery === 'express' ? 'BlueDart Air Express' : 'Delhivery Surface',
+      awb: `TB${Math.floor(10000000 + Math.random() * 90000000)}IN`,
+      address: addressSummary,
+      items: items.map((i) => ({
+        name: i.name || 'Biome Balance',
+        meta: i.subtitle || '500 mg Micro-Encapsulated GTB™',
+        qty: i.qty || 1,
+        price: i.price || 0,
+      })),
+      total: grandTotal,
+      timeline: [
+        { title: 'Order Confirmed', time: nowLabel, note: 'Order placed & queued for dispatch.' },
+        { title: 'Batch Quality Verified', time: 'Pending', note: 'Potency & seal inspection at Coimbatore.' },
+        { title: 'Dispatched from Coimbatore', time: 'Pending', note: 'Courier handover.' },
+        { title: 'In Transit', time: 'Pending', note: 'On the way to your city.' },
+        { title: 'Delivered', time: `Est. ${eta}`, note: 'Doorstep delivery.' },
+      ],
+    });
+
     setOrderConfirmed({
       orderId,
       customerName: form.fullName.trim(),
       email: form.email.trim(),
-      addressSummary: `${form.address.trim()}, ${form.city.trim()}, ${form.state} ${form.pincode.trim()}`,
-      eta: delivery === 'express' ? '1–2 business days' : '3–5 business days',
+      addressSummary,
+      eta,
       paymentLabel:
         paymentMethod === 'upi'
           ? `UPI (${upiId.trim()})`
@@ -142,9 +184,11 @@ export default function CheckoutPage() {
             </a>
             <section className="co-confirmation" aria-live="polite">
             <div className="co-confirm-mascot">
-              <Suspense fallback={null}>
-                <CartMascot3D mood="happy" jumpTrigger={1} isOpen />
-              </Suspense>
+              <img
+                src="/shop/product.jpeg"
+                alt="Biome Balance Postbiotic"
+                className="co-confirm-product-img"
+              />
             </div>
             <span className="co-confirm-pill">ORDER CONFIRMED · {orderConfirmed.orderId}</span>
             <h1>Thank you, {orderConfirmed.customerName}!</h1>

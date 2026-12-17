@@ -50,7 +50,7 @@ function ClosingSection() {
             <a className="closing-primary-btn" href="/products/biome-balance">
               Explore Biome Balance <span aria-hidden="true"><ArrowRightIcon /></span>
             </a>
-            <a className="closing-secondary-link" href="#approach">
+            <a className="closing-secondary-link" href="/about">
               Learn about Third Biome <span aria-hidden="true"><ArrowUpRightIcon /></span>
             </a>
           </div>

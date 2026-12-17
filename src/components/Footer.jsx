@@ -14,17 +14,17 @@ const FOOTER_GROUPS = [
   {
     heading: 'Learn',
     links: [
-      { label: 'Science', href: '#science' },
-      { label: 'Publications', href: 'https://thirdbiome.com/science', external: true },
-      { label: 'Journal', href: 'https://thirdbiome.com/journal', external: true },
+      { label: 'Science', href: '/science' },
+      { label: 'Publications', href: '/scientific-publications' },
+      { label: 'Journal', href: '/journal' },
     ],
   },
   {
     heading: 'Support',
     links: [
-      { label: 'Contact', href: 'https://thirdbiome.com/contact', external: true },
-      { label: 'Track order', href: 'https://thirdbiome.com/track-order', external: true },
-      { label: 'Shipping and returns', href: 'https://thirdbiome.com/shipping-returns', external: true },
+      { label: 'Contact', href: '/contact' },
+      { label: 'Track order', href: '/track-order' },
+      { label: 'Account', href: '/account' },
     ],
   },
 ];
@@ -69,10 +69,10 @@ function Footer() {
         <div className="site-footer-bottom">
           <p className="site-footer-copy">© {new Date().getFullYear()} Third Biome. All rights reserved.</p>
           <div className="site-footer-legal">
-            <a href="https://thirdbiome.com/privacy-policy" target="_blank" rel="noopener noreferrer">
+            <a href="/privacy-policy">
               Privacy
             </a>
-            <a href="https://thirdbiome.com/terms" target="_blank" rel="noopener noreferrer">
+            <a href="/terms-of-service">
               Terms
             </a>
           </div>

@@ -1,0 +1,445 @@
+.car-page {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 12% 3%, rgba(133, 76, 180, 0.08), transparent 34%),
+    radial-gradient(circle at 88% 10%, rgba(92, 121, 45, 0.08), transparent 32%),
+    #faf8f5;
+  color: #1d211c;
+  font-family: var(--font-sans, 'Plus Jakarta Sans', 'Inter', sans-serif);
+}
+
+.car-main {
+  padding-top: 96px;
+}
+
+.car-shell {
+  width: min(1140px, calc(100% - 40px));
+  margin: 0 auto;
+}
+
+.car-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #7b4aa8;
+  margin-bottom: 12px;
+}
+
+.car-eyebrow::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #7b4aa8, #5c792d);
+}
+
+.car-section {
+  padding: 52px 0;
+  border-top: 1px solid rgba(29, 33, 28, 0.08);
+}
+
+.car-section-head {
+  max-width: 700px;
+  margin-bottom: 24px;
+}
+
+.car-section-head h2 {
+  margin: 0 0 8px;
+  font-size: clamp(1.7rem, 2.9vw, 2.4rem);
+  line-height: 1.12;
+  color: #1d211c;
+}
+
+.car-section-head p {
+  margin: 0;
+  font-size: 1rem;
+  line-height: 1.62;
+  color: #525750;
+}
+
+/* ── Hero ── */
+.car-hero {
+  padding: 40px 0 54px;
+}
+
+.car-hero-copy {
+  max-width: 760px;
+  margin: 0 auto;
+  text-align: center;
+}
+
+.car-hero-copy h1 {
+  margin: 0 0 16px;
+  font-size: clamp(2.15rem, 4.3vw, 3.45rem);
+  line-height: 1.06;
+  letter-spacing: -0.032em;
+  color: #1d211c;
+}
+
+.car-hero-copy h1 span {
+  background: linear-gradient(135deg, #7b4aa8 0%, #5c792d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.car-hero-copy p {
+  margin: 0 auto;
+  max-width: 610px;
+  font-size: 1.05rem;
+  line-height: 1.66;
+  color: #4c514a;
+}
+
+/* ── Filters & Open Roles ── */
+.car-filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+
+.car-filter-btn {
+  padding: 9px 16px;
+  border-radius: 999px;
+  border: 1px solid rgba(133, 76, 180, 0.22);
+  background: rgba(255, 255, 255, 0.9);
+  color: #362c43;
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.car-filter-btn.is-active {
+  background: linear-gradient(135deg, #7b4aa8 0%, #5c792d 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+.car-roles-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.car-role-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 22px 24px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(133, 76, 180, 0.16);
+  box-shadow: 0 10px 26px rgba(42, 26, 62, 0.05);
+  text-decoration: none;
+  color: inherit;
+  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.car-role-card:hover {
+  transform: translateY(-2px);
+  border-color: rgba(133, 76, 180, 0.4);
+  box-shadow: 0 16px 34px rgba(56, 30, 88, 0.09);
+}
+
+.car-role-main h3 {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  color: #1d211c;
+}
+
+.car-role-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.car-role-pill {
+  padding: 4px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 600;
+  background: #f5effb;
+  color: #6b3b97;
+}
+
+.car-role-pill.is-loc {
+  background: rgba(92, 121, 45, 0.11);
+  color: #4f6b24;
+}
+
+.car-role-pill.is-type {
+  background: rgba(29, 33, 28, 0.06);
+  color: #454942;
+}
+
+.car-apply-cta {
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #7b4aa8 0%, #5c792d 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+/* ── Why Here ── */
+.car-perks-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.car-perk-card {
+  padding: 24px 26px;
+  border-radius: 22px;
+  background: #ffffff;
+  border: 1px solid rgba(133, 76, 180, 0.16);
+  box-shadow: 0 12px 28px rgba(42, 26, 62, 0.05);
+}
+
+.car-perk-card h3 {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  color: #1d211c;
+}
+
+.car-perk-card p {
+  margin: 0;
+  font-size: 14.5px;
+  line-height: 1.62;
+  color: #525750;
+}
+
+/* ── Bottom CTA ── */
+.car-cta-box {
+  padding: 32px;
+  border-radius: 26px;
+  background:
+    radial-gradient(circle at 18% 20%, rgba(133, 76, 180, 0.12), transparent 52%),
+    radial-gradient(circle at 86% 80%, rgba(92, 121, 45, 0.12), transparent 52%),
+    #ffffff;
+  border: 1px solid rgba(133, 76, 180, 0.22);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.car-cta-box h2 {
+  margin: 0 0 6px;
+  font-size: 1.55rem;
+  color: #1d211c;
+}
+
+.car-cta-box p {
+  margin: 0;
+  font-size: 15px;
+  color: #4f544d;
+}
+
+.car-cta-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.car-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 20px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  text-decoration: none;
+  border: 1px solid rgba(133, 76, 180, 0.26);
+  background: #ffffff;
+  color: #322147;
+  transition: transform 0.2s ease;
+}
+
+.car-btn:hover {
+  transform: translateY(-1px);
+}
+
+.car-btn.is-primary {
+  background: linear-gradient(135deg, #7b4aa8 0%, #5c792d 100%);
+  color: #ffffff;
+  border-color: transparent;
+}
+
+/* ── Footer ── */
+.car-footer {
+  margin-top: 24px;
+  padding: 50px 0 30px;
+  border-top: 1px solid rgba(29, 33, 28, 0.1);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+.car-footer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1.2fr);
+  gap: 36px;
+  padding-bottom: 30px;
+  border-bottom: 1px solid rgba(29, 33, 28, 0.08);
+}
+
+.car-footer-logo {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-decoration: none;
+  color: #1d211c;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  margin-bottom: 12px;
+}
+
+.car-footer-logo img {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+}
+
+.car-footer-top h2 {
+  margin: 0 0 10px;
+  font-size: 1.5rem;
+}
+
+.car-footer-top h2 em {
+  color: #7b4aa8;
+  font-style: italic;
+}
+
+.car-footer-top p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #5b6058;
+}
+
+.car-footer-nav {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.car-footer-nav h3 {
+  margin: 0 0 12px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: #7b4aa8;
+}
+
+.car-footer-nav a,
+.car-footer-nav button {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 13.5px;
+  color: #343832;
+  text-decoration: none;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  font-family: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.car-footer-bottom {
+  padding-top: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: #676b64;
+}
+
+.car-footer-bottom > div {
+  display: flex;
+  gap: 18px;
+}
+
+.car-footer-bottom a {
+  color: #4f534c;
+  text-decoration: none;
+}
+
+@media (max-width: 900px) {
+  .car-perks-grid,
+  .car-footer-top {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 720px) {
+  .car-main {
+    padding-top: 82px;
+  }
+
+  .car-shell {
+    width: calc(100% - 28px);
+  }
+
+  .car-section {
+    padding: 40px 0;
+  }
+
+  .car-role-card {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .car-cta-box {
+    padding: 24px 18px;
+  }
+
+  .car-footer {
+    padding: 40px 0 24px;
+  }
+
+  .car-footer-top {
+    gap: 24px;
+    padding-bottom: 24px;
+  }
+
+  .car-footer-nav {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  .car-footer-nav > div:last-child {
+    grid-column: 1 / -1;
+    padding-top: 14px;
+    border-top: 1px solid rgba(29, 33, 28, 0.08);
+  }
+
+  .car-footer-bottom {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .car-footer-bottom > div {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+}
+
+@media (max-width: 380px) {
+  .car-footer-nav {
+    grid-template-columns: 1fr;
+  }
+}

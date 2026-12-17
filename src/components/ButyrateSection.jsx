@@ -143,7 +143,7 @@ function ButyrateSection() {
           <p ref={kickerRef} className="section-kicker">02 / MEET BUTYRATE</p>
           <h2 id="butyrate-title">A small molecule.<br />A big role.</h2>
           <p className="section-description">Made naturally by your gut microbes when they break down dietary fibre, butyrate helps keep your colon healthy.</p>
-          <a href="#science" className="butyrate-science-link">
+          <a href="/science" className="butyrate-science-link">
             <span>Explore the science</span>
             <span className="butyrate-science-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
           </a>
@@ -156,7 +156,7 @@ function ButyrateSection() {
       <div className="feature-grid">
         {features.map((feature) => (
           <a
-            href="#science"
+            href="/science"
             className={`feature-card feature-card-${feature.id}`}
             key={feature.title}
             aria-label={`${feature.title}: ${feature.description} Explore the science`}

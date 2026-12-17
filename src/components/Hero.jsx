@@ -55,7 +55,7 @@ function Hero() {
   const isSwitchingRef = useRef(false);
 
   // Tactile switch animation on button click: completes switch animation BEFORE redirect
-  const handleSwitchButtonClick = useCallback(async (event, targetSelector) => {
+  const handleSwitchButtonClick = useCallback(async (event, target) => {
     event.preventDefault();
     event.stopPropagation();
     if (isSwitchingRef.current) return;
@@ -71,8 +71,14 @@ function Hero() {
     // Tactile toggle switch timeline: orb moves from left to right side with smooth animation
     const tl = gsap.timeline({
       onComplete: () => {
+        if (target.startsWith('/')) {
+          isSwitchingRef.current = false;
+          window.location.assign(target);
+          return;
+        }
+
         // Once switch animation completes, smoothly redirect to the target section
-        const targetQuery = targetSelector === '#shop' ? '#approach, section.approach-section' : targetSelector;
+        const targetQuery = target === '#shop' ? '#approach, section.approach-section' : target;
         const targetEl = document.querySelector(targetQuery);
         if (targetEl) {
           targetEl.scrollIntoView({ behavior: 'smooth' });
@@ -80,7 +86,7 @@ function Hero() {
 
         try {
           const dummyAnchor = document.createElement('a');
-          dummyAnchor.href = targetSelector;
+          dummyAnchor.href = target;
           dummyAnchor.style.display = 'none';
           document.body.appendChild(dummyAnchor);
           dummyAnchor.click();
@@ -406,8 +412,8 @@ function Hero() {
         <div className="hero-actions">
           <a
             className="button button-primary hero-btn-1"
-            href="#product"
-            onClick={(e) => handleSwitchButtonClick(e, '#product')}
+            href="/science"
+            onClick={(e) => handleSwitchButtonClick(e, '/science')}
             aria-label="Meet Butyrate"
           >
             <span className="button-bg" aria-hidden="true" />
@@ -417,7 +423,7 @@ function Hero() {
           <a
             className="button button-secondary hero-btn-2"
             href="/products/biome-balance"
-            onClick={(e) => handleSwitchButtonClick(e, '#shop')}
+            onClick={(e) => handleSwitchButtonClick(e, '/products/biome-balance')}
             aria-label="Shop Biome Balance"
           >
             <span className="button-bg" aria-hidden="true" />

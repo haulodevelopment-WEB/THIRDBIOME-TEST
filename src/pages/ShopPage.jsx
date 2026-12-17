@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import Header from '../components/Header.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
 import ShopReviews from '../components/ShopReviews.jsx';
 import TabbyChatWidget from '../components/TabbyChatWidget.jsx';
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from '../components/ArrowIcon.jsx';
@@ -478,7 +479,7 @@ export default function ShopPage() {
             >
               {descExpanded ? 'Read less' : 'Read more'}
             </button>
-            <div className="sp-benefit-icons" aria-label="Ingredient-based benefits">{heroBenefits.map((benefit, i) => <a key={benefit} href="https://thirdbiome.com/evidence#clinical-trial"><span className="sp-benefit-icon"><BenefitIcon index={i} /></span><span>{benefit}<sup>{i + 1}</sup></span></a>)}</div>
+            <div className="sp-benefit-icons" aria-label="Ingredient-based benefits">{heroBenefits.map((benefit, i) => <a key={benefit} href="/evidence#clinical-trial"><span className="sp-benefit-icon"><BenefitIcon index={i} /></span><span>{benefit}<sup>{i + 1}</sup></span></a>)}</div>
             <div className="sp-product-links"><a href="#ingredients">Ingredients ↓</a><a href="#routine">How to take ↓</a><a href="#questions">Good questions ↓</a></div>
           </div>
         </div>
@@ -521,7 +522,7 @@ export default function ShopPage() {
           <div className="sp-bento-card sp-bento-tabs-card" aria-label="Product details">
             <p className="sp-bento-kicker">PRODUCT GUIDE</p>
             <div className="sp-bento-tabs" role="tablist" aria-label="Product details">{heroDetails.map(([q], i) => <button key={q} type="button" role="tab" id={`sp-tab-${i}`} aria-selected={openHeroDetail === i} aria-controls={`sp-hero-detail-${i}`} className={`sp-bento-tab${openHeroDetail === i ? ' active' : ''}`} onClick={() => setOpenHeroDetail(i)}>{q}</button>)}</div>
-            {heroDetails.map(([q, a], i) => <div key={q} id={`sp-hero-detail-${i}`} role="tabpanel" aria-labelledby={`sp-tab-${i}`} className="sp-bento-tabpanel" hidden={openHeroDetail !== i}><h3>{q}</h3><p>{a}</p>{i === 1 && <a className="sp-text-link" href="https://thirdbiome.com/evidence#clinical-trial">Read the evidence <Arrow /></a>}</div>)}
+            {heroDetails.map(([q, a], i) => <div key={q} id={`sp-hero-detail-${i}`} role="tabpanel" aria-labelledby={`sp-tab-${i}`} className="sp-bento-tabpanel" hidden={openHeroDetail !== i}><h3>{q}</h3><p>{a}</p>{i === 1 && <a className="sp-text-link" href="/evidence#clinical-trial">Read the evidence <Arrow /></a>}</div>)}
             <div className="sp-guide-meta">
               <div><strong>1 capsule daily</strong><span>With or after food</span></div>
               <div><strong>GTB™ 500 mg</strong><span>Mint essenced postbiotic</span></div>
@@ -538,12 +539,12 @@ export default function ShopPage() {
               <div className="sp-evidence-stat"><strong>+74%</strong><span>Stool butyrate</span></div>
             </div>
             <ul><li>Stool butyrate increased 74% in the GTB study.</li><li>Digestive symptom scores improved during the study.</li><li>Energy and sleep domains improved during the study.</li></ul>
-            <a className="sp-text-link" href="https://thirdbiome.com/evidence#clinical-trial">View the study <Arrow /></a>
-            <a className="sp-study-reference" href="https://thirdbiome.com/science#study"><strong>Study reference</strong><span>CTRI/2025/09/094597 · 45 days · see study limits</span></a>
+            <a className="sp-text-link" href="/evidence#clinical-trial">View the study <Arrow /></a>
+            <a className="sp-study-reference" href="/science#study-summary"><strong>Study reference</strong><span>CTRI/2025/09/094597 · 45 days · see study limits</span></a>
           </div>
         </div>
 
-        <div className="sp-study-highlights" aria-label="Reported study findings">{studyHighlights.map(([title, text], i) => <article key={title}><span className="sp-benefit-icon"><BenefitIcon index={i === 0 ? 1 : i === 1 ? 3 : 0} /></span><div><h3>{title}<a href="https://thirdbiome.com/evidence#clinical-trial" aria-label={`Evidence source ${i + 1}`}><sup>{i + 1}</sup></a></h3><p>{text}</p></div></article>)}</div>
+        <div className="sp-study-highlights" aria-label="Reported study findings">{studyHighlights.map(([title, text], i) => <article key={title}><span className="sp-benefit-icon"><BenefitIcon index={i === 0 ? 1 : i === 1 ? 3 : 0} /></span><div><h3>{title}<a href="/evidence#clinical-trial" aria-label={`Evidence source ${i + 1}`}><sup>{i + 1}</sup></a></h3><p>{text}</p></div></article>)}</div>
       </section>
       <section className="sp-shell sp-section sp-jobs" id="inside" aria-labelledby="jobs-title" data-reveal>
         <div className="sp-jobs-top">
@@ -566,7 +567,7 @@ export default function ShopPage() {
           ))}
         </div>
         <div className="sp-jobs-footer">
-          <a className="sp-button" href="https://thirdbiome.com/science">Explore the science <Arrow /></a>
+          <a className="sp-button" href="/science">Explore the science <Arrow /></a>
         </div>
       </section>
       <section className="sp-section sp-ingredients" id="ingredients" aria-labelledby="ingredients-title" data-reveal><div className="sp-shell sp-split">
@@ -584,7 +585,7 @@ export default function ShopPage() {
             <strong>Your pack is your guide.</strong>
             <p>Follow its dosage and storage instructions. Member stories do not establish causality or guarantee results.</p>
           </div>
-          <a className="sp-text-link" href="https://thirdbiome.com/evidence">Read the study and its limits <Arrow /></a>
+          <a className="sp-text-link" href="/evidence">Read the study and its limits <Arrow /></a>
         </div>
 
         <div className="sp-routine-grid">
@@ -665,16 +666,16 @@ export default function ShopPage() {
               </h3>
               <div className="sp-faq-answer" id={`sp-answer-${i}`} role="region" aria-labelledby={`sp-question-${i}`} hidden={openFaq !== i}>
                 <p>{a}</p>
-                {i === 5 && <a className="sp-text-link" href="https://thirdbiome.com/contact">Contact the team <Arrow /></a>}
+                {i === 5 && <a className="sp-text-link" href="/contact">Contact the team <Arrow /></a>}
               </div>
             </div>
           ))}
         </div>
       </section>
       <ProductAnswers answers={answers} />
-      <section className="sp-shell sp-section" id="research" aria-labelledby="research-title" data-reveal><Heading kicker="08 / CONNECTED RESEARCH" id="research-title">Continue exploring<br /><em>Third Biome research.</em></Heading><div className="sp-research-grid">{research.map(([n,title,body,url]) => <a key={n} href={'https://thirdbiome.com'+url} className="sp-research-card"><div><span>{n} / READ & EXPLORE</span><Arrow /></div><h3>{title}</h3><p>{body}</p><strong>Read more <ArrowRightIcon /></strong></a>)}</div></section>
+      <section className="sp-shell sp-section" id="research" aria-labelledby="research-title" data-reveal><Heading kicker="08 / CONNECTED RESEARCH" id="research-title">Continue exploring<br /><em>Third Biome research.</em></Heading><div className="sp-research-grid">{research.map(([n,title,body,url]) => <a key={n} href={url} className="sp-research-card"><div><span>{n} / READ & EXPLORE</span><Arrow /></div><h3>{title}</h3><p>{body}</p><strong>Read more <ArrowRightIcon /></strong></a>)}</div></section>
     </main>
-    <footer className="sp-footer"><div className="sp-shell"><div className="sp-footer-top"><div><a href="/" className="sp-footer-logo"><img src={logo} alt="" />THIRD BIOME</a><h2>Trust the gut.<br /><em>Question the noise.</em></h2><p>A considered approach to gut care.<br />Explore GTB™, the formulation and the evidence.</p></div><nav aria-label="Shop footer navigation"><div><h3>SHOP</h3><a href="#buy">Biome Balance</a><a href="/#t3b-club">T3B Club</a><a href="/#gut-quiz">Find your starting point</a></div><div><h3>EXPLORE</h3><a href="/#how-it-works">How it works</a><a href="https://thirdbiome.com/evidence">The evidence</a><a href="https://thirdbiome.com/scientific-publications">Publications</a></div><div><h3>SUPPORT</h3><a href="https://thirdbiome.com/contact">Contact the team</a><a href="https://thirdbiome.com/account">Track your order</a><button onClick={() => window.dispatchEvent(new CustomEvent('open-tabby-chat'))}>Ask Tabby</button></div></nav></div><div className="sp-footer-bottom"><span>© {new Date().getFullYear()} Third Biome</span><div><a href="https://thirdbiome.com/privacy-policy">Privacy</a><a href="https://thirdbiome.com/terms-of-service">Terms</a><a href="#buy">Back to product ↑</a></div></div></div></footer>
+    <SiteFooter shopHref="#buy" topHref="#buy" topLabel="Back to product ↑" />
     {sticky && <div className="sp-mobile-buy"><div><small>{plan.title}</small><strong>{money(plan.price)}</strong></div><button type="button" className="sp-button" onClick={() => { addToCart(plan.bottles, 1); openCartDrawer(); }}>Add to cart <Arrow /></button></div>}
     <TabbyChatWidget />
     {media && <dialog className="sp-media-dialog" ref={dialogRef} onCancel={closeMedia} onClick={e => { if(e.target === e.currentTarget) closeMedia(); }} aria-labelledby="sp-media-title"><div className="sp-media-header"><h2 id="sp-media-title">{media.title}</h2><button onClick={closeMedia} aria-label="Close media">×</button></div>{media.video ? <video controls autoPlay playsInline src={media.video} poster={media.poster} /> : <img src={media.image} alt={media.title} />}</dialog>}

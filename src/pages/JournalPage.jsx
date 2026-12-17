@@ -1,16 +1,17 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Header from '../components/Header.jsx';
+import SiteFooter from '../components/SiteFooter.jsx';
 import logo from '../assets/images/Brand-LOGO.webp';
-import imgDigestion from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48 (3).jpeg';
-import imgFeelsOff from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48 (6).jpeg';
-import imgTributyrate from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48 (1).jpeg';
-import imgGutBrain1 from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48 (5).jpeg';
-import imgGutBrain2 from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48 (10).jpeg';
-import imgBloating from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48 (8).jpeg';
-import imgProbiotics from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.49.jpeg';
-import imgButyrate from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.49 (1).jpeg';
-import imgPostbiotics from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48 (9).jpeg';
-import imgStory from '../assets/images/journal/WhatsApp Image 2026-12-16 at 11.26.48.jpeg';
+import imgDigestion from '../assets/images/journal/digestion-off-science.png';
+import imgFeelsOff from '../assets/images/journal/why-gut-feels-off-woman.png';
+import imgTributyrate from '../assets/images/journal/microencapsulated-tributyrate.png';
+import imgGutBrain1 from '../assets/images/journal/gut-brain-connection.png';
+import imgGutBrain2 from '../assets/images/journal/why-gut-affects-mood.png';
+import imgBloating from '../assets/images/journal/why-gut-feels-off-colon.png';
+import imgProbiotics from '../assets/images/journal/probiotics-fail-postbiotic-fix.png';
+import imgButyrate from '../assets/images/journal/butyrate-secret-weapon.png';
+import imgPostbiotics from '../assets/images/journal/complete-guide-postbiotics.png';
+import imgStory from '../assets/images/journal/third-biome-story.png';
 import './journal-page.css';
 
 const TabbyChatWidget = lazy(() => import('../components/TabbyChatWidget.jsx'));
@@ -21,7 +22,7 @@ const FEATURED_ARTICLE = {
   title: 'Why Is My Digestion Not Normal? Understanding Gut Bacteria, Fibre and Butyrate',
   summary:
     'Digestive discomfort can have many causes. Discover how gut bacteria, dietary fibre, fermentation and butyrate interact to influence digestion, and learn practical ways to support a healthy gut environment.',
-  href: 'https://thirdbiome.com/journal/why-is-my-digestion-not-normal-understanding-gut-bacteria-fibre-and-butyrate-6ad5eb4222a4d',
+  href: '/journal/why-is-my-digestion-not-normal',
   image: imgDigestion,
 };
 
@@ -33,7 +34,7 @@ const SPOTLIGHT_ARTICLES = [
       'Why does your gut feel “off” even when you eat well? Explore how gut microbes, fermentation, fibre, transit time and butyrate influence digestion and gut health.',
     readTime: '12 min',
     date: 'October 2026',
-    href: 'https://thirdbiome.com/journal/why-does-your-gut-feel-off-understanding-gut-microbes-fermentation-and-butyrate-6ac49d62eac2b',
+    href: '/journal/why-does-your-gut-feel-off',
     image: imgFeelsOff,
   },
   {
@@ -44,7 +45,7 @@ const SPOTLIGHT_ARTICLES = [
       'Learn how tributyrate delivers a butyrate precursor through the upper digestive tract to the colon, why microencapsulation matters, and what clinical evidence shows.',
     readTime: '7 min',
     date: 'September 2026',
-    href: 'https://thirdbiome.com/journal/how-does-microencapsulated-tributyrate-work-the-science-behind-colon-targeted-butyrate-delivery-6aa292f9671c3',
+    href: '/journal/how-does-microencapsulated-tributyrate-work',
     image: imgTributyrate,
   },
 ];
@@ -58,7 +59,7 @@ const ARCHIVE_ARTICLES = [
       'Discover how gut microbes, butyrate, dietary fibre, stress, sleep and the gut barrier interact across the gut-brain axis.',
     readTime: '5 min',
     date: 'September 2026',
-    href: 'https://thirdbiome.com/journal/how-your-gut-talks-to-your-brain-the-science-behind-the-gut-brain-axis-mood-mental-well-being-6a990e2abee9a',
+    href: '/journal/how-your-gut-talks-to-your-brain',
     image: imgGutBrain1,
   },
   {
@@ -68,7 +69,7 @@ const ARCHIVE_ARTICLES = [
       "Brain fog, mood crashes, and afternoon fatigue may be gut issues. Here's the complete science of the gut-brain axis.",
     readTime: '8 min',
     date: 'March 2026',
-    href: 'https://thirdbiome.com/journal/the-gut-brain-axis-how-your-gut-controls-your-mood-focus-and-energy-69e07cdf5f638',
+    href: '/journal/the-gut-brain-axis-mood-focus-energy',
     image: imgGutBrain2,
   },
   {
@@ -78,7 +79,7 @@ const ARCHIVE_ARTICLES = [
       "If you're bloated after meals — even healthy ones — the problem is your gut microbiome. Here's the postbiotic science.",
     readTime: '7 min',
     date: 'March 2026',
-    href: 'https://thirdbiome.com/journal/feeling-bloated-after-every-meal-discover-whats-really-happening-in-your-gut-69de01e154f1f',
+    href: '/journal/feeling-bloated-after-every-meal',
     image: imgBloating,
   },
   {
@@ -88,7 +89,7 @@ const ARCHIVE_ARTICLES = [
       'Why probiotics often underdeliver for Indian guts — and what postbiotics like Third Biome GTB do differently.',
     readTime: '7 min',
     date: 'March 2026',
-    href: 'https://thirdbiome.com/journal/why-probiotics-fail-50-of-the-time-and-the-postbiotic-fix-69dce39a23064',
+    href: '/journal/why-probiotics-fail-and-the-postbiotic-fix',
     image: imgProbiotics,
   },
   {
@@ -98,7 +99,7 @@ const ARCHIVE_ARTICLES = [
       'The complete guide to butyrate, why urban Indians are deficient, and how Third Biome GTB delivers it.',
     readTime: '8 min',
     date: 'March 2026',
-    href: 'https://thirdbiome.com/journal/what-is-butyrate-the-gut-molecule-every-indian-needs-to-know-69ce31638e938',
+    href: '/journal/what-is-butyrate',
     image: imgButyrate,
   },
   {
@@ -109,7 +110,7 @@ const ARCHIVE_ARTICLES = [
       'Learn what each one does, how they work together, and how to choose the right approach for your gut health.',
     readTime: '9 min',
     date: 'March 2026',
-    href: 'https://thirdbiome.com/journal/postbiotic-vs-probiotic-what-the-science-really-says-in-2026-69ccc3587c9d1',
+    href: '/journal/postbiotics-vs-probiotics-vs-prebiotics',
     image: imgPostbiotics,
   },
   {
@@ -119,7 +120,7 @@ const ARCHIVE_ARTICLES = [
       "Meet Third Biome — India's first patented postbiotic brand, founded in Chennai by Aeobiome Healthcare.",
     readTime: '7 min',
     date: 'March 2026',
-    href: 'https://thirdbiome.com/journal/third-biome-indias-first-patented-postbiotic-brand-the-full-story-69c64025902e7',
+    href: '/journal/third-biome-story',
     image: imgStory,
   },
   {
@@ -129,7 +130,7 @@ const ARCHIVE_ARTICLES = [
       'Explore the science of postbiotics, how butyrate supports colonocytes, and what makes precision delivery different.',
     readTime: '8 min',
     date: 'March 2026',
-    href: 'https://thirdbiome.com/journal/what-is-a-postbiotic-indias-complete-scientific-guide-69ba2c31ea051',
+    href: '/journal/understanding-postbiotics',
     image: imgPostbiotics,
   },
 ];
@@ -294,63 +295,7 @@ export default function JournalPage() {
         </section>
       </main>
 
-      <footer className="jn-footer">
-        <div className="jn-shell">
-          <div className="jn-footer-top">
-            <div>
-              <a href="/" className="jn-footer-logo">
-                <img src={logo} alt="" />
-                THIRD BIOME
-              </a>
-              <h2>
-                Trust the gut.
-                <br />
-                <em>Question the noise.</em>
-              </h2>
-              <p>
-                A considered approach to gut care.
-                <br />
-                Explore GTB™, the formulation and the evidence.
-              </p>
-            </div>
-            <nav aria-label="Journal footer navigation">
-              <div>
-                <h3>SHOP</h3>
-                <a href="/products/biome-balance">Biome Balance</a>
-                <a href="/#t3b-club">T3B Club</a>
-                <a href="/#gut-quiz">Find your starting point</a>
-              </div>
-              <div>
-                <h3>EXPLORE</h3>
-                <a href="/about">About Third Biome</a>
-                <a href="https://thirdbiome.com/evidence">The evidence</a>
-                <a href="https://thirdbiome.com/scientific-publications">Publications</a>
-              </div>
-              <div>
-                <h3>SUPPORT</h3>
-                <a href="https://thirdbiome.com/contact">Contact the team</a>
-                <a href="https://thirdbiome.com/account">Track your order</a>
-                <button
-                  type="button"
-                  onClick={() => window.dispatchEvent(new CustomEvent('open-tabby-chat'))}
-                >
-                  Ask Tabby
-                </button>
-              </div>
-            </nav>
-          </div>
-          <div className="jn-footer-bottom">
-            <span>© {new Date().getFullYear()} Third Biome</span>
-            <div>
-              <a href="https://thirdbiome.com/privacy-policy">Privacy</a>
-              <a href="https://thirdbiome.com/terms-of-service">Terms</a>
-              <a href="#journal-top" className="jn-back-top">
-                Back to top ↑
-              </a>
-            </div>
-          </div>
-        </div>
-      </footer>
+      <SiteFooter />
 
       <Suspense fallback={null}>
         <TabbyChatWidget />

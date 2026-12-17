@@ -256,7 +256,7 @@ function ApproachSection() {
         </div>
         <div className={`approach-speech-cta${isJumping ? ' is-jumping' : ''}`}>
           <span className="approach-speech-question">Want to see the research?</span>
-          <a className="research-link" href="#science">
+          <a className="research-link" href="/evidence">
             <span>Explore the evidence</span>
             <span className="research-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
           </a>

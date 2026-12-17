@@ -34,7 +34,7 @@ function CustomerStoriesSection() {
             <h2 id="customer-stories-title">Real people.<br /><span>Individual stories.</span></h2>
           </div>
           <div className="customer-stories-intro">
-            <a className="customer-stories-all" href="https://thirdbiome.com/case-studies" target="_blank" rel="noopener noreferrer">Read all case studies <Arrow /><span className="stories-sr-only"> (opens in a new tab)</span></a>
+            <a className="customer-stories-all" href="/evidence">Read all case studies <Arrow /></a>
           </div>
         </div>
         <div className="customer-stories-carousel" role="region" aria-roledescription="carousel" aria-label="Customer stories">
@@ -57,7 +57,7 @@ function CustomerStoriesSection() {
               </div>
               <span className="customer-story-topic">{story.topic}</span>
               <p className="customer-story-summary">{story.summary}</p>
-              <a tabIndex={copy === 1 ? -1 : undefined} className="customer-story-link" href={`https://thirdbiome.com/case-studies#v5-${story.id}`} target="_blank" rel="noopener noreferrer" aria-label={`Read ${story.name}'s story (opens in a new tab)`}>
+              <a tabIndex={copy === 1 ? -1 : undefined} className="customer-story-link" href="/evidence" aria-label={`Read ${story.name}'s story`}>
                 <span className="customer-story-metric">
                   <strong className="customer-story-stat">{story.stat}</strong>
                   <span className="customer-story-stat-label">{story.statLabel}</span>
