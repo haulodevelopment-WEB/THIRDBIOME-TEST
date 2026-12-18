@@ -229,11 +229,18 @@
 .ab-person-card {
   padding: 32px;
   border-radius: 26px;
-  background:
-    radial-gradient(circle at 90% 10%, rgba(133, 76, 180, 0.09), transparent 46%),
-    #ffffff;
-  border: 1px solid var(--ab-line);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
   box-shadow: 0 16px 38px rgba(72, 43, 107, 0.06);
+}
+
+.ab-person-card:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
+}
+
+.ab-person-card:nth-child(2n) .ab-person-head > div span {
+  color: var(--ab-green);
 }
 
 .ab-person-head {
@@ -292,12 +299,21 @@
 .ab-value-card {
   padding: 28px 26px;
   border-radius: 24px;
-  background: rgba(255, 255, 255, 0.94);
-  border: 1px solid var(--ab-line);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
   box-shadow: 0 14px 34px rgba(72, 43, 107, 0.05);
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+.ab-value-card:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
+}
+
+.ab-value-card:nth-child(2n) .ab-value-tag {
+  color: var(--ab-green);
 }
 
 .ab-value-tag {
@@ -358,8 +374,8 @@
 .ab-research-card {
   padding: 28px;
   border-radius: 24px;
-  background: #ffffff;
-  border: 1px solid var(--ab-line);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
   box-shadow: 0 14px 34px rgba(72, 43, 107, 0.05);
   display: flex;
   flex-direction: column;
@@ -368,9 +384,14 @@
   transition: transform 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
 
+.ab-research-card:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
+}
+
 .ab-research-card:hover {
   transform: translateY(-3px);
-  border-color: rgba(133, 76, 180, 0.35);
+  border-color: rgba(92, 121, 45, 0.35);
   box-shadow: 0 20px 42px rgba(72, 43, 107, 0.09);
 }
 

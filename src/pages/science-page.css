@@ -190,10 +190,21 @@
   text-align: left;
   padding: 24px;
   border-radius: 22px;
-  background: rgba(255, 255, 255, 0.86);
-  border: 1px solid rgba(29, 33, 28, 0.09);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
   cursor: pointer;
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
+}
+
+.sci-step-card:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
+}
+
+.sci-step-card:nth-child(2n) .sci-step-num {
+  color: #5c792d;
+  background: rgba(241, 246, 232, 0.95);
+  border-color: rgba(92, 121, 45, 0.24);
 }
 
 .sci-step-card:hover,
@@ -304,9 +315,18 @@
 .sci-trial-card {
   padding: 20px 22px;
   border-radius: 20px;
-  background: #ffffff;
-  border: 1px solid rgba(133, 76, 180, 0.16);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
   box-shadow: 0 8px 22px rgba(34, 24, 52, 0.04);
+}
+
+.sci-trial-card:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
+}
+
+.sci-trial-card:nth-child(2n) span {
+  color: #5c792d;
 }
 
 .sci-trial-card span {
@@ -337,17 +357,19 @@
   position: relative;
   padding: 26px 26px 22px;
   border-radius: 24px;
-  background:
-    radial-gradient(circle at 88% 14%, rgba(133, 76, 180, 0.1), transparent 48%),
-    radial-gradient(circle at 12% 92%, rgba(92, 121, 45, 0.08), transparent 48%),
-    #ffffff;
-  border: 1px solid rgba(133, 76, 180, 0.2);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
   box-shadow: 0 16px 36px rgba(48, 28, 76, 0.07);
   display: flex;
   flex-direction: column;
   gap: 10px;
   overflow: hidden;
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.24s ease, border-color 0.24s ease;
+}
+
+.sci-endpoint-card:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
 }
 
 .sci-endpoint-card::before {
@@ -552,8 +574,13 @@
 .sci-standard-card {
   padding: 22px;
   border-radius: 20px;
-  background: rgba(255, 255, 255, 0.9);
-  border: 1px solid rgba(29, 33, 28, 0.08);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
+}
+
+.sci-standard-card:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
 }
 
 .sci-standard-num {
@@ -587,10 +614,19 @@
 
 .sci-faq-item {
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(29, 33, 28, 0.09);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(246, 240, 253, 0.9));
+  border: 1px solid #e5dceb;
   overflow: hidden;
   transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.sci-faq-item:nth-child(2n) {
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96), rgba(241, 246, 232, 0.9));
+  border-color: #dde6d2;
+}
+
+.sci-faq-trigger:hover {
+  color: #5c792d;
 }
 
 .sci-faq-item.is-open {
@@ -709,7 +745,12 @@
 
 .sci-cta-prices strong {
   font-size: 1.65rem;
-  color: #1d211c;
+  color: #5c792d;
+}
+
+.sci-cta-box .sci-btn-primary {
+  background: linear-gradient(135deg, #628333 0%, #537126 100%);
+  box-shadow: 0 10px 24px rgba(83, 113, 38, 0.24);
 }
 
 .sci-cta-prices del {
