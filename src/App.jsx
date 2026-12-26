@@ -19,6 +19,7 @@ import GutQuizSection from './components/GutQuizSection.jsx';
 import ClosingSection from './components/ClosingSection.jsx';
 import Footer from './components/Footer.jsx';
 import TabbyChatWidget from './components/TabbyChatWidget.jsx';
+import FirstVisitOfferModal from './components/FirstVisitOfferModal.jsx';
 import PerfOverlay from './components/PerfOverlay.jsx';
 
 export default function App() {
@@ -302,7 +303,7 @@ export default function App() {
 
       // Mouse Wheel and Trackpad Handler
       const handleWheel = (e) => {
-        if (e.target.closest('.mobile-nav-drawer, .tabby-chat-widget, .community-modal')) return;
+        if (e.target.closest('.mobile-nav-drawer, .tabby-chat-widget, .community-modal, .first-visit-modal-backdrop')) return;
         if (e.target.closest('.community-track') && Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
         const delta = e.deltaY;
         const absDelta = Math.abs(delta);
@@ -438,7 +439,7 @@ export default function App() {
       const handleTouchStart = (e) => {
         clearTimeout(snapZoneSettleTimer);
         isTouchActive = true;
-        touchUsesNativeScroll = Boolean(e.target.closest('.mobile-nav-drawer, .tabby-chat-widget, .community-modal'));
+        touchUsesNativeScroll = Boolean(e.target.closest('.mobile-nav-drawer, .tabby-chat-widget, .community-modal, .first-visit-modal-backdrop'));
         if (e.touches && e.touches.length > 0) {
           touchStartY = e.touches[0].clientY;
           touchStartX = e.touches[0].clientX;
@@ -735,6 +736,7 @@ export default function App() {
         <Footer />
       </div>
       <TabbyChatWidget />
+      <FirstVisitOfferModal />
       <PerfOverlay />
     </main>
   );
