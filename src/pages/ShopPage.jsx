@@ -1,3 +1,5 @@
+import ReviewDecision from '../components/ReviewDecision.jsx';
+import { readReviews } from '../api/engagement.js';
 import { useEffect, useRef, useState, Suspense, lazy } from 'react';
 import Header from '../components/Header.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -12,20 +14,9 @@ import './shop-page.css';
 
 const TransitMascot3D = lazy(() => import('../components/TransitMascot3D.jsx'));
 
-const STORE = 'https://thirdbiome.com/products/biome-balance';
-const plans = [
-  { bottles: 3, title: '3-month bundle', price: 2878, original: 3597, note: 'Save 20% · 90 capsules · 3 bottles · one-time bundle', badge: 'CLINICALLY RECOMMENDED', daily: 32, offers: ['20% off', 'Free delivery', 'Free steel travel capsule'] },
-  { bottles: 2, title: '2-month supply', price: 2398, note: '60-day supply · 60 capsules · 2 bottles', daily: 40, offers: ['Free delivery'] },
-  { bottles: 1, title: '1-month supply', price: 1199, note: 'A single 30-day bottle · 30 capsules', daily: 40, offers: ['Free delivery'] },
-];
-const money = n => new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 0 }).format(n);
-const gallery = [
-  { src: '/shop/product.jpeg', label: 'Product bottle', cover: true },
-  { src: '/shop/postbiotics.jpg', label: 'Postbiotic formulation' },
-  { src: '/shop/clinical.jpg', label: 'Research overview' },
-  { src: '/shop/results.jpg', label: 'Product information' },
-  { src: '/shop/video-poster.jpg', label: 'Product film', video: '/shop/product.mp4', cover: true },
-];
+import { currentPack, initialPack, imageFallback, useCatalogue, refreshCatalogue } from '../api/catalogue.js';
+import { formatINR as money } from '../utils/cartStore.js';
+
 const jobs = [
   ['01', 'Support for the gut lining.', 'Butyrate plays a role in the intestinal barrier—the lining between your gut and the rest of your body.'],
   ['02', 'Fuel for colon cells.', 'Cells lining the colon use butyrate as an energy source. GTB™ is a formulation designed to provide a source of butyrate.'],
@@ -41,7 +32,7 @@ const questions = [
   ['Is this a probiotic?', 'Biome Balance contains GTB™, a glycerol tributyrate formulation designed to provide a source of butyrate. Probiotics contain live microorganisms.'],
   ['When might I notice a difference?', 'Experiences vary. The brand shares member reports of changes over the first few weeks, but these are not guaranteed outcomes or clinical-trial timepoints.'],
   ['Who should speak with a doctor first?', 'If you are pregnant, nursing, taking medicines or managing a medical condition, ask your healthcare professional before starting.'],
-  ['Is the bundle a subscription?', 'The official product page describes the three-bottle bundle as a one-time purchase. Confirm your selected pack and the final terms when ordering.'],
+  ['Is the bundle a subscription?', 'No. The packs shown here are one-time purchases.'],
   ['How should I take and store it?', 'Follow the dosage and storage directions on your current pack. Contact the Third Biome team if you need help understanding the instructions.'],
   ['Where can I get delivery or return information?', 'Delivery options, current offers and applicable return conditions are confirmed by the official store. Contact its support team for order-specific help.'],
 ];
@@ -50,7 +41,7 @@ const answers = [
     'What is Biome Balance?',
     [
       'A daily precision postbiotic capsule delivering butyrate directly to the colon.',
-      'Available in 1-month (30 caps, ₹1,199), 2-month (60 caps, ₹2,398), and 3-month (90 caps, ₹2,878) options.',
+      'Choose your pack above to see current pricing and availability.',
     ],
     'Choose your pack',
     '#buy',
@@ -95,7 +86,7 @@ const heroBenefits = [
   'Promotes Healthy Gut-Skin Axis', 'Maximizes Nutrient Absorption',
 ];
 const heroDetails = [
-  ['Why choose the 3-month bundle?', 'It includes three 30-day bottles and saves 20% compared with buying three bottles separately. This is a one-time bundle, not a recurring subscription.'],
+  ['How do I compare packs?', 'Each pack shows its bottle count, price and current offers. All packs are one-time purchases.'],
   ['Clinically studied benefits', 'The brand reports a 74% increase in stool butyrate in the GTB arm over 45 days, alongside improvements in digestive symptom scores. Study reference: CTRI/2025/09/094597. Read the study design and limitations for context.'],
   ['How to take', 'The official product page lists one to two capsules daily with water, any time of day, with or without food. Follow the directions on your current pack or your healthcare professional’s advice.'],
   ['Ingredients', 'Thirdbiome GTB™ (microencapsulated glyceryl tributyrate), 500 mg. Vegetarian capsule (HPMC). The brand lists manufacture in a US FDA-registered, WHO-GMP facility.'],
@@ -264,7 +255,54 @@ function ProductAnswers({ answers }) {
 }
 
 export default function ShopPage() {
-  const [selected, setSelected] = useState(0);
+  const { status, product, packs, gallery } = useCatalogue();
+  const [revision, update] = useState(0);
+  const notice = <ReviewDecision onUpdate={update} />;
+  if (status === 'ready' || status === 'paused') return <>{notice}<ProductView product={product} plans={packs} productGallery={gallery} revision={revision} /></>;
+  return <div className="shop-page">
+    <Header shopPage />
+    {notice}
+    <main className="sp-catalogue-state" role="status">
+      <h1>{status === 'loading' ? 'Loading Biome Balance…' : status === 'inactive'
+        ? 'This product is currently unavailable.' : 'We couldn’t load the product.'}</h1>
+      {status !== 'loading' && <button className="sp-button" onClick={refreshCatalogue}>Try again</button>}
+      <a href="/">Back to home</a>
+    </main>
+  </div>;
+}
+
+function SoldOutButton() {
+  return <div className="sp-sold-out">
+    <button type="button" className="sp-button sp-checkout-cta" disabled aria-describedby="pack-stock">
+      <span>Start my gut reset</span>
+      <span className="sp-cta-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
+    </button>
+    <strong id="pack-stock" className="sp-stock" role="status">Out of stock</strong>
+  </div>;
+}
+
+function ProductView({ product, plans, productGallery, revision }) {
+  const [reviews, setReviews] = useState(null);
+  useEffect(() => {
+    const controller = new AbortController();
+    readReviews(controller.signal).then(setReviews).catch(() => {
+      if (!controller.signal.aborted) setReviews({ failed: true });
+    });
+    return () => controller.abort();
+  }, [revision]);
+  const rating = Math.round(reviews?.average || 0);
+  const summary = {
+    average: reviews?.average ?? '–',
+    stars: '★'.repeat(rating) + '☆'.repeat(5 - rating),
+    caption: !reviews ? 'Loading reviews…' : reviews.failed ? 'Reviews unavailable'
+      : reviews.total + (reviews.total === 1 ? ' review' : ' reviews'),
+  };
+  const [selectedId, select] = useState(() => initialPack(plans, window.location.search)?.id);
+  const selected = plans.indexOf(currentPack(plans, selectedId));
+  const plan = plans[selected] ?? { available: false, gallery: productGallery };
+  const gallery = plan.gallery;
+  const name = product.name.trim().split(/\s+/);
+  const last = name.pop();
   const [imageIndex, setImageIndex] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
   const [openHeroDetail, setOpenHeroDetail] = useState(0);
@@ -282,7 +320,11 @@ export default function ShopPage() {
   const physicianVideoRef = useRef(null);
   const shopMascotGazeRef = useRef({ x: 0.96, y: 0.28, phase: 'completed' });
   const lastFocus = useRef(null);
-  const plan = plans[selected];
+  useEffect(() => {
+    setImageIndex(0);
+    setMedia(null);
+    select(plan.id);
+  }, [plan.id, gallery.length]);
 
   const triggerMascotJumpAndReplay = () => {
     if (mascotJumpTimerRef.current) window.clearTimeout(mascotJumpTimerRef.current);
@@ -304,7 +346,7 @@ export default function ShopPage() {
 
   useEffect(() => {
     const oldTitle = document.title;
-    document.title = 'Biome Balance | Shop Third Biome';
+    document.title = product.name + ' | Shop Third Biome';
     const elements = pageRef.current.querySelectorAll('[data-reveal]');
     const observer = new IntersectionObserver(entries => entries.forEach(entry => {
       if (entry.isIntersecting) { entry.target.classList.add('sp-entered'); observer.unobserve(entry.target); }
@@ -313,7 +355,7 @@ export default function ShopPage() {
     const buyObserver = new IntersectionObserver(([entry]) => setSticky(!entry.isIntersecting && entry.boundingClientRect.bottom < 0));
     buyObserver.observe(buyRef.current.closest('section'));
     return () => { observer.disconnect(); buyObserver.disconnect(); document.title = oldTitle; };
-  }, []);
+  }, [product.name]);
 
   useEffect(() => {
     const video = stageVideoRef.current;
@@ -323,7 +365,7 @@ export default function ShopPage() {
     } else {
       video.pause();
     }
-  }, [imageIndex]);
+  }, [imageIndex, plan.id, product.video_path]);
 
   useEffect(() => {
     if (imageIndex !== 0) return;
@@ -379,7 +421,7 @@ export default function ShopPage() {
 
         <div className="sp-showcase">
           <div className="sp-showcase-stage">
-            <div className="sp-thumbnails sp-gallery-rail" aria-label="Product gallery">{gallery.map((item, i) => <button key={item.src} aria-label={`Show ${item.label}`} aria-pressed={i === imageIndex} onClick={() => setImageIndex(i)}><img src={item.src} alt="" />{item.video && <span aria-hidden="true">▶</span>}</button>)}</div>
+            <div className="sp-thumbnails sp-gallery-rail" aria-label="Product gallery">{gallery.map((item, i) => <button key={item.video || item.src} aria-label={`Show ${item.label}`} aria-pressed={i === imageIndex} onClick={() => setImageIndex(i)}><img src={item.src} onError={imageFallback} alt="" />{item.video && <span aria-hidden="true">▶</span>}</button>)}</div>
             <div
               className="sp-gallery-stage"
               onMouseMove={(e) => {
@@ -396,7 +438,7 @@ export default function ShopPage() {
             >
               {imageIndex === 0 && (
                 <div className="sp-gallery-badges">
-                  <span className="sp-tag">BESTSELLER</span>
+                  {plan.badge && <span className="sp-tag">{plan.badge}</span>}
                   <div className="sp-gold-shield" aria-label="Clinically tested postbiotic CTRI trial">
                     <svg className="sp-gold-shield-bg" viewBox="0 0 100 118" aria-hidden="true">
                       <defs>
@@ -421,14 +463,14 @@ export default function ShopPage() {
               <div className="sp-product-view">
                 <div className="sp-product-track" style={{ transform: `translateX(-${imageIndex * 100}%)` }}>
                   {gallery.map((item, i) => (
-                    <div key={item.src} className={`sp-product-slide${item.cover ? ' is-cover' : ''}`}>
+                    <div key={item.video || item.src} className={`sp-product-slide${item.cover ? ' is-cover' : ''}`}>
                       {item.video ? (
-                        <button type="button" className="sp-product-slide-btn" onClick={() => setMedia({ video: item.video, title: 'Biome Balance product film', poster: item.src })} aria-label="Play product film">
+                        <button type="button" className="sp-product-slide-btn" onClick={() => setMedia({ video: item.video, title: 'Product film', poster: item.src })} aria-label="Play product film">
                           <video ref={stageVideoRef} className="sp-product-main" src={item.video} poster={item.src} muted loop playsInline />
                         </button>
                       ) : (
                         <>
-                          <img className="sp-product-main" src={item.src} alt={item.label} fetchpriority={i === 0 ? 'high' : undefined} />
+                          <img className="sp-product-main" src={item.src} onError={imageFallback} alt={item.label} fetchpriority={i === 0 ? 'high' : undefined} />
                           {i === 0 && (
                             <div
                               className={`sp-shop-mascot${mascotJumping ? ' is-jumping' : ''}`}
@@ -454,22 +496,22 @@ export default function ShopPage() {
                   ))}
                 </div>
               </div>
-              <div className="sp-gallery-caption"><span>BIOME BALANCE</span><span>GTB™ / 500 mg</span></div>
+              <div className="sp-gallery-caption"><span>{product.name.toUpperCase()}</span><span>GTB™ / 500 mg</span></div>
             </div>
           </div>
 
           <div className="sp-showcase-copy">
             <div className="sp-title-price-row">
               <div className="sp-title-inline">
-                <h1 id="sp-title">Biome <em>Balance.</em></h1>
-                <span className="sp-new">NEW</span>
+                <h1 id="sp-title">{name.join(' ')} <em>{last}.</em></h1>
+                {product.category && <span className="sp-new">{product.category}</span>}
               </div>
-              <div className="sp-top-price" aria-live="polite"><strong>{money(plan.price)}</strong>{plan.original && <del>{money(plan.original)}</del>}</div>
+              {plans.length > 0 && <div className="sp-top-price" aria-live="polite"><strong>{money(plan.price)}</strong>{plan.original && <del>{money(plan.original)}</del>}</div>}
             </div>
-            <a className="sp-review-link" href="#reviews"><span aria-hidden="true">★★★★★</span> 4.8 · 212 verified reviews <Arrow /></a>
+            <a className="sp-review-link" href="#reviews"><span aria-hidden="true">{summary.stars}</span> {summary.average} · {summary.caption} <Arrow /></a>
             <p className="sp-claims-note">Claims are ingredient-based and not for the product. Images are for illustration purpose only**</p>
             <p className={`sp-muted sp-product-description${descExpanded ? ' is-expanded' : ''}`}>
-              One daily capsule of GTB™, a clinically studied postbiotic that fuels your gut lining, supports regularity, and relieves occasional bloating without live bacterial die-off.
+              {(descExpanded && product.description) || product.short_description || product.description || 'One daily capsule of GTB™, a clinically studied postbiotic that fuels your gut lining, supports regularity, and relieves occasional bloating without live bacterial die-off.'}
             </p>
             <button
               type="button"
@@ -487,23 +529,23 @@ export default function ShopPage() {
         <div className="sp-pack-deck">
           <div className="sp-pack-deck-head">
             <div>
-              <h2>Choose your pack</h2>
+              <h2>{plans.length ? 'Choose your pack' : product.name}</h2>
               <span className="sp-pack-subtitle">One-time purchase</span>
             </div>
-            <div className="sp-pills" aria-live="polite"><span>{plan.bottles * 30} capsules ({plan.bottles} {plan.bottles === 1 ? 'bottle' : 'bottles'})</span><span>Mint essenced</span></div>
+            {plans.length > 0 && <div className="sp-pills" aria-live="polite"><span>{plan.count} capsules ({plan.bottles} {plan.bottles === 1 ? 'bottle' : 'bottles'})</span><span>Mint essenced</span></div>}
           </div>
-          <fieldset className="sp-plans sp-pack-grid"><legend className="sr-only">Choose your pack</legend>{plans.map((item, i) => <label key={item.bottles} className={`sp-plan${selected === i ? ' selected' : ''}${item.badge ? ' is-featured' : ''}`}><input type="radio" name="pack" checked={selected === i} onChange={() => setSelected(i)} /><span className="sp-plan-top">{item.badge && <small className="sp-plan-badge">{item.badge}</small>}<span className="sp-plan-price">{money(item.price)}{item.original && <del>{money(item.original)}</del>}</span></span><span className="sp-plan-copy"><strong>{item.title}</strong><span>{item.note}</span>{item.offers.length > 0 && <span className="sp-offers">{item.offers.map(offer => <span key={offer}>✓ {offer}</span>)}</span>}</span></label>)}</fieldset>
+          {plans.length > 0 && <fieldset className="sp-plans sp-pack-grid" style={{ '--pack-columns': Math.min(plans.length, 3) }}><legend className="sr-only">Choose your pack</legend>{plans.map((item, i) => <label key={item.id} className={`sp-plan${selected === i ? ' selected' : ''}${item.badge ? ' is-featured' : ''}`}><input type="radio" name="pack" disabled={!item.available} checked={selected === i} onChange={() => select(item.id)} /><span className="sp-plan-top">{item.badge && <small className="sp-plan-badge">{item.badge}</small>}<span className="sp-plan-price">{money(item.price)}{item.original && <del>{money(item.original)}</del>}</span></span><span className="sp-plan-copy"><strong>{item.title}</strong><span>{item.note}{item.savings > 0 && ' · Save ' + money(item.savings)}</span>{!item.available && <b className="sp-stock">Out of stock</b>}{item.offers.length > 0 && <span className="sp-offers">{item.offers.map(offer => <span key={offer}>✓ {offer}</span>)}</span>}</span></label>)}</fieldset>}
           <div className="sp-buy-action sp-checkout-bar" ref={buyRef}>
             <div className="sp-checkout-trust">
-              <p className="sp-guarantee">30-day money-back guarantee · Free shipping across India</p>
+              {plan.shipping === 0 && <p className="sp-guarantee">Free standard shipping</p>}
               <span>One-time order · No recurring subscription</span>
             </div>
             <div className="sp-checkout-actions">
-              <div className="sp-total" aria-live="polite">
+              {plans.length > 0 && <div className="sp-total" aria-live="polite">
                 <span>Your selected pack · {plan.title}</span>
                 <strong>{money(plan.price)}</strong>
-              </div>
-              <button
+              </div>}
+              {!plan.available ? <SoldOutButton /> : <button
                 type="button"
                 className="sp-button sp-checkout-cta"
                 onClick={() => {
@@ -513,7 +555,7 @@ export default function ShopPage() {
               >
                 <span>Start my gut reset</span>
                 <span className="sp-cta-arrow" aria-hidden="true"><ArrowUpRightIcon /></span>
-              </button>
+              </button>}
             </div>
           </div>
         </div>
@@ -571,8 +613,8 @@ export default function ShopPage() {
         </div>
       </section>
       <section className="sp-section sp-ingredients" id="ingredients" aria-labelledby="ingredients-title" data-reveal><div className="sp-shell sp-split">
-        <div><Heading kicker="03 / WHAT’S INSIDE" id="ingredients-title">One ingredient.<br /><em>Nothing to hide.</em></Heading><p className="sp-lead">One named active.<br />A clearly stated amount.</p><p className="sp-muted">The brand lists 500 mg of microencapsulated glycerol tributyrate in each capsule, with a vegetarian HPMC shell. The active ingredient and capsule shell are listed separately.</p><div className="sp-pills"><span>GTB™ formulation</span><span>HPMC shell</span></div></div>
-        <div className="sp-facts"><div className="sp-facts-top"><span>FORMULATION AT A GLANCE</span><span>01</span></div><h3>Biome Balance</h3><p>Per capsule · 30 capsules per bottle</p><div className="sp-facts-main"><div><strong>Third Biome GTB™</strong><p>Microencapsulated<br />glycerol tributyrate</p></div><strong>500<span>mg</span></strong></div><div className="sp-facts-row"><span>Capsule shell</span><strong>Vegetarian HPMC</strong></div><div className="sp-facts-row"><span>Finish</span><strong>Mint essenced</strong></div><p className="sp-small">Product-information summary. Refer to your current pack for the complete label, directions and storage instructions.</p></div>
+        {plans.length > 0 && <div><Heading kicker="03 / WHAT’S INSIDE" id="ingredients-title">One ingredient.<br /><em>Nothing to hide.</em></Heading><p className="sp-lead">One named active.<br />A clearly stated amount.</p><p className="sp-muted">The brand lists 500 mg of microencapsulated glycerol tributyrate in each capsule, with a vegetarian HPMC shell. The active ingredient and capsule shell are listed separately.</p><div className="sp-pills"><span>GTB™ formulation</span><span>HPMC shell</span></div></div>}
+        <div className="sp-facts"><div className="sp-facts-top"><span>FORMULATION AT A GLANCE</span><span>01</span></div><h3>{product.name}</h3><p>Per capsule · 30 capsules per bottle</p><div className="sp-facts-main"><div><strong>Third Biome GTB™</strong><p>Microencapsulated<br />glycerol tributyrate</p></div><strong>500<span>mg</span></strong></div><div className="sp-facts-row"><span>Capsule shell</span><strong>Vegetarian HPMC</strong></div><div className="sp-facts-row"><span>Finish</span><strong>Mint essenced</strong></div><p className="sp-small">Product-information summary. Refer to your current pack for the complete label, directions and storage instructions.</p></div>
       </div></section>
       <section className="sp-shell sp-section sp-routine" id="routine" aria-labelledby="routine-title" data-reveal>
         <div className="sp-routine-head">
@@ -638,7 +680,7 @@ export default function ShopPage() {
           </div>
         </div>
       </section>
-      <ShopReviews onOpenImage={setMedia} />
+      <ShopReviews reviews={reviews} summary={summary} onOpenImage={setMedia} />
       <section className="sp-shell sp-section sp-faq" id="questions" aria-labelledby="questions-title" data-reveal>
         <div className="sp-faq-intro">
           <Heading kicker="06 / GOOD QUESTIONS" id="questions-title">Before<br /><em>you start.</em></Heading>
@@ -676,7 +718,7 @@ export default function ShopPage() {
       <section className="sp-shell sp-section" id="research" aria-labelledby="research-title" data-reveal><Heading kicker="08 / CONNECTED RESEARCH" id="research-title">Continue exploring<br /><em>Third Biome research.</em></Heading><div className="sp-research-grid">{research.map(([n,title,body,url]) => <a key={n} href={url} className="sp-research-card"><div><span>{n} / READ & EXPLORE</span><Arrow /></div><h3>{title}</h3><p>{body}</p><strong>Read more <ArrowRightIcon /></strong></a>)}</div></section>
     </main>
     <SiteFooter shopHref="#buy" topHref="#buy" topLabel="Back to product ↑" />
-    {sticky && <div className="sp-mobile-buy"><div><small>{plan.title}</small><strong>{money(plan.price)}</strong></div><button type="button" className="sp-button" onClick={() => { addToCart(plan.bottles, 1); openCartDrawer(); }}>Add to cart <Arrow /></button></div>}
+    {sticky && plans.length > 0 && <div className="sp-mobile-buy"><div><small>{plan.title}</small><strong>{money(plan.price)}</strong></div><button type="button" className="sp-button" disabled={!plan.available} onClick={() => { addToCart(plan.bottles, 1); openCartDrawer(); }}>{plan.available ? 'Add to cart' : 'Out of stock'} <Arrow /></button></div>}
     <TabbyChatWidget />
     {media && <dialog className="sp-media-dialog" ref={dialogRef} onCancel={closeMedia} onClick={e => { if(e.target === e.currentTarget) closeMedia(); }} aria-labelledby="sp-media-title"><div className="sp-media-header"><h2 id="sp-media-title">{media.title}</h2><button onClick={closeMedia} aria-label="Close media">×</button></div>{media.video ? <video controls autoPlay playsInline src={media.video} poster={media.poster} /> : <img src={media.image} alt={media.title} />}</dialog>}
   </div>;

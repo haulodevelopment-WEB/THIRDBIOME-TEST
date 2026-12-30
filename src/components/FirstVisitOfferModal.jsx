@@ -1,10 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useSubmission } from '../api/useSubmission.js';
+import { visitorData, popupEnabled } from '../api/engagement.js';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import brandLogo from '../assets/images/Brand-LOGO.webp';
 import './first-visit-offer-modal.css';
-
-const STORAGE_SEEN_KEY = 'tb_first_visit_offer_seen_v1';
-const STORAGE_LEAD_KEY = 'tb_first_visit_offer_lead_v1';
-const WELCOME_OFFER_CODE = 'BIOME10';
 
 function CheckIcon() {
   return (
@@ -28,93 +26,78 @@ function CheckIcon() {
 }
 
 export default function FirstVisitOfferModal() {
+  const dialog = useRef(null);
   const [isOpen, setIsOpen] = useState(false);
   const [phone, setPhone] = useState('');
   const [sendByEmail, setSendByEmail] = useState(false);
   const [email, setEmail] = useState('');
-  const [error, setError] = useState('');
+  const { busy, error, setError, send } = useSubmission();
   const [submitted, setSubmitted] = useState(false);
-  const [copied, setCopied] = useState(false);
+  const [sms, setSms] = useState(false);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => {
-      setIsOpen(true);
-    }, 1400);
-
-    return () => window.clearTimeout(timer);
+    const controller = new AbortController();
+    let timer;
+    popupEnabled(controller.signal).then(enabled => {
+      if (enabled && !controller.signal.aborted) timer = setTimeout(() => setIsOpen(true), 1400);
+    }).catch(() => {});
+    return () => { controller.abort(); clearTimeout(timer); };
   }, []);
 
-  useEffect(() => {
-    if (!isOpen) return undefined;
-
-    const handleKeyDown = (e) => {
-      if (e.key === 'Escape') {
-        handleDismiss();
+  useLayoutEffect(() => {
+    if (!isOpen) return;
+    const modal = dialog.current;
+    const previous = document.activeElement;
+    const background = [];
+    // Keep only the branch containing this dialog interactive.
+    for (let node = modal; node !== document.body; node = node.parentElement) {
+      for (const sibling of node.parentElement.children) {
+        if (sibling !== node && sibling instanceof HTMLElement && !sibling.inert) {
+          sibling.inert = true;
+          background.push(sibling);
+        }
       }
+    }
+    modal.focus({ preventScroll: true });
+    return () => {
+      background.forEach(node => { node.inert = false; });
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
   }, [isOpen]);
 
-  const handleDismiss = () => {
-    try {
-      localStorage.setItem(STORAGE_SEEN_KEY, submitted ? 'submitted' : 'dismissed');
-    } catch {
-      // Ignore storage errors
+  useLayoutEffect(() => {
+    if (isOpen && submitted) dialog.current.focus({ preventScroll: true });
+  }, [isOpen, submitted]);
+
+  function handleKeyDown(event) {
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      handleDismiss();
+      return;
     }
+    if (event.key !== 'Tab') return;
+    const modal = dialog.current;
+    const controls = Array.from(modal.querySelectorAll('button:enabled, input:enabled, a[href]'))
+      .filter(node => node.getClientRects().length && node.tabIndex >= 0);
+    const first = controls[0];
+    const last = controls.at(-1);
+    if (!first || event.target === modal || event.target === (event.shiftKey ? first : last)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  }
+
+  const handleDismiss = () => {
     setIsOpen(false);
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async e => {
     e.preventDefault();
-    setError('');
-
-    const digitsOnly = phone.replace(/\D/g, '');
-    const normalizedPhone =
-      digitsOnly.length === 12 && digitsOnly.startsWith('91')
-        ? digitsOnly.slice(2)
-        : digitsOnly;
-
-    if (!/^[6-9]\d{9}$/.test(normalizedPhone)) {
-      setError('Please enter a valid 10-digit Indian mobile number.');
-      return;
-    }
-
-    const trimmedEmail = email.trim();
-    if (sendByEmail) {
-      if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-        setError('Please enter a valid email address or uncheck the email option.');
-        return;
-      }
-    }
-
-    try {
-      localStorage.setItem(
-        STORAGE_LEAD_KEY,
-        JSON.stringify({
-          phone: `+91${normalizedPhone}`,
-          email: sendByEmail ? trimmedEmail : null,
-          optedInEmail: sendByEmail,
-          submittedAt: new Date().toISOString(),
-        })
-      );
-      localStorage.setItem(STORAGE_SEEN_KEY, 'submitted');
-    } catch {
-      // Ignore storage errors
-    }
-
+    let data;
+    try { data = visitorData(phone, sms, sendByEmail, email); }
+    catch (err) { setError(err.message); return; }
+    if (!await send('visitor', data)) return;
     setSubmitted(true);
-  };
-
-  const handleCopyCode = async () => {
-    try {
-      await navigator.clipboard.writeText(WELCOME_OFFER_CODE);
-      setCopied(true);
-      window.setTimeout(() => setCopied(false), 1800);
-    } catch {
-      setCopied(false);
-    }
   };
 
   if (!isOpen) return null;
@@ -122,6 +105,9 @@ export default function FirstVisitOfferModal() {
   return (
     <div
       className="first-visit-modal-backdrop"
+      ref={dialog}
+      tabIndex={-1}
+      onKeyDown={handleKeyDown}
       role="dialog"
       aria-modal="true"
       aria-labelledby="first-visit-offer-title"
@@ -144,13 +130,13 @@ export default function FirstVisitOfferModal() {
         <div className="first-visit-modal-left">
           <div className="first-visit-brand-pill">
             <img src={brandLogo} alt="" className="first-visit-brand-logo" />
-            <span>A little something for your first order</span>
+            <span>Third Biome news and offers</span>
           </div>
           <h2 id="first-visit-offer-title" className="first-visit-title">
             Your gut says hi.
           </h2>
           <p className="first-visit-subtitle">
-            Get a first-order offer, plus the occasional gut fact worth sharing at dinner. No spam. Pinky promise.
+            Get product news, offers and the occasional gut fact worth sharing at dinner. No spam. Pinky promise.
           </p>
           <ul className="first-visit-benefits">
             <li>
@@ -159,11 +145,11 @@ export default function FirstVisitOfferModal() {
             </li>
             <li>
               <CheckIcon />
-              <span>Get your welcome offer details</span>
+              <span>Choose how to receive updates</span>
             </li>
             <li>
               <CheckIcon />
-              <span>Use it when you&apos;re ready to shop</span>
+              <span>Unsubscribe anytime</span>
             </li>
           </ul>
         </div>
@@ -184,24 +170,14 @@ export default function FirstVisitOfferModal() {
               <div className="first-visit-success-box">
                 <span className="first-visit-success-pill">
                   <CheckIcon />
-                  Welcome offer unlocked
+                  Signup received
                 </span>
                 <h3 className="first-visit-form-heading" style={{ marginBottom: 4 }}>
                   You&apos;re all set.
                 </h3>
                 <p className="first-visit-success-copy">
-                  Your first-order welcome code is ready below. Apply it at checkout whenever you&apos;re ready to shop Biome Balance.
+                  Thanks for signing up for Third Biome updates.
                 </p>
-                <div className="first-visit-code-box">
-                  <strong>{WELCOME_OFFER_CODE}</strong>
-                  <button
-                    type="button"
-                    className="first-visit-copy-btn"
-                    onClick={handleCopyCode}
-                  >
-                    {copied ? 'Copied' : 'Copy code'}
-                  </button>
-                </div>
                 <button
                   type="button"
                   className="first-visit-submit-btn"
@@ -231,6 +207,10 @@ export default function FirstVisitOfferModal() {
                 </div>
 
                 <label className="first-visit-checkbox-row">
+                  <input type="checkbox" checked={sms} onChange={e => { setSms(e.target.checked); setError(''); }} />
+                  <span>I agree to receive offers and product news by SMS.</span>
+                </label>
+                <label className="first-visit-checkbox-row">
                   <input
                     type="checkbox"
                     checked={sendByEmail}
@@ -239,7 +219,7 @@ export default function FirstVisitOfferModal() {
                       if (error) setError('');
                     }}
                   />
-                  <span>Also send my offer by email (optional)</span>
+                  <span>Also email me offers and product news (optional)</span>
                 </label>
 
                 {sendByEmail && (
@@ -261,12 +241,12 @@ export default function FirstVisitOfferModal() {
 
                 {error && <p className="first-visit-error">{error}</p>}
 
-                <button type="submit" className="first-visit-submit-btn">
-                  Send my offer &rarr;
+                <button disabled={busy} type="submit" className="first-visit-submit-btn">
+                  Sign me up &rarr;
                 </button>
 
                 <p className="first-visit-fineprint">
-                  By signing up, you agree to receive updates about your offer. Unsubscribe anytime.
+                  You can unsubscribe anytime.
                 </p>
               </form>
             )}

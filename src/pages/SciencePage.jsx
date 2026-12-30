@@ -1,3 +1,5 @@
+import { useCatalogue } from '../api/catalogue.js';
+import { formatINR } from '../utils/cartStore.js';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Header from '../components/Header.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -155,6 +157,8 @@ const SCIENTIFIC_FAQS = [
 ];
 
 export default function SciencePage() {
+  const { status, packs } = useCatalogue();
+  const bundle = status === 'ready' ? packs.find(pack => pack.bottles === 3) : null;
   const [activeStep, setActiveStep] = useState(0);
   const [openFaq, setOpenFaq] = useState(0);
 
@@ -419,19 +423,18 @@ export default function SciencePage() {
                   data.
                 </p>
                 <div className="sci-cta-checks">
-                  <span>✓ 30-Day Money-Back Guarantee</span>
-                  <span>✓ Free Express Shipping Across India</span>
-                  <span>✓ Cancel or Pause Anytime</span>
+                  {bundle?.shipping === 0 && <span>✓ Free standard shipping</span>}
+                  <span>✓ One-time order</span>
                 </div>
                 <div className="sci-cta-offer">
                   <div className="sci-cta-price-block">
                     <span className="sci-cta-plan">3-Month Gut Reset Protocol</span>
                     <div className="sci-cta-prices">
-                      <strong>₹1,999</strong>
-                      <del>₹2,999</del>
+                      <strong>{bundle?.available ? formatINR(bundle.price) : status === 'loading' ? 'Loading…' : 'Unavailable'}</strong>
+                      {bundle?.available && bundle.original && <del>{formatINR(bundle.original)}</del>}
                     </div>
                   </div>
-                  <a href="/products/biome-balance" className="sci-btn-primary">
+                  <a href={bundle?.available ? '/products/biome-balance?variant=' + bundle.id : '/products/biome-balance'} className="sci-btn-primary">
                     Start my gut reset →
                   </a>
                 </div>

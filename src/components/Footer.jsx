@@ -46,7 +46,10 @@ function Footer() {
 
           <nav className="site-footer-columns" aria-label="Footer navigation">
             {FOOTER_GROUPS.map((group) => (
-              <div className="site-footer-group" key={group.heading}>
+              <div
+                className={`site-footer-group${group.heading === 'Support' ? ' site-footer-support' : ''}`}
+                key={group.heading}
+              >
                 <h3>{group.heading}</h3>
                 <ul>
                   {group.links.map((link) => (

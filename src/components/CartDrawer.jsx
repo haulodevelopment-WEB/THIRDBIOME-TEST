@@ -1,9 +1,10 @@
+import CartCoupon from './CartCoupon.jsx';
+import { checkoutDestination, checkoutLogin } from '../api/auth.js';
+import { imageFallback } from '../api/catalogue.js';
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowUpRightIcon } from './ArrowIcon.jsx';
 import {
-  CART_PACKS,
-  STORE_URL,
-  addToCart,
+  clearCart, refreshCart, addToCart,
   closeCartDrawer,
   formatINR,
   removeFromCart,
@@ -16,8 +17,26 @@ import './cart-drawer.css';
 const CartMascot3D = lazy(() => import('./CartMascot3D.jsx'));
 
 export default function CartDrawer() {
-  const { items, isOpen, totalItems, subtotal, savings } = useCart();
+  const { busy, cartError, ready, items, isOpen, totalItems, payable, discount, coupon, savings, suggested, status, blocked, packs, product } = useCart();
   const [jumpTrigger, setJumpTrigger] = useState(0);
+  const [checking, setChecking] = useState(false);
+  const [checkoutError, setCheckoutError] = useState('');
+
+  async function proceed(event) {
+    event.preventDefault();
+    if (checking || blocked) return;
+    setChecking(true);
+    setCheckoutError('');
+    try {
+      const target = await checkoutDestination();
+      window.location.assign(target === checkoutLogin ? target + '#cart-signin' : target);
+    } catch {
+      setCheckoutError('Could not check your session. Please try again.');
+    } finally {
+      setChecking(false);
+    }
+  }
+
   const prevTotalRef = useRef(totalItems);
 
   useEffect(() => {
@@ -52,7 +71,7 @@ export default function CartDrawer() {
           <div>
             <p className="tb-cart-kicker">YOUR CART</p>
             <div className="tb-cart-title-row">
-              <h2 id="tb-cart-title">Biome Balance</h2>
+              <h2 id="tb-cart-title">{product?.name || 'Biome Balance'}</h2>
               <span className="tb-cart-count-pill">
                 {totalItems} {totalItems === 1 ? 'item' : 'items'}
               </span>
@@ -69,7 +88,8 @@ export default function CartDrawer() {
         </div>
 
         <div className="tb-cart-body">
-          {items.length === 0 ? (
+          {cartError && <p role="alert">{cartError} <button type="button" disabled={busy} onClick={refreshCart}>Refresh cart</button></p>}
+          {!ready ? (busy && <p role="status">Loading cart…</p>) : items.length === 0 ? (
             <div className="tb-cart-empty">
               <div className="tb-cart-empty-mascot">
                 <Suspense fallback={null}>
@@ -84,9 +104,9 @@ export default function CartDrawer() {
                 <button
                   type="button"
                   className="tb-cart-quick-add"
-                  onClick={() => addToCart(3, 1)}
+                  disabled={busy || !suggested} onClick={() => addToCart(suggested.bottles, 1)}
                 >
-                  Add 3-month bundle · {formatINR(2878)} (Save 20%)
+                  {suggested ? 'Add ' + suggested.title + ' · ' + formatINR(suggested.price) : status === 'loading' ? 'Loading…' : 'Unavailable'}
                 </button>
                 <a
                   className="tb-cart-browse-link"
@@ -117,18 +137,18 @@ export default function CartDrawer() {
                 </div>
               </div>
               {items.map((item) => (
-              <article className="tb-cart-item" key={item.bottles}>
+              <article className="tb-cart-item" key={item.id}>
                 <div className="tb-cart-item-main">
                   <div className="tb-cart-thumb">
-                    <img src="/shop/product.jpeg" alt={`Biome Balance ${item.title}`} />
+                    <img src={item.image} onError={imageFallback} alt={`Biome Balance ${item.title}`} />
                   </div>
                   <div className="tb-cart-item-info">
                     <div className="tb-cart-item-top">
-                      <h3>{item.title}</h3>
+                      <h3>{item.title}</h3>{item.priceChanged && <small>Price updated</small>}
                       <button
                         type="button"
                         className="tb-cart-remove"
-                        onClick={() => removeFromCart(item.bottles)}
+                        disabled={busy} onClick={() => removeFromCart(item.id)}
                         aria-label={`Remove ${item.title}`}
                       >
                         Remove
@@ -144,12 +164,12 @@ export default function CartDrawer() {
                 </div>
 
                 <div className="tb-cart-pack-switch" role="group" aria-label="Switch pack size">
-                  {CART_PACKS.map((pack) => (
+                  {packs.map((pack) => (
                     <button
                       key={pack.bottles}
                       type="button"
-                      className={pack.bottles === item.bottles ? 'is-selected' : ''}
-                      onClick={() => switchCartPack(item.bottles, pack.bottles)}
+                      className={pack.id === item.id ? 'is-selected' : ''}
+                      disabled={busy || !pack.available} onClick={() => switchCartPack(item.id, pack.id)}
                     >
                       <span>{pack.shortLabel}</span>
                       {pack.badge && <small>{pack.badge}</small>}
@@ -161,7 +181,7 @@ export default function CartDrawer() {
                   <div className="tb-cart-qty" aria-label={`Quantity for ${item.title}`}>
                     <button
                       type="button"
-                      onClick={() => updateCartQty(item.bottles, -1)}
+                      disabled={busy} onClick={() => updateCartQty(item.id, -1)}
                       aria-label="Decrease quantity"
                     >
                       −
@@ -169,7 +189,7 @@ export default function CartDrawer() {
                     <span>{item.qty}</span>
                     <button
                       type="button"
-                      onClick={() => updateCartQty(item.bottles, 1)}
+                      disabled={busy || !item.available} onClick={() => updateCartQty(item.id, 1)}
                       aria-label="Increase quantity"
                     >
                       +
@@ -177,11 +197,13 @@ export default function CartDrawer() {
                   </div>
                   <div className="tb-cart-line-price">
                     {item.original && <del>{formatINR(item.original * item.qty)}</del>}
-                    <strong>{formatINR(item.price * item.qty)}</strong>
+                    <strong>{item.available ? formatINR(item.price * item.qty) : status === 'loading' ? 'Loading…' : 'Unavailable'}</strong>
                   </div>
                 </div>
               </article>
               ))}
+              <CartCoupon key={coupon?.code} />
+              {items.length > 1 && <button type="button" className="tb-cart-remove tb-cart-clear" disabled={busy} onClick={clearCart}>Clear cart</button>}
             </>
           )}
         </div>
@@ -198,16 +220,23 @@ export default function CartDrawer() {
                 <strong>−{formatINR(savings)}</strong>
               </div>
             )}
+            {discount > 0 && (
+              <div className="tb-cart-summary-row is-savings">
+                <span>Coupon discount</span>
+                <strong>−{formatINR(discount)}</strong>
+              </div>
+            )}
             <div className="tb-cart-summary-row is-total">
               <span>Estimated total</span>
-              <strong>{formatINR(subtotal)}</strong>
+              <strong>{formatINR(payable)}</strong>
             </div>
-            <a className="tb-cart-checkout" href="/checkout" onClick={closeCartDrawer}>
-              <span>Proceed to Checkout</span>
+             {blocked ? <p role="status">{busy ? 'Updating cart…' : 'Unavailable packs excluded. Change or remove them before checkout.'}</p> : <a className="tb-cart-checkout"  href="/checkout" onClick={proceed} aria-busy={checking}>
+              <span>{checking ? 'Checking session…' : 'Proceed to Checkout'}</span>
               <span className="tb-cart-checkout-arrow" aria-hidden="true">
                 <ArrowUpRightIcon />
               </span>
-            </a>
+            </a>}
+            {checkoutError && <p role="alert">{checkoutError}</p>}
             <p className="tb-cart-note">One-time order · No recurring subscription</p>
           </div>
         )}

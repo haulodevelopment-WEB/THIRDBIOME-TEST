@@ -1,3 +1,4 @@
+import { useCatalogue, imageFallback } from '../api/catalogue.js';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Header from '../components/Header.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -127,6 +128,8 @@ const QUESTIONS = [
 ];
 
 export default function GutScorePage() {
+  const { packs, product, status } = useCatalogue();
+  const single = packs.find(pack => pack.bottles === 1);
   const [step, setStep] = useState(0);
   const [dir, setDir] = useState('next');
   const [answers, setAnswers] = useState({});
@@ -276,10 +279,10 @@ export default function GutScorePage() {
                 <div className="gs-product-match">
                   <div className="gs-product-info">
                     <div className="gs-product-thumb">
-                      <img src="/shop/product.jpeg" alt="Biome Balance" />
+                      <img src={single?.image || '/shop/product.jpeg'} onError={imageFallback} alt={product?.name || 'Biome Balance'} />
                     </div>
                     <div>
-                      <h3>Biome Balance</h3>
+                      <h3>{product?.name || 'Biome Balance'}</h3>
                       <span>Foundational gut health · 500mg GTB™</span>
                     </div>
                   </div>
@@ -287,12 +290,13 @@ export default function GutScorePage() {
                     <button
                       type="button"
                       className="gs-btn-primary"
+                      disabled={!single?.available}
                       onClick={() => {
                         addToCart(1, 1);
                         openCartDrawer();
                       }}
                     >
-                      Add to cart
+                      {single?.available ? 'Add to cart' : status === 'loading' ? 'Loading…' : 'Unavailable'}
                     </button>
                     <a className="gs-btn-secondary" href="/products/biome-balance">
                       See full details
