@@ -4,31 +4,6 @@ import compression from 'vite-plugin-compression';
 import { visualizer } from 'rollup-plugin-visualizer';
 
 export default defineConfig({
-  server: {
-    host: "127.0.0.1",
-    port: 5173,
-    strictPort: true,
-    proxy: {
-      '/api': {
-        target: process.env.VITE_API_ORIGIN || 'http://127.0.0.1:8000',
-        changeOrigin: true,
-        configure: (proxy) => {
-          proxy.on('proxyReq', (proxyReq) => {
-            proxyReq.setHeader('origin', 'http://127.0.0.1:5173');
-            proxyReq.setHeader('referer', 'http://127.0.0.1:5173/');
-          });
-          proxy.on('proxyRes', (proxyRes, req) => {
-            const host = req.headers.host || '';
-            if (!host.startsWith('127.0.0.1:') && !host.startsWith('localhost:') && proxyRes.headers['set-cookie']) {
-              proxyRes.headers['set-cookie'] = proxyRes.headers['set-cookie'].map((cookie) =>
-                cookie.replace(/;\s*secure/gi, '')
-              );
-            }
-          });
-        },
-      },
-    },
-  },
   plugins: [
     react(),
     // Pre-compress production assets with gzip (.gz)

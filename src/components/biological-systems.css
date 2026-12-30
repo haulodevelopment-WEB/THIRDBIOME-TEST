@@ -22,7 +22,7 @@
 .biological-system-category { position: absolute; top: 18px; left: 18px; z-index: 1; color: #242826; font-size: 11px; font-weight: 600; letter-spacing: .035em; text-transform: uppercase; }
 .biological-system-copy { padding: 19px 0 4px; display: flex; flex: 1; flex-direction: column; }
 .biological-system-copy h3 { margin: 0 0 9px; font-size: clamp(18px, 1.45vw, 22px); line-height: 1.25; letter-spacing: -.035em; }
-.biological-system-copy > p { margin: 0 0 20px; color: #696e6b; font-size: 14px; line-height: 1.6; }
+.biological-system-copy > p { margin: 0 0 20px; color: #777b78; font-size: 14px; line-height: 1.6; }
 .biological-system-action { margin-top: auto; display: flex; align-items: center; gap: 8px; color: #315e40; font-size: 14px; font-weight: 600; }
 .biological-system-arrow { font-size: 19px; line-height: 1; }
 .biological-systems-section a:focus-visible { outline: 3px solid #8354a6; outline-offset: 5px; }

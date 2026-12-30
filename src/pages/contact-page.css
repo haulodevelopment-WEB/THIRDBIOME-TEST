@@ -142,19 +142,16 @@
   color: #565b54;
 }
 
-.cnt-channel-card .cnt-channel-arrow {
-  width: 36px;
-  height: 36px;
+.cnt-channel-arrow {
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   flex-shrink: 0;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
   background: rgba(243, 235, 251, 0.95);
   color: #7b4aa8;
-  font-size: 16px;
   font-weight: 700;
-  line-height: 1;
 }
 
 .cnt-info-grid {

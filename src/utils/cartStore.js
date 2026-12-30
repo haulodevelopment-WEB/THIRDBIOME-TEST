@@ -1,150 +1,178 @@
-import { cartTotals, couponMessage } from '../api/coupon.js';
-import { useSyncExternalStore } from 'react';
-import { readCart } from '../api/cart.js';
-import { customerApi } from '../api/client.js';
-import { currentCatalogue, fallback, refreshCatalogue, useCatalogue } from '../api/catalogue.js';
+import { useEffect, useState } from 'react';
 
 export const STORE_URL = 'https://thirdbiome.com/products/biome-balance';
 
+export const CART_PACKS = [
+  {
+    bottles: 3,
+    shortLabel: '3-mo',
+    title: '3-month bundle',
+    capsules: '90 capsules · 3 bottles',
+    price: 2878,
+    original: 3597,
+    badge: 'Save 20%',
+    offers: ['20% off', 'Free delivery', 'Free steel travel capsule'],
+  },
+  {
+    bottles: 2,
+    shortLabel: '2-mo',
+    title: '2-month supply',
+    capsules: '60 capsules · 2 bottles',
+    price: 2398,
+    offers: ['Free delivery'],
+  },
+  {
+    bottles: 1,
+    shortLabel: '1-mo',
+    title: '1-month supply',
+    capsules: '30 capsules · 1 bottle',
+    price: 1199,
+    offers: ['Free delivery'],
+  },
+];
+
+const STORAGE_KEY = 'thirdbiome_cart_v1';
 const listeners = new Set();
-let state = { items: [], ...cartTotals({ subtotal_paise: 0 }), isOpen: false, busy: false, ready: false, cartError: '' };
-const snapshot = () => state;
 
-function emit(patch) {
-  state = { ...state, ...patch };
-  listeners.forEach(fn => fn());
-}
-
-function subscribe(fn) {
-  listeners.add(fn);
-  if (listeners.size === 1) {
-    refreshCart();
-    window.addEventListener('focus', refreshCart);
-    window.addEventListener('pageshow', restore);
-  }
-  return () => {
-    listeners.delete(fn);
-    if (!listeners.size) {
-      window.removeEventListener('focus', refreshCart);
-      window.removeEventListener('pageshow', restore);
-    }
-  };
-}
-
-function restore(event) {
-  if (event.persisted) refreshCart();
-}
-
-let reading;
-export function refreshCart() {
-  if (reading) return reading;
-  if (state.busy) return;
-  emit({ busy: true, cartError: '', couponError: '' });
-  reading = read().finally(() => {
-    reading = null;
-    emit({ busy: false });
-  });
-  return reading;
-}
-
-async function read() {
+function readInitialCart() {
+  if (typeof window === 'undefined') return [];
   try {
-    const { body: { data } } = await readCart(customerApi());
-    if (data.currency !== 'INR' || !Array.isArray(data.items) || !Number.isSafeInteger(data.subtotal_paise)) {
-      throw new Error('Invalid cart');
-    }
-    emit({ items: data.items, ...cartTotals(data), ready: true });
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed
+      .filter(
+        (item) =>
+          item &&
+          Number.isInteger(item.bottles) &&
+          CART_PACKS.some((p) => p.bottles === item.bottles) &&
+          Number.isInteger(item.qty) &&
+          item.qty > 0
+      )
+      .map((item) => ({ bottles: item.bottles, qty: Math.min(item.qty, 10) }));
   } catch {
-    emit({ items: [], ...cartTotals({ subtotal_paise: 0 }), ready: false, cartError: 'Could not load your cart. Please refresh.' });
+    return [];
   }
+}
+
+let state = {
+  items: readInitialCart(),
+  isOpen: false,
+};
+
+function persist(items) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+  } catch {
+    // Ignore storage quota / private-mode errors
+  }
+}
+
+function emit(next) {
+  state = next;
+  persist(state.items);
+  listeners.forEach((fn) => fn(state));
 }
 
 export function openCartDrawer() {
-  emit({ isOpen: true });
-  refreshCart();
+  emit({ ...state, isOpen: true });
 }
 
 export function closeCartDrawer() {
-  emit({ isOpen: false });
+  emit({ ...state, isOpen: false });
 }
 
-// Never replay a write after an uncertain response. Read the saved cart before accepting another change.
-async function change(path, method, data) {
-  if (reading) await reading;
-  if (state.busy || !state.ready) return;
-  emit({ busy: true, cartError: '', couponError: '' });
-  try {
-    await customerApi().request(path, { method, data, signal: AbortSignal.timeout(15000) });
-  } catch (error) {
-    if (path === 'cart/coupon' && error.status === 422) {
-      emit({ couponError: couponMessage(error.reason) });
-      return;
-    }
-    emit({ cartError: error.status === 409 ? 'Not enough stock for that selection.'
-      : error.status === 429 ? 'Please wait before changing your cart again.'
-      : 'Could not confirm the change. Check your cart before trying again.' });
-  } finally {
-    await read();
-    emit({ busy: false });
-  }
+export function addToCart(bottles = 3, qty = 1) {
+  const existing = state.items.find((i) => i.bottles === bottles);
+  const items = existing
+    ? state.items.map((i) =>
+        i.bottles === bottles ? { ...i, qty: Math.min(10, i.qty + qty) } : i
+      )
+    : [...state.items, { bottles, qty: Math.min(10, Math.max(1, qty)) }];
+  emit({ ...state, items });
 }
 
-export async function addToCart(bottles = 3, qty = 1) {
-  if (!currentCatalogue().packs.length) await refreshCatalogue();
-  const pack = currentCatalogue().packs.find(p => p.bottles === bottles && p.available);
-  if (!pack) return emit({ cartError: 'This pack is currently unavailable.' });
-  return change('cart/items', 'POST', { product_variant_id: pack.id, quantity: qty });
+export function updateCartQty(bottles, delta) {
+  const items = state.items
+    .map((i) => (i.bottles === bottles ? { ...i, qty: i.qty + delta } : i))
+    .filter((i) => i.qty > 0 && i.qty <= 10);
+  emit({ ...state, items });
 }
 
-export function updateCartQty(id, delta) {
-  const line = state.items.find(i => i.product_variant_id === id);
-  if (!line) return;
-  const quantity = line.quantity + delta;
-  return quantity > 0 ? change('cart/items/' + id, 'PATCH', { quantity }) : removeFromCart(id);
+export function switchCartPack(fromBottles, toBottles) {
+  if (fromBottles === toBottles) return;
+  const source = state.items.find((i) => i.bottles === fromBottles);
+  if (!source) return;
+  const target = state.items.find((i) => i.bottles === toBottles);
+  const items = target
+    ? state.items
+        .map((i) =>
+          i.bottles === toBottles
+            ? { ...i, qty: Math.min(10, i.qty + source.qty) }
+            : i
+        )
+        .filter((i) => i.bottles !== fromBottles)
+    : state.items.map((i) =>
+        i.bottles === fromBottles ? { ...i, bottles: toBottles } : i
+      );
+  emit({ ...state, items });
 }
 
-export function switchCartPack(from, to) {
-  if (from !== to) return change('cart/items/' + from + '/pack', 'PATCH', { product_variant_id: to });
+export function removeFromCart(bottles) {
+  emit({
+    ...state,
+    items: state.items.filter((i) => i.bottles !== bottles),
+  });
 }
 
-export const removeFromCart = id => change('cart/items/' + id, 'DELETE');
-export const applyCoupon = code => change('cart/coupon', 'POST', { code });
-export const removeCoupon = () => change('cart/coupon', 'DELETE');
-export const clearCart = () => change('cart', 'DELETE');
+export function clearCart() {
+  emit({
+    ...state,
+    items: [],
+  });
+}
 
 export function formatINR(amount) {
   return new Intl.NumberFormat('en-IN', {
     style: 'currency',
     currency: 'INR',
-    minimumFractionDigits: Number.isInteger(amount) ? 0 : 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 0,
   }).format(amount);
 }
 
-export function useCart(loadPacks = false) {
-  const cart = useSyncExternalStore(subscribe, snapshot);
-  const { packs, status, product } = useCatalogue(loadPacks || cart.isOpen || cart.items.length > 0);
-  let savings = 0;
-  const items = cart.items.map(line => {
-    const id = line.product_variant_id;
-    const pack = packs.find(p => p.id === id);
-    const variant = line.variant;
-    const available = Boolean(variant && line.is_available);
-    const price = variant?.price_paise ?? 0;
-    const original = variant?.original_price_paise ?? 0;
-    if (available) savings += Math.max(0, original - price) * line.quantity;
-    return {
-      ...pack, id, available, bottles: variant?.bottle_count, count: variant?.capsule_count, qty: line.quantity, priceChanged: line.price_changed,
-      title: variant?.name || 'Unavailable pack', image: pack?.image || fallback,
-      capsules: pack?.capsules || (variant ? variant.capsule_count + ' capsules' : 'Unavailable'),
-      offers: available && pack?.price === price / 100 ? pack.offers : [],
-      price: price / 100, original: available && original > price ? original / 100 : null,
-    };
-  });
+export function useCart() {
+  const [snapshot, setSnapshot] = useState(state);
+
+  useEffect(() => {
+    listeners.add(setSnapshot);
+    setSnapshot(state);
+    return () => listeners.delete(setSnapshot);
+  }, []);
+
+  const enrichedItems = snapshot.items
+    .map((item) => {
+      const pack = CART_PACKS.find((p) => p.bottles === item.bottles);
+      return pack ? { ...pack, qty: item.qty } : null;
+    })
+    .filter(Boolean);
+
+  const totalItems = enrichedItems.reduce((sum, item) => sum + item.qty, 0);
+  const subtotal = enrichedItems.reduce(
+    (sum, item) => sum + item.price * item.qty,
+    0
+  );
+  const savings = enrichedItems.reduce(
+    (sum, item) =>
+      sum + (item.original ? (item.original - item.price) * item.qty : 0),
+    0
+  );
+
   return {
-    ...cart, items, packs, status, product, savings: savings / 100,
-    totalItems: items.reduce((sum, item) => sum + item.qty, 0),
-    suggested: packs.find(pack => pack.available),
-    blocked: cart.busy || !cart.ready || items.some(item => !item.available),
+    items: enrichedItems,
+    isOpen: snapshot.isOpen,
+    totalItems,
+    subtotal,
+    savings,
   };
 }

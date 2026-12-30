@@ -207,12 +207,12 @@ function CommunitySection() {
                 onMouseEnter={() => handleCardEnter(entry.id)}
                 onMouseLeave={() => handleCardLeave(entry.id)}
                 onMouseMove={handleCardMove}
-                aria-description="Watch video"
+                aria-label={`Watch ${entry.name}'s story`}
               >
                 <img
                   className="community-card-poster"
                   src={entry.poster}
-                  alt=""
+                  alt={`${entry.name} video thumbnail`}
                   loading="lazy"
                   decoding="async"
                 />

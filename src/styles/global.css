@@ -6668,13 +6668,6 @@ section[id] {
     transition-duration: .01ms !important;
   }
 
-  .loading-typing-cursor, .loading-progress-fill::before,
-  .hero-speech, .molecule-path-ambient,
-  .feature-img-energy, .feature-img-lining, .feature-img-signalling,
-  .journey-speech, .transit-speech, .colon-speech, .science-speech {
-    animation: none !important;
-  }
-
   .science-molecule {
     opacity: 1 !important;
     transform: none !important;

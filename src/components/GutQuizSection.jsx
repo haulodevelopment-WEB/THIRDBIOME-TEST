@@ -25,6 +25,8 @@ function GutQuizSection() {
               <a
                 className="gut-quiz-cta"
                 href="/gut-score"
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 Take the gut quiz <span aria-hidden="true"><ArrowRightIcon /></span>
               </a>

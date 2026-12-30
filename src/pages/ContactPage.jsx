@@ -1,5 +1,3 @@
-import { useStoreSettings } from '../api/useStoreSettings.js';
-import { useSubmission } from '../api/useSubmission.js';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Header from '../components/Header.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -18,10 +16,6 @@ const TOPICS = [
 ];
 
 export default function ContactPage() {
-  const store = useStoreSettings();
-  const supportEmail = store.support_email || 'support@thirdbiome.com';
-  const phone = store.support_phone?.replace(/[^+0-9]/g, '');
-  const whatsapp = store.whatsapp_number?.replace(/\D/g, '').slice(-10);
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [topic, setTopic] = useState(TOPICS[0]);
@@ -32,11 +26,10 @@ export default function ContactPage() {
     document.title = 'Contact Us | Third Biome';
   }, []);
 
-  const { busy, error, send } = useSubmission();
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     if (!name.trim() || !email.trim() || !message.trim()) return;
-    if (await send('enquiry', { name: name.trim(), email: email.trim(), topic, message: message.trim() })) setSubmitted(true);
+    setSubmitted(true);
   };
 
   return (
@@ -70,24 +63,24 @@ export default function ContactPage() {
 
                 <div className="cnt-channels">
                   <a
-                    href={whatsapp ? 'https://wa.me/91' + whatsapp : phone ? 'tel:' + phone : 'mailto:' + supportEmail}
+                    href="https://wa.me/910000000000"
                     target="_blank"
                     rel="noopener noreferrer"
                     className="cnt-channel-card"
                   >
                     <div>
-                      <strong>{whatsapp ? 'Chat on WhatsApp' : phone ? 'Call us' : 'Contact support'}</strong>
-                      <span>{whatsapp ? store.whatsapp_number : store.support_phone || store.store_name || 'Third Biome'} · Mon-Sat 10am-7pm</span>
+                      <strong>Chat on WhatsApp</strong>
+                      <span>Placeholder, +91 00000 00000 · fastest, Mon-Sat 10am-7pm</span>
                     </div>
                     <span className="cnt-channel-arrow" aria-hidden="true">
                       →
                     </span>
                   </a>
 
-                  <a href={'mailto:' + supportEmail} className="cnt-channel-card">
+                  <a href="mailto:support@thirdbiome.com" className="cnt-channel-card">
                     <div>
-                      <strong>{supportEmail}</strong>
-                      <span>{whatsapp && phone ? store.support_phone + ' · ' : ''}Replies within 24 hours</span>
+                      <strong>support@thirdbiome.com</strong>
+                      <span>Placeholder address · replies within 24 hours</span>
                     </div>
                     <span className="cnt-channel-arrow" aria-hidden="true">
                       →
@@ -121,7 +114,7 @@ export default function ContactPage() {
                   </div>
                   <div className="cnt-info-row">
                     <span>Media &amp; partnerships</span>
-                    <strong>hello@thirdbiome.com</strong>
+                    <strong>hello@thirdbiome.com (placeholder)</strong>
                   </div>
                 </div>
               </div>
@@ -137,7 +130,7 @@ export default function ContactPage() {
                     <h3>Message received</h3>
                     <p>
                       Thanks, {name}. Our support team has received your note regarding{' '}
-                      <strong>{topic}</strong> and will reply to <strong>{supportEmail}</strong> within
+                      <strong>{topic}</strong> and will reply to <strong>{email}</strong> within
                       24 hours.
                     </p>
                     <button
@@ -203,9 +196,8 @@ export default function ContactPage() {
                       />
                     </div>
 
-                    {error && <p role="alert">{error}</p>}
                     <div className="cnt-submit-row">
-                      <button disabled={busy} type="submit" className="cnt-submit-btn">
+                      <button type="submit" className="cnt-submit-btn">
                         Send message
                       </button>
                       <span className="cnt-submit-note">

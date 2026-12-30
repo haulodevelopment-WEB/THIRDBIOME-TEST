@@ -245,7 +245,7 @@ function Header({ shopPage = false }) {
               className="nav-shop header-nav-shop-bubble nav-cart"
               tint="rgba(98, 131, 51, 0.7)"
               opacity={0.45}
-              aria-description={`Open cart with ${totalItems} ${totalItems === 1 ? "item" : "items"}`}
+              aria-label={`Open cart (${totalItems} items)`}
             >
               <CartIcon />
               <span>Cart</span>
@@ -263,7 +263,7 @@ function Header({ shopPage = false }) {
               closeMenu();
               openCartDrawer();
             }}
-            aria-description={`Open cart with ${totalItems} ${totalItems === 1 ? "item" : "items"}`}
+            aria-label={`Open cart (${totalItems} items)`}
           >
             <CartIcon />
             <span>Cart</span>

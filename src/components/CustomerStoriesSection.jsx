@@ -57,7 +57,7 @@ function CustomerStoriesSection() {
               </div>
               <span className="customer-story-topic">{story.topic}</span>
               <p className="customer-story-summary">{story.summary}</p>
-              <a tabIndex={copy === 1 ? -1 : undefined} className="customer-story-link" href="/evidence" aria-label={`${story.stat} ${story.statLabel} — Read ${story.name}'s story`}>
+              <a tabIndex={copy === 1 ? -1 : undefined} className="customer-story-link" href="/evidence" aria-label={`Read ${story.name}'s story`}>
                 <span className="customer-story-metric">
                   <strong className="customer-story-stat">{story.stat}</strong>
                   <span className="customer-story-stat-label">{story.statLabel}</span>

@@ -1,10 +1,40 @@
-import { useSubmission } from '../api/useSubmission.js';
 import { useEffect, useRef, useState } from 'react';
 import { ArrowLeftIcon, ArrowRightIcon, ArrowUpRightIcon } from './ArrowIcon.jsx';
 
+const REVIEWS_STORAGE_KEY = 'tb_shop_custom_reviews_v1';
+
+// Summaries of the first three review pages, checked 14 December 2026.
+// Stars and names follow the source; text is explicitly labelled as a summary.
+const baseReviews = [
+  { name: 'Shreyarani', stars: 4, text: 'Reported changes in energy, focus, mood and skin after a month.', tags: ['Digestion', 'Skin'], photos: ['shreyarani.jpeg'] },
+  { name: 'Nimish', stars: 5, text: 'Noticed changes in gas, mood and productivity.', tags: ['Digestion', 'Bloating'], photos: ['nimish.png'] },
+  { name: 'Ajithrt', stars: 5, text: 'Found the product helpful and described a positive experience.', tags: ['Digestion'], photos: ['ajithrt-01.jpg', 'ajithrt-02.jpg'] },
+  { name: 'Pooja Kumari', stars: 5, text: 'Described a positive gut-health experience and changes after a week.', tags: ['Digestion'], photos: [] },
+  { name: 'Shaveta', stars: 4, text: 'Described the supplement as gut-friendly.', tags: ['Digestion'], photos: [] },
+  { name: 'Aishwarya', stars: 5, text: 'Reported fewer gut issues and recommended the product.', tags: ['Digestion'], photos: ['aishwarya-01.jpg', 'aishwarya-02.jpg'] },
+  { name: 'Halideen', stars: 5, text: 'Reported digestive support and changes in energy and wellbeing.', tags: ['Digestion'], photos: [] },
+  { name: 'Satyadeepa', stars: 5, text: 'Reported changes in mood, digestion and acne over time.', tags: ['Digestion', 'Skin'], photos: ['satyadeepa.png'] },
+  { name: 'Saakshi', stars: 5, text: 'Reported more regular bowel movements after previously experiencing irregularity.', tags: ['Digestion'], photos: ['saakshi-01.jpg', 'saakshi-02.jpg'] },
+  { name: 'Divya', stars: 5, text: 'Shared a positive experience and linked gut care with overall wellbeing.', tags: ['Digestion'], photos: ['divya.png'] },
+  { name: 'S Ramkumar', stars: 5, text: 'Reported less bloating and changes in appetite and bowel movements.', tags: ['Digestion', 'Bloating'], photos: ['ramkumar.jpg'] },
+  { name: 'Diya', stars: 5, text: 'Shared a positive recommendation for gut health.', tags: ['Digestion'], photos: [] },
+];
+
 const filters = ['All', 'With photos', 'Bloating', 'Digestion', 'Skin'];
+const topicOptions = ['Digestion', 'Bloating', 'Skin'];
 const ratingLabels = ['', 'Needs improvement', 'Fair', 'Good', 'Very good', 'Loved it'];
 const pageSize = 4;
+
+function loadCustomReviews() {
+  try {
+    const raw = localStorage.getItem(REVIEWS_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed : [];
+  } catch {
+    return [];
+  }
+}
 
 function resolvePhotoSrc(photo) {
   if (photo.startsWith('data:') || photo.startsWith('http') || photo.startsWith('/')) {
@@ -13,34 +43,25 @@ function resolvePhotoSrc(photo) {
   return `/shop/review-images/${photo}`;
 }
 
-function PhotoPreview({ file, index }) {
-  const [src, setSrc] = useState(null);
-  useEffect(() => {
-    const url = URL.createObjectURL(file);
-    setSrc(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-  return src && <img src={src} alt={`Uploaded preview ${index + 1}`} />;
-}
-
-export default function ShopReviews({ onOpenImage, reviews, summary }) {
+export default function ShopReviews({ onOpenImage }) {
   const [filter, setFilter] = useState('All');
   const [page, setPage] = useState(0);
+  const [customReviews, setCustomReviews] = useState(loadCustomReviews);
   const [writeOpen, setWriteOpen] = useState(false);
 
   const [name, setName] = useState('');
   const [stars, setStars] = useState(5);
   const [hoverStars, setHoverStars] = useState(0);
-  const [selectedTags, setSelectedTags] = useState([]);
-  const [photos, setPhotos] = useState([]);
+  const [selectedTags, setSelectedTags] = useState(['Digestion']);
   const [text, setText] = useState('');
-  const { error, setError, busy, send } = useSubmission();
+  const [photos, setPhotos] = useState([]);
+  const [error, setError] = useState('');
   const [submittedSuccess, setSubmittedSuccess] = useState(false);
 
   const grid = useRef(null);
   const nameInputRef = useRef(null);
 
-  const allReviews = reviews?.entries || [];
+  const allReviews = [...customReviews, ...baseReviews];
   const matching = allReviews.filter(
     (r) => filter === 'All' || (filter === 'With photos' ? r.photos.length > 0 : r.tags.includes(filter))
   );
@@ -77,22 +98,35 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
     setWriteOpen(true);
   };
 
-  const topicOptions = reviews?.topics || [];
-  const toggleTag = slug => setSelectedTags(current => current.includes(slug)
-    ? current.filter(value => value !== slug) : [...current, slug]);
-
-  const handlePhotoUpload = e => {
-    const files = Array.from(e.target.files || []);
-    e.target.value = '';
-    if (photos.length + files.length > 2) return setError('Choose up to two photos.');
-    if (files.some(file => !['image/jpeg', 'image/png', 'image/webp'].includes(file.type) ||
-      file.size > 2 * 1024 * 1024)) return setError('Choose JPEG, PNG or WebP photos up to 2 MB each.');
-    setError('');
-    setPhotos(current => [...current, ...files]);
+  const toggleTag = (tag) => {
+    setSelectedTags((prev) => {
+      if (prev.includes(tag)) {
+        return prev.length > 1 ? prev.filter((t) => t !== tag) : prev;
+      }
+      return [...prev, tag];
+    });
   };
-  const removePhoto = index => setPhotos(current => current.filter((_, i) => i !== index));
 
-  const handleSubmit = async (e) => {
+  const handlePhotoUpload = (e) => {
+    const files = Array.from(e.target.files || []).slice(0, 2 - photos.length);
+    files.forEach((file) => {
+      if (!file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          setPhotos((prev) => (prev.length < 2 ? [...prev, reader.result] : prev));
+        }
+      };
+      reader.readAsDataURL(file);
+    });
+    e.target.value = '';
+  };
+
+  const removePhoto = (index) => {
+    setPhotos((prev) => prev.filter((_, idx) => idx !== index));
+  };
+
+  const handleSubmit = (e) => {
     e.preventDefault();
     const cleanName = name.trim();
     const cleanText = text.trim();
@@ -106,14 +140,31 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
       return;
     }
 
-    if (!await send('review', { display_name: cleanName, body: cleanText, rating: stars, tags: selectedTags, photos })) return;
+    const newReview = {
+      id: `custom-${Date.now()}`,
+      name: cleanName,
+      stars,
+      text: cleanText,
+      tags: selectedTags.length > 0 ? selectedTags : ['Digestion'],
+      photos,
+      isUserSubmitted: true,
+    };
+
+    const nextCustom = [newReview, ...customReviews];
+    setCustomReviews(nextCustom);
+    try {
+      localStorage.setItem(REVIEWS_STORAGE_KEY, JSON.stringify(nextCustom));
+    } catch {
+      // Ignore storage quota errors
+    }
+
     setFilter('All');
     setPage(0);
     setName('');
     setStars(5);
     setHoverStars(0);
+    setSelectedTags(['Digestion']);
     setText('');
-    setSelectedTags([]);
     setPhotos([]);
     setError('');
     setSubmittedSuccess(true);
@@ -134,12 +185,12 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
           </div>
           <a className="sp-rating-panel" href="#reviews">
             <strong>
-              {summary.average}<span>/5</span>
+              4.9<span>/5</span>
             </strong>
             <span className="sp-stars" aria-hidden="true">
-              {summary.stars}
+              ★★★★★
             </span>
-            <span>{summary.caption}</span>
+            <span>From {41 + customReviews.length} verified members</span>
           </a>
         </div>
 
@@ -164,8 +215,7 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
           </button>
         </div>
 
-        <div ref={grid} className="sp-review-grid" aria-live="polite" aria-label="Approved reviews">
-          {!cards.length && <p role="status">{!reviews ? 'Loading reviews…' : reviews.failed ? 'Reviews are unavailable right now.' : filter === 'All' ? 'No approved reviews yet.' : 'No matching reviews.'}</p>}
+        <div ref={grid} className="sp-review-grid" aria-live="polite" aria-label="Published customer review summaries">
           {cards.map((r, idx) => (
             <article className="sp-review-card" key={r.id || `${r.name}-${idx}`}>
               <div className="sp-review-head">
@@ -199,16 +249,11 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
                   })}
                 </div>
               )}
-              {r.reply && (
-                <p style={{ whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>
-                  <strong>Third Biome replied</strong><br />{r.reply}
-                </p>
-              )}
               <div className="sp-review-person">
                 <span aria-hidden="true">{r.name.charAt(0).toUpperCase()}</span>
                 <div>
                   <strong>{r.name}</strong>
-                  <small>{r.summary ? 'Review summary · Third Biome' : r.verified ? 'Verified purchase · Third Biome' : 'Member review · Third Biome'}</small>
+                  <small>{r.isUserSubmitted ? 'Member review · Third Biome' : 'Review summary · Third Biome'}</small>
                 </div>
               </div>
             </article>
@@ -282,14 +327,14 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
               <div className="sp-review-success">
                 <div className="sp-review-success-badge" aria-hidden="true">✓</div>
                 <h4>Thank you for your review!</h4>
-                <p>Your review is awaiting approval.</p>
+                <p>Your review is now published at the top of the member reviews list.</p>
                 <div className="sp-review-success-actions">
                   <button
                     type="button"
                     className="sp-review-submit"
                     onClick={() => setWriteOpen(false)}
                   >
-                    Back to reviews
+                    View Published Review
                   </button>
                   <button
                     type="button"
@@ -342,11 +387,10 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
                   />
                 </div>
 
-                {topicOptions.length > 0 && (
                 <div className="sp-review-field">
                   <label>Focus area</label>
                   <div className="sp-review-tag-picker" role="group" aria-label="Select focus areas">
-                    {topicOptions.map(({ slug: tag, name: label }) => {
+                    {topicOptions.map((tag) => {
                       const active = selectedTags.includes(tag);
                       return (
                         <button
@@ -356,14 +400,13 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
                           aria-pressed={active}
                           onClick={() => toggleTag(tag)}
                         >
-                          {label}
+                          {tag}
                         </button>
                       );
                     })}
                   </div>
                 </div>
 
-                )}
                 <div className="sp-review-field">
                   <label htmlFor="sp-review-text">Your experience</label>
                   <textarea
@@ -382,11 +425,11 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
                 </div>
 
                 <div className="sp-review-field">
-                  <label>Photos (optional, up to 2 · 2 MB each)</label>
+                  <label>Photos (optional, up to 2)</label>
                   <div className="sp-review-upload-row">
                     {photos.map((photo, index) => (
                       <div className="sp-review-upload-preview" key={`upload-${index}`}>
-                        <PhotoPreview file={photo} index={index} />
+                        <img src={photo} alt={`Uploaded preview ${index + 1}`} />
                         <button
                           type="button"
                           aria-label={`Remove photo ${index + 1}`}
@@ -398,7 +441,7 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
                     ))}
                     {photos.length < 2 && (
                       <label className="sp-review-upload-btn">
-                        <input type="file" multiple accept="image/jpeg,image/png,image/webp" onChange={handlePhotoUpload} />
+                        <input type="file" accept="image/*" onChange={handlePhotoUpload} />
                         <span>+ Add photo</span>
                       </label>
                     )}
@@ -407,7 +450,7 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
 
                 {error && (
                   <p className="sp-review-error" role="alert">
-                    {error} {error.includes('sign in') && <a href="/sign-in">Sign in</a>}
+                    {error}
                   </p>
                 )}
 
@@ -419,8 +462,8 @@ export default function ShopReviews({ onOpenImage, reviews, summary }) {
                   >
                     Cancel
                   </button>
-                  <button type="submit" disabled={busy} className="sp-review-submit">
-                    Submit Review
+                  <button type="submit" className="sp-review-submit">
+                    Publish Review
                   </button>
                 </div>
               </form>

@@ -88,25 +88,6 @@
   color: #4d6d29;
 }
 
-@media (min-width: 769px) {
-  .site-footer-support a {
-    display: inline-block;
-    padding: 6px 12px;
-    border-radius: 10px;
-    font-weight: 600;
-    color: #5b3185;
-    background: rgba(133, 76, 180, 0.08);
-    border: 1px solid rgba(133, 76, 180, 0.16);
-    transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease;
-  }
-
-  .site-footer-support a:hover {
-    color: #46611e;
-    background: rgba(92, 121, 45, 0.1);
-    border-color: rgba(92, 121, 45, 0.3);
-  }
-}
-
 .site-footer-bottom {
   display: flex;
   flex-wrap: wrap;

@@ -38,12 +38,6 @@ const isContact = path === '/contact';
 const isPrivacyPolicy = path === '/privacy-policy';
 const isTerms = path === '/terms-of-service' || path === '/terms';
 const isCareers = path === '/careers';
-// Retire plaintext demo credentials and the simulated identity only.
-try {
-  localStorage.removeItem('thirdbiome_users_v1');
-  localStorage.removeItem('thirdbiome_session_v1');
-} catch { /* Storage may be disabled. */ }
-
 const isSignIn = path === '/sign-in';
 const isSignUp = path === '/sign-up';
 const isAccount = path === '/account';
@@ -73,7 +67,7 @@ import './styles/opening-responsive.css';
 createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <Suspense fallback={<div style={{ padding: 40, background: "white" }}>Loading Third Biome…</div>}>
-      {isCheckout ? <CheckoutPage /> : isShop ? <ShopPage /> : path === '/reset-password' ? <AuthPage initialMode="reset" /> : isSignIn ? <AuthPage initialMode="signin" /> : isSignUp ? <AuthPage initialMode="signup" /> : isAccount ? <AccountPage /> : isTrackOrder ? <TrackOrderPage /> : isCareers ? <CareersPage /> : isTerms ? <TermsPage /> : isPrivacyPolicy ? <PrivacyPolicyPage /> : isContact ? <ContactPage /> : isAbout ? <AboutPage /> : isPaper3GutBladder ? <Paper3GutBladderAxisPage /> : isPaper2ButyrateGap ? <Paper2ButyrateGapIndianDietsPage /> : isPaper1IbsCaseSeries ? <Paper1IbsCaseSeriesPage /> : isScientificPublications ? <ScientificPublicationsPage /> : isScience ? <SciencePage /> : isDigestionArticle ? <DigestionNormalArticlePage /> : isGutFeelsOffArticle ? <GutFeelsOffArticlePage /> : isTributyrateArticle ? <MicroencapsulatedTributyrateArticlePage /> : isGutTalksToBrainArticle ? <GutTalksToBrainArticlePage /> : isGutBrainMoodEnergyArticle ? <GutBrainAxisMoodEnergyArticlePage /> : isBloatedArticle ? <BloatedAfterEveryMealArticlePage /> : isProbioticsFailArticle ? <ProbioticsFailPostbioticFixArticlePage /> : isWhatIsButyrateArticle ? <WhatIsButyrateArticlePage /> : isPostbioticsVsArticle ? <PostbioticsVsProbioticsVsPrebioticsArticlePage /> : isStoryArticle ? <ThirdBiomeStoryArticlePage /> : isUnderstandingPostbioticsArticle ? <UnderstandingPostbioticsGuideArticlePage /> : isEvidence ? <EvidencePage /> : isJournal ? <JournalPage /> : isGutScore ? <GutScorePage /> : <App />}
+      {isCheckout ? <CheckoutPage /> : isShop ? <ShopPage /> : isSignIn ? <AuthPage initialMode="signin" /> : isSignUp ? <AuthPage initialMode="signup" /> : isAccount ? <AccountPage /> : isTrackOrder ? <TrackOrderPage /> : isCareers ? <CareersPage /> : isTerms ? <TermsPage /> : isPrivacyPolicy ? <PrivacyPolicyPage /> : isContact ? <ContactPage /> : isAbout ? <AboutPage /> : isPaper3GutBladder ? <Paper3GutBladderAxisPage /> : isPaper2ButyrateGap ? <Paper2ButyrateGapIndianDietsPage /> : isPaper1IbsCaseSeries ? <Paper1IbsCaseSeriesPage /> : isScientificPublications ? <ScientificPublicationsPage /> : isScience ? <SciencePage /> : isDigestionArticle ? <DigestionNormalArticlePage /> : isGutFeelsOffArticle ? <GutFeelsOffArticlePage /> : isTributyrateArticle ? <MicroencapsulatedTributyrateArticlePage /> : isGutTalksToBrainArticle ? <GutTalksToBrainArticlePage /> : isGutBrainMoodEnergyArticle ? <GutBrainAxisMoodEnergyArticlePage /> : isBloatedArticle ? <BloatedAfterEveryMealArticlePage /> : isProbioticsFailArticle ? <ProbioticsFailPostbioticFixArticlePage /> : isWhatIsButyrateArticle ? <WhatIsButyrateArticlePage /> : isPostbioticsVsArticle ? <PostbioticsVsProbioticsVsPrebioticsArticlePage /> : isStoryArticle ? <ThirdBiomeStoryArticlePage /> : isUnderstandingPostbioticsArticle ? <UnderstandingPostbioticsGuideArticlePage /> : isEvidence ? <EvidencePage /> : isJournal ? <JournalPage /> : isGutScore ? <GutScorePage /> : <App />}
     </Suspense>
   </React.StrictMode>,
 );

@@ -159,7 +159,7 @@ function ButyrateSection() {
             href="/science"
             className={`feature-card feature-card-${feature.id}`}
             key={feature.title}
-            aria-description="Explore the science"
+            aria-label={`${feature.title}: ${feature.description} Explore the science`}
           >
             <div className={`feature-art feature-art-${feature.id}`}>
               <img

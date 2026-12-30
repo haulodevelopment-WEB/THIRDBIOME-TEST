@@ -99,25 +99,6 @@
   transform: translateX(2px);
 }
 
-@media (min-width: 769px) {
-  .tb-site-footer nav .tb-site-footer-support a {
-    width: fit-content;
-    margin: 9px 0;
-    padding: 6px 12px;
-    border-radius: 10px;
-    font-weight: 600;
-    color: #5b3185;
-    background: rgba(133, 76, 180, 0.08);
-    border: 1px solid rgba(133, 76, 180, 0.16);
-  }
-
-  .tb-site-footer nav .tb-site-footer-support a:hover {
-    color: #46611e;
-    background: rgba(92, 121, 45, 0.1);
-    border-color: rgba(92, 121, 45, 0.3);
-  }
-}
-
 .tb-site-footer-mobile-legal {
   display: none;
 }

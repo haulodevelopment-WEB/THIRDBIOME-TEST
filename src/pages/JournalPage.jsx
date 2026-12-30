@@ -1,4 +1,3 @@
-import { useSubmission } from '../api/useSubmission.js';
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Header from '../components/Header.jsx';
 import SiteFooter from '../components/SiteFooter.jsx';
@@ -139,8 +138,7 @@ const ARCHIVE_ARTICLES = [
 export default function JournalPage() {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
-  const { busy, error, setError, send } = useSubmission();
-  const [unsubscribe, setUnsubscribe] = useState(false);
+  const [error, setError] = useState('');
 
   useEffect(() => {
     const oldTitle = document.title;
@@ -150,16 +148,14 @@ export default function JournalPage() {
     };
   }, []);
 
-  const handleGuideSubmit = async (e) => {
+  const handleGuideSubmit = (e) => {
     e.preventDefault();
     if (!email.trim() || !email.includes('@')) {
       setError('Please enter a valid email address.');
       return;
     }
     setError('');
-    const data = { email: email.trim() };
-    if (!unsubscribe) data.email_marketing = true;
-    if (await send(unsubscribe ? 'unsubscribe' : 'newsletter', data)) setSubmitted(true);
+    setSubmitted(true);
   };
 
   return (
@@ -251,20 +247,29 @@ export default function JournalPage() {
           </div>
         </section>
 
-        <section className="jn-guide-section" aria-label="Newsletter">
+        <section className="jn-guide-section" aria-label="Free Beginner's Guide">
           <div className="jn-shell">
             <div className="jn-guide-box">
               <div className="jn-guide-copy">
-                <p className="jn-kicker">MONTHLY LETTER</p>
-                <h2>Stay curious about <em>gut health.</em></h2>
-                <p>Get gut science, product news and offers by email.</p>
-                <div className="jn-guide-pill">Third Biome newsletter <span>Free · Unsubscribe anytime</span></div>
+                <p className="jn-kicker">FREE GUIDE + MONTHLY LETTER</p>
+                <h2>
+                  Get The Beginner&apos;s Guide to <em>Postbiotics</em>, free.
+                </h2>
+                <p>
+                  Plain-English gut science, the GTB™ mechanism explained, and a 30-day protocol
+                  starter.
+                </p>
+                <div className="jn-guide-pill">
+                  Free: The Beginner&apos;s Guide to Postbiotics{' '}
+                  <span>PDF · 18 pages · plain English</span>
+                </div>
               </div>
 
               <div className="jn-guide-form">
                 {submitted ? (
                   <div className="jn-guide-success">
-                    <span role="status">{unsubscribe ? 'If this email was subscribed, marketing emails have been turned off.' : 'Thanks! Your subscription request was received.'}</span>
+                    Check your inbox ({email}) — your 18-page Beginner&apos;s Guide to Postbiotics
+                    is on its way.
                   </div>
                 ) : (
                   <form onSubmit={handleGuideSubmit} noValidate>
@@ -277,15 +282,11 @@ export default function JournalPage() {
                           setEmail(e.target.value);
                           if (error) setError('');
                         }}
-                        aria-label="Newsletter email address"
+                        aria-label="Email address for free guide"
                       />
-                      <button disabled={busy} type="submit">{unsubscribe ? 'Unsubscribe' : 'Subscribe →'}</button>
+                      <button type="submit">Get it free →</button>
                     </div>
-                    <button type="button" disabled={busy} style={{ background: 'none', border: 0, color: 'inherit', textDecoration: 'underline', cursor: 'pointer' }}
-                      onClick={() => { setUnsubscribe(!unsubscribe); setError(''); }}>
-                      {unsubscribe ? 'Back to signup' : 'Unsubscribe from marketing emails'}
-                    </button>
-                    {error && <p role="alert" className="jn-guide-error">{error}</p>}
+                    {error && <p className="jn-guide-error">{error}</p>}
                   </form>
                 )}
               </div>
