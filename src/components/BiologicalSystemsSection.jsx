@@ -31,7 +31,7 @@ function BiologicalSystemsSection() {
         </div>
         <div className="biological-systems-grid">
           {systems.map((system, index) => (
-            <a className={`biological-system-card biological-system-${system.tone}`} href={productUrl} key={system.category} aria-labelledby={`biological-system-${index}`}>
+            <a className={`biological-system-card biological-system-${system.tone}`} href={productUrl} key={system.category}>
               <div className="biological-system-media">
                 <img src={system.image} alt="" loading="lazy" decoding="async" width="1024" height="1024" />
                 <span className="biological-system-category">{system.category}</span>

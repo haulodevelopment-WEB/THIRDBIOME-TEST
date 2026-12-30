@@ -52,7 +52,7 @@ export default function SiteFooter({
               <a href="/scientific-publications">Publications</a>
               <a href="/journal">Journal</a>
             </div>
-            <div>
+            <div className="tb-site-footer-support">
               <h3>SUPPORT</h3>
               <a href="/contact">Contact the team</a>
               <a href="/track-order">Track your order</a>
