@@ -1336,11 +1336,13 @@
 .co-address-picker p { margin-top: 8px; }
 .co-address-new { flex: 0 0 auto; color: #653890; border-style: dashed; }
 
-.co-field input[readonly] {
+.co-field input[readonly],
+.co-field select:disabled {
   background: #faf7fd;
   color: #493958;
   border-color: #e7def0;
   cursor: default;
+  opacity: 1;
 }
 
 .co-address-actions {

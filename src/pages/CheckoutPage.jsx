@@ -18,6 +18,7 @@ import {
 } from '../utils/cartStore.js';
 import { customerApi } from '../api/client.js';
 import { deliveryFields, matchesQuote, quoteError, quoteRequest } from '../api/checkout.js';
+import { INDIAN_STATES, findMatchingState, getCitiesForState } from '../data/indiaLocations.js';
 import './checkout-page.css';
 
 const CartMascot3D = lazy(() => import('../components/CartMascot3D.jsx'));
@@ -32,10 +33,10 @@ export default function CheckoutPage() {
   if (!user) return <main className="acc-main" role="status">Checking your session…</main>;
   const number = new URLSearchParams(window.location.search).get('order');
   if (number && /^TB-\d{8}-[A-Z0-9]{6}$/.test(number)) return <OrderConfirmation number={number} />;
-  return <CustomerCheckout key={user.id} user={user} />;
+  return <CustomerCheckout key={user.id} user={user} store={store} />;
 }
 
-function CustomerCheckout({ user }) {
+function CustomerCheckout({ user, store }) {
   const { busy, cartError, ready, items, subtotal, coupon, discount, payable, savings, suggested, status, blocked } = useCart(true);
 
   const storageKey = 'tb-pending-order-' + user.id;
@@ -420,23 +421,52 @@ function CustomerCheckout({ user }) {
                     <div className="co-fields-3 is-full">
                       <div className="co-field">
                         <label htmlFor="co-city">City</label>
-                        <input
+                        <select
                           id="co-city"
-                          type="text"
-                          placeholder="Bengaluru"
                           value={form.city}
-                          readOnly={isLocked}
+                          disabled={isLocked}
                           className={errors.city ? 'is-error' : ''}
                           onChange={(e) => updateField('city', e.target.value)}
-                        />
+                        >
+                          <option value="">
+                            {form.state ? 'Select city' : 'Select state first'}
+                          </option>
+                          {getCitiesForState(form.state, form.city).map((city) => (
+                            <option key={city} value={city}>{city}</option>
+                          ))}
+                        </select>
                         {errors.city && <span className="co-error-text">{errors.city}</span>}
                       </div>
 
                       <div className="co-field">
                         <label htmlFor="co-state">State</label>
-                        <input id="co-state" autoComplete="address-level1" value={form.state}
-                          readOnly={isLocked}
-                          onChange={e => updateField('state', e.target.value)} placeholder="State or territory" />
+                        <select
+                          id="co-state"
+                          autoComplete="address-level1"
+                          value={findMatchingState(form.state)}
+                          disabled={isLocked}
+                          className={errors.state ? 'is-error' : ''}
+                          onChange={(e) => {
+                            const nextState = e.target.value;
+                            const nextCities = getCitiesForState(nextState);
+                            setSessionError('');
+                            edited.current = true;
+                            setForm((prev) => ({
+                              ...prev,
+                              state: nextState,
+                              city: nextCities.includes(prev.city) ? prev.city : '',
+                            }));
+                            setErrors((prev) => ({ ...prev, state: '', city: '' }));
+                          }}
+                        >
+                          <option value="">Select state</option>
+                          {form.state && !INDIAN_STATES.includes(findMatchingState(form.state)) && (
+                            <option value={form.state}>{form.state}</option>
+                          )}
+                          {INDIAN_STATES.map((stateName) => (
+                            <option key={stateName} value={stateName}>{stateName}</option>
+                          ))}
+                        </select>
                         {errors.state && <span className="co-error-text">{errors.state}</span>}
                       </div>
 
@@ -557,7 +587,7 @@ function CustomerCheckout({ user }) {
                         <div className="co-fields-3 is-full">
                           <div className="co-field">
                             <label htmlFor="co-bill-city">City</label>
-                            <input
+                            <select
                               id="co-bill-city"
                               value={billing.city}
                               className={errors.billingCity ? 'is-error' : ''}
@@ -565,20 +595,43 @@ function CustomerCheckout({ user }) {
                                 setBilling((p) => ({ ...p, city: e.target.value }));
                                 if (errors.billingCity) setErrors((p) => ({ ...p, billingCity: '' }));
                               }}
-                            />
+                            >
+                              <option value="">
+                                {billing.state ? 'Select city' : 'Select state first'}
+                              </option>
+                              {getCitiesForState(billing.state, billing.city).map((city) => (
+                                <option key={city} value={city}>{city}</option>
+                              ))}
+                            </select>
                             {errors.billingCity && <span className="co-error-text">{errors.billingCity}</span>}
                           </div>
                           <div className="co-field">
                             <label htmlFor="co-bill-state">State</label>
-                            <input
+                            <select
                               id="co-bill-state"
-                              value={billing.state}
+                              value={findMatchingState(billing.state)}
                               className={errors.billingState ? 'is-error' : ''}
                               onChange={(e) => {
-                                setBilling((p) => ({ ...p, state: e.target.value }));
-                                if (errors.billingState) setErrors((p) => ({ ...p, billingState: '' }));
+                                const nextState = e.target.value;
+                                const nextCities = getCitiesForState(nextState);
+                                setBilling((p) => ({
+                                  ...p,
+                                  state: nextState,
+                                  city: nextCities.includes(p.city) ? p.city : '',
+                                }));
+                                if (errors.billingState || errors.billingCity) {
+                                  setErrors((p) => ({ ...p, billingState: '', billingCity: '' }));
+                                }
                               }}
-                            />
+                            >
+                              <option value="">Select state</option>
+                              {billing.state && !INDIAN_STATES.includes(findMatchingState(billing.state)) && (
+                                <option value={billing.state}>{billing.state}</option>
+                              )}
+                              {INDIAN_STATES.map((stateName) => (
+                                <option key={stateName} value={stateName}>{stateName}</option>
+                              ))}
+                            </select>
                             {errors.billingState && <span className="co-error-text">{errors.billingState}</span>}
                           </div>
                           <div className="co-field">
